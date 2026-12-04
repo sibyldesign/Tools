@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>希貝兒微工具總管中心 | super_tools.html</title>
+  <title>Sibyl 數位管家總控中心 | super_tools.html</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -26,7 +26,6 @@
   <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    
     .swal2-styled.swal2-confirm {
       background-color: #8C7355 !important;
       color: #ffffff !important;
@@ -36,9 +35,6 @@
       font-weight: 700 !important;
       padding: 0.625rem 1.5rem !important;
       font-size: 0.8125rem !important;
-    }
-    .swal2-styled.swal2-confirm:hover {
-      background-color: #7A6246 !important;
     }
     .swal2-styled.swal2-cancel {
       background-color: #EBE5DF !important;
@@ -52,32 +48,22 @@
 </head>
 <body class="bg-brand-50 text-brand-900 antialiased min-h-screen pb-28 select-none">
 
-  <!-- ========================================== -->
-  <!-- 超強資安防護登入遮罩 (高抗逆向工程 + 防暴力破解) -->
-  <!-- ========================================== -->
+  <!-- 安全登入遮罩 -->
   <div id="super-lock" class="fixed inset-0 bg-stone-900/95 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-all duration-300">
     <div class="bg-white p-7 sm:p-8 rounded-3xl shadow-2xl border border-stone-700 text-center w-full max-w-xs space-y-3.5 relative overflow-hidden">
       <div class="w-12 h-12 mx-auto bg-amber-50 rounded-2xl flex items-center justify-center text-[#8C7355] text-xl border border-amber-200 shadow-2xs">
         <i class="fa-solid fa-shield-halved"></i>
       </div>
       <div>
-        <div class="text-base font-bold text-brand-900">微工具營運總控中心</div>
+        <div class="text-base font-bold text-brand-900">Sibyl 數位管家總控中心</div>
         <div class="text-[9.5px] text-brand-400 font-mono tracking-wider">SIBYL MASTER GATEWAY</div>
       </div>
-
-      <!-- 錯誤/鎖定警告文字 -->
       <div id="super-lock-error" class="text-xs text-rose-600 font-bold min-h-[1.25rem] leading-tight"></div>
-
       <input type="password" id="super-key-input" onkeydown="if(event.key==='Enter') checkSuperKey()" class="w-full text-center text-2xl tracking-[0.3em] py-2.5 rounded-xl border border-brand-200 focus:ring-2 focus:ring-[#8C7355] outline-none font-mono font-bold bg-brand-50/50" placeholder="輸入金鑰" maxlength="12">
-      
       <button type="button" id="btn-super-submit" onclick="checkSuperKey()" class="w-full py-2.5 bg-[#8C7355] hover:bg-[#7A6246] text-white font-bold rounded-xl shadow-md transition text-xs flex items-center justify-center gap-1.5">
         <i class="fa-solid fa-lock text-[10px]"></i>
         <span>安全驗證登入</span>
       </button>
-
-      <div class="text-[9.5px] text-gray-400 font-mono pt-1">
-        SHA-256 加密防護 · 連續錯誤 5 次自動鎖定
-      </div>
     </div>
   </div>
 
@@ -89,8 +75,8 @@
       </div>
       <div>
         <h1 class="text-xs font-black text-brand-900 flex items-center gap-1.5">
-          <span>微工具營運總控中心</span>
-          <span class="text-[9px] px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded font-mono font-bold">Encrypted</span>
+          <span>Sibyl 數位管家總控中心</span>
+          <span class="text-[9px] px-1.5 py-0.2 bg-emerald-100 text-emerald-800 rounded font-mono font-bold">All-in-One</span>
         </h1>
         <div class="text-[9.5px] text-brand-400 font-mono">Database: tzqpfnrpnfzzubofoqlt (sibyl-tools)</div>
       </div>
@@ -101,9 +87,8 @@
       </button>
       <button type="button" onclick="openAddStoreModal()" class="px-3 py-1.5 bg-[#8C7355] hover:bg-[#7A6246] text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs">
         <i class="fa-solid fa-plus text-[10px]"></i>
-        <span>手動開通店家</span>
+        <span>手動開通客戶</span>
       </button>
-      <!-- 安全緊急鎖定登出鍵 -->
       <button type="button" onclick="lockConsoleNow()" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition" title="立即安全鎖定離開">
         <i class="fa-solid fa-right-from-bracket text-xs"></i>
       </button>
@@ -113,30 +98,23 @@
   <!-- 主操作面版 -->
   <main class="max-w-4xl mx-auto p-4 space-y-4">
 
-    <!-- ========================================================================= -->
-    <!-- [分頁 1] 店家名冊與訂單開通審核 -->
-    <!-- ========================================================================= -->
+    <!-- [分頁 1] 客戶名冊與訂單開通審核 -->
     <div id="page-stores" class="super-panel space-y-4">
-
-      <!-- 前台 order_tools.html 送出的「待對帳與開通訂單名單」 -->
       <div id="pending-orders-container"></div>
 
       <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-brand-100 gap-2">
           <div>
             <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5">
-              <i class="fa-solid fa-store text-[#8C7355]"></i> 微工具授權店家名冊
+              <i class="fa-solid fa-store text-[#8C7355]"></i> Sibyl 數位管家全系列授權名冊
             </span>
-            <p class="text-[10px] text-brand-400 mt-0.5">點擊各卡片即可修改店名、手機、LINE名稱、專屬代碼、信箱與後台密碼</p>
+            <p class="text-[10px] text-brand-400 mt-0.5">統一管理美業、品牌名片、課程預約、夜市出攤與顧問名片授權客戶</p>
           </div>
           <span class="font-mono text-emerald-700 font-bold" id="total-stores-badge">共 0 家店</span>
         </div>
 
-        <div class="space-y-3" id="stores-list-wrapper">
-          <!-- JS 動態生成店家卡片 -->
-        </div>
+        <div class="space-y-3" id="stores-list-wrapper"></div>
 
-        <!-- 10間一頁分頁控制器 -->
         <div id="tools-pagination-controls" class="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-brand-200 text-xs shadow-2xs mt-3">
           <div class="text-brand-500 text-[11px]" id="tools-page-info-text">載入中...</div>
           <div class="flex gap-1 items-center" id="tools-page-buttons-container"></div>
@@ -144,65 +122,59 @@
       </div>
     </div>
 
-    <!-- ========================================================================= -->
     <!-- [分頁 2] 各微工具獨立全域維護鎖定控制台 -->
-    <!-- ========================================================================= -->
     <div id="page-maintenance" class="super-panel bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-4 text-xs hidden">
       <div class="flex justify-between items-center border-b border-brand-100 pb-3">
         <div>
           <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5">
-            <i class="fa-solid fa-shield-halved text-[#8C7355]"></i> 各微工具獨立全域維護鎖定控制台
+            <i class="fa-solid fa-shield-halved text-[#8C7355]"></i> 各工具獨立全域維護鎖定控制台
           </span>
-          <p class="text-[10.5px] text-brand-400 mt-0.5">精確鎖定單一微工具（前台彈出全螢幕施工遮罩阻斷預約），其餘微工具不受影響正常營運</p>
+          <p class="text-[10.5px] text-brand-400 mt-0.5">精確鎖定單一工具，其餘工具不受影響正常營運</p>
         </div>
-        <button type="button" onclick="loadToolMaintenanceStatus()" class="p-1.5 text-brand-500 hover:bg-brand-50 rounded-lg transition" title="重新整理維護狀態">
+        <button type="button" onclick="loadToolMaintenanceStatus()" class="p-1.5 text-brand-500 hover:bg-brand-50 rounded-lg transition">
           <i class="fa-solid fa-rotate-right text-xs"></i>
         </button>
       </div>
 
-      <!-- 6 大微工具即時狀態卡片矩陣 -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="maintenance-matrix-grid">
-        <!-- JS 動態渲染狀態卡片 -->
-      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="maintenance-matrix-grid"></div>
 
-      <!-- 獨立鎖定操作面板 -->
       <div class="p-4 bg-brand-50/70 rounded-2xl border border-brand-200 space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-brand-900 mb-1">選擇欲鎖定/解除之微工具：</label>
+            <label class="block font-bold text-brand-900 mb-1">選擇欲鎖定/解除之工具：</label>
             <select id="tool-lock-target" class="w-full p-2.5 bg-white rounded-xl border border-brand-200 font-bold text-brand-900 outline-none">
-              <option value="slot">01. IG 限動空檔生圖器 (studio_slot.html)</option>
-              <option value="pos">02. 極簡收銀小幫手 (pos.html)</option>
-              <option value="quote">03. 美業服務報價試算器 (quote.html)</option>
-              <option value="loyalty">04. VIP 數位會員存摺 (loyalty.html)</option>
-              <option value="overview">05. 全日排程席位防撞 (overview.html)</option>
-              <option value="contract">06. 數位定型化契約 (contract.html)</option>
-              <option value="ALL_TOOLS">全系列微工具 (全線緊急全面大封鎖)</option>
+              <option value="slot">[美業-01] Sibyl 空檔生圖 (studio_slot.html)</option>
+              <option value="pos">[美業-02] Sibyl 極簡收銀 (pos.html)</option>
+              <option value="quote">[美業-03] Sibyl 報價試算 (quote.html)</option>
+              <option value="loyalty">[美業-04] Sibyl VIP會員存摺 (loyalty.html)</option>
+              <option value="overview">[美業-05] Sibyl 排程防撞 (overview.html)</option>
+              <option value="contract">[美業-06] Sibyl 數位契約 (contract.html)</option>
+              <option value="intro_basic">[品牌-01] Sibyl 品牌名片 (intro.html)</option>
+              <option value="intro_pro">[品牌-02] Sibyl 課程預約分潤 (intro_pro.html)</option>
+              <option value="stall_go">[出攤-01] Sibyl 出攤排程 (go.html)</option>
+              <option value="stall_cash">[出攤-02] Sibyl 出攤POS (Cash.html)</option>
+              <option value="ins_card">[壽險-01] Sibyl 顧問名片 (card.heysibyl.com)</option>
+              <option value="ALL_TOOLS">全系列數位工具 (全線緊急全面大封鎖)</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-brand-900 mb-1">施工告示原因說明 (前台全螢幕遮罩展示)：</label>
+            <label class="block font-bold text-brand-900 mb-1">施工告示原因說明：</label>
             <input type="text" id="tool-lock-reason" value="系統模組目前正進行雲端架構優化升級，施工期間暫停服務，造成不便敬請見諒。" class="w-full p-2.5 bg-white rounded-xl border border-brand-200 text-xs outline-none">
           </div>
         </div>
 
-        <div class="flex flex-wrap justify-between items-center pt-2 border-t border-brand-200/60 gap-2">
-          <span class="text-[10px] text-gray-500">提示：執行鎖定後，前台於 15 秒內即刻彈出施工遮罩阻斷顧客存取。</span>
-          <div class="flex gap-2">
-            <button type="button" onclick="executeToolMaintenanceLock(false)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
-              <i class="fa-solid fa-lock-open text-[10px]"></i> 解除所選工具維護
-            </button>
-            <button type="button" onclick="executeToolMaintenanceLock(true)" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
-              <i class="fa-solid fa-lock text-[10px]"></i> 啟動所選工具維護鎖定
-            </button>
-          </div>
+        <div class="flex flex-wrap justify-end items-center pt-2 border-t border-brand-200/60 gap-2">
+          <button type="button" onclick="executeToolMaintenanceLock(false)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-lock-open text-[10px]"></i> 解除所選工具維護
+          </button>
+          <button type="button" onclick="executeToolMaintenanceLock(true)" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-lock text-[10px]"></i> 啟動所選工具維護鎖定
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- ========================================================================= -->
     <!-- [分頁 3] 微工具優化建議與功能許願池 -->
-    <!-- ========================================================================= -->
     <div id="page-feedbacks" class="super-panel bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-4 text-xs hidden">
       <div class="flex justify-between items-center border-b border-brand-100 pb-3">
         <div class="flex items-center gap-2">
@@ -210,44 +182,29 @@
             <i class="fa-solid fa-comments"></i>
           </span>
           <div>
-            <h2 class="text-xs font-bold text-brand-900">微工具優化建議與功能許願池</h2>
-            <p class="text-[10px] text-brand-400">收集來自各微工具前台店長專區業主提出的操作想法與改版回饋</p>
+            <h2 class="text-xs font-bold text-brand-900">全系列優化建議與功能許願池</h2>
+            <p class="text-[10px] text-brand-400">集中顯示所有工具後台傳送過來的優化建議與許願</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
           <span id="tool-feedback-count-badge" class="text-[10px] px-2.5 py-0.5 bg-amber-100 text-amber-900 rounded-full font-bold">0 則建議</span>
-          <button type="button" onclick="loadToolFeedbacks()" class="p-1.5 text-brand-500 hover:bg-brand-50 rounded-lg transition" title="重新整理">
+          <button type="button" onclick="loadToolFeedbacks()" class="p-1.5 text-brand-500 hover:bg-brand-50 rounded-lg transition">
             <i class="fa-solid fa-rotate-right text-xs"></i>
           </button>
         </div>
       </div>
 
-      <!-- 快速篩選與搜尋列 -->
-      <div class="flex flex-col sm:flex-row gap-2 justify-between">
-        <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="feedback-tool-filter-bar">
-          <button type="button" onclick="filterToolFeedbacks('ALL', this)" class="feedback-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-[#8C7355] text-white shadow-xs whitespace-nowrap">全部工具</button>
-          <button type="button" onclick="filterToolFeedbacks('01. IG限動空檔生圖器', this)" class="feedback-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-white text-brand-800 border border-brand-200 whitespace-nowrap">生圖器</button>
-          <button type="button" onclick="filterToolFeedbacks('02. 極簡收銀小幫手', this)" class="feedback-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-white text-brand-800 border border-brand-200 whitespace-nowrap">收銀台</button>
-          <button type="button" onclick="filterToolFeedbacks('03. 服務報價試算器', this)" class="feedback-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-white text-brand-800 border border-brand-200 whitespace-nowrap">報價試算</button>
-          <button type="button" onclick="filterToolFeedbacks('04. VIP數位會員存摺', this)" class="feedback-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-white text-brand-800 border border-brand-200 whitespace-nowrap">會員存摺</button>
-          <button type="button" onclick="filterToolFeedbacks('05. 全日排程席位防撞', this)" class="feedback-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-white text-brand-800 border border-brand-200 whitespace-nowrap">排程防撞</button>
-          <button type="button" onclick="filterToolFeedbacks('06. 數位定型化契約', this)" class="feedback-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-white text-brand-800 border border-brand-200 whitespace-nowrap">定型契約</button>
-        </div>
-        <div class="relative w-full sm:w-60">
-          <input type="text" id="feedback-search-kw" oninput="renderToolFeedbacks()" placeholder="搜尋店名 / 提案人 / 建議文字..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-brand-200 bg-brand-50/50 outline-none">
-          <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-brand-400 text-xs"></i>
-        </div>
+      <div class="relative w-full">
+        <input type="text" id="feedback-search-kw" oninput="renderToolFeedbacks()" placeholder="搜尋店名 / 工具名稱 / 建議文字..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-brand-200 bg-brand-50/50 outline-none">
+        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-brand-400 text-xs"></i>
       </div>
 
-      <!-- 建議卡片列表容器 -->
       <div id="tool-feedbacks-container" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
         <div class="text-center py-8 text-brand-400">正在讀取建議紀錄...</div>
       </div>
     </div>
 
-    <!-- ========================================================================= -->
     <!-- [分頁 4] 買斷金鑰序號產生器 -->
-    <!-- ========================================================================= -->
     <div id="page-licenses" class="super-panel bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs hidden">
       <div class="border-b border-brand-100 pb-2">
         <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5">
@@ -266,12 +223,12 @@
 
   </main>
 
-  <!-- 底部固定導覽列 (4 分頁配置) -->
+  <!-- 底部固定導覽列 -->
   <div class="fixed bottom-0 left-0 right-0 z-40 flex justify-center bg-white/95 backdrop-blur-md border-t border-brand-200 shadow-xl pb-[env(safe-area-inset-bottom,12px)] px-2">
     <div class="max-w-4xl w-full flex items-center min-h-[64px]">
       <nav class="flex-1 grid grid-cols-4 gap-1 items-center" id="super-bottom-nav">
         <button class="super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition bg-brand-50 text-brand-500 font-bold" onclick="switchSuperTab('page-stores', this)">
-          <i class="fa-solid fa-store text-base"></i><span class="text-[10px] mt-1">店家名冊</span>
+          <i class="fa-solid fa-store text-base"></i><span class="text-[10px] mt-1">客戶名冊</span>
         </button>
         <button class="super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-brand-400 font-medium" onclick="switchSuperTab('page-maintenance', this)">
           <i class="fa-solid fa-shield-halved text-base"></i><span class="text-[10px] mt-1">獨立維護</span>
@@ -287,44 +244,35 @@
   </div>
 
   <script>
-    // 1. 核心 Supabase 連線常數
     const SUPABASE_URL = "https://tzqpfnrpnfzzubofoqlt.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6cXBmbnJwbmZ6enVib2ZvcWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODQ5ODYsImV4cCI6MjEwODE2MDk4Nn0.B-ub7DCpzF3b2gjpTrM9jdW0SLOqRPillZTmoXPuNgk";
     const API_URL = "https://script.google.com/macros/s/AKfycby44GCzrpN8ZpGSTNcVkI3IFMbyO7XhyE_Bf-cKMCTzDBbfYxDVaFD-pVcyc0vTykI-/exec";
 
-    // 6 大獨立微工具主檔目錄
+    // 全系列微工具主檔目錄 (系列前綴編號便於擴充與LINE核對；保留舊美業 ID 確保舊客相容)
     const TOOLS_CATALOG = [
-      { id: "slot", name: "01. IG限動空檔生圖", file: "studio_slot.html" },
-      { id: "pos", name: "02. 極簡收銀小幫手", file: "pos.html" },
-      { id: "quote", name: "03. 服務報價試算器", file: "quote.html" },
-      { id: "loyalty", name: "04. VIP數位會員存摺", file: "loyalty.html" },
-      { id: "overview", name: "05. 全日排程席位防撞", file: "overview.html" },
-      { id: "contract", name: "06. 數位定型化契約", file: "contract.html" }
+      { id: "slot", name: "[美業-01] Sibyl 空檔生圖", file: "studio_slot.html" },
+      { id: "pos", name: "[美業-02] Sibyl 極簡收銀", file: "pos.html" },
+      { id: "quote", name: "[美業-03] Sibyl 報價試算", file: "quote.html" },
+      { id: "loyalty", name: "[美業-04] Sibyl VIP會員存摺", file: "loyalty.html" },
+      { id: "overview", name: "[美業-05] Sibyl 排程防撞", file: "overview.html" },
+      { id: "contract", name: "[美業-06] Sibyl 數位契約", file: "contract.html" },
+      { id: "intro_basic", name: "[品牌-01] Sibyl 品牌名片", file: "intro.html" },
+      { id: "intro_pro", name: "[品牌-02] Sibyl 課程預約分潤", file: "intro_pro.html", adminFile: "intro_admin.html" },
+      { id: "stall_go", name: "[出攤-01] Sibyl 出攤排程", file: "go.html" },
+      { id: "stall_cash", name: "[出攤-02] Sibyl 出攤POS", file: "Cash.html" },
+      { id: "ins_card", name: "[壽險-01] Sibyl 顧問名片", customUrl: "https://card.heysibyl.com/" }
     ];
 
     let toolsCurrentPage = 1;
     const TOOLS_PAGE_SIZE = 10;
     let allToolStores = [];
-
-    // 微工具維護狀態字典
-    let toolMaintenanceState = {
-      slot: false, pos: false, quote: false, loyalty: false, overview: false, contract: false, ALL_TOOLS: false
-    };
-
-    // 許願建議資料變數
+    let toolMaintenanceState = {};
     let allToolFeedbacksList = [];
-    let currentFeedbackToolFilter = 'ALL';
 
-    // =========================================================================
-    // 🛡️ 總管安全驗證中樞 (支援 198722、8888、888 及 救援金鑰 alyn9999)
-    // =========================================================================
-    
-    // 允許的合法密碼清單 (您的專屬密碼 198722 已設定在第一順位)
     const SUPER_ALLOWED_KEYS = ["198722", "alyn9999"];
     let isMasterAuthenticated = false;
     let autoLogoutTimer = null;
 
-    // 頁面開啟時初始化
     window.addEventListener('DOMContentLoaded', () => {
       checkLockoutStatus();
       setupInactivityWatcher();
@@ -334,108 +282,53 @@
       const lockUntil = Number(localStorage.getItem('super_lockout_until') || 0);
       const now = Date.now();
       const errBox = document.getElementById('super-lock-error');
-      const input = document.getElementById('super-key-input');
-      const submitBtn = document.getElementById('btn-super-submit');
-
       if (lockUntil > now) {
         const remainingMins = Math.ceil((lockUntil - now) / 60000);
         if (errBox) {
-          errBox.innerHTML = `
-            <div>🚨 安全防護鎖定中（剩餘 ${remainingMins} 分鐘）</div>
-            <div class="mt-1"><button type="button" onclick="emergencyResetLockout()" class="text-[10px] text-blue-600 underline font-bold">點此以管理員金鑰強制解除</button></div>
-          `;
+          errBox.innerHTML = `<div>安全防護鎖定中（剩餘 ${remainingMins} 分鐘）</div>`;
         }
         return true;
-      } else {
-        localStorage.removeItem('super_lockout_until');
-        if (input) input.disabled = false;
-        if (submitBtn) submitBtn.disabled = false;
-        return false;
       }
+      localStorage.removeItem('super_lockout_until');
+      return false;
     }
 
-    // 緊急強制解除鎖定 (忘記密碼或被鎖死時點擊)
-    async function emergencyResetLockout() {
-      const { value: rescueKey } = await Swal.fire({
-        title: '🔑 管理員強制解除鎖定',
-        input: 'password',
-        inputPlaceholder: '請輸入救援金鑰 alyn9999',
-        showCancelButton: true,
-        confirmButtonText: '立即解鎖',
-        confirmButtonColor: '#8C7355'
-      });
-
-      if (rescueKey === "alyn9999" || rescueKey === "198722") {
-        localStorage.removeItem('super_fail_count');
-        localStorage.removeItem('super_lockout_until');
-        document.getElementById('super-lock-error').innerText = '';
-        Swal.fire({ title: '已成功解除鎖定！', icon: 'success', timer: 1000, showConfirmButton: false });
-        checkLockoutStatus();
-      } else if (rescueKey) {
-        Swal.fire('救援金鑰錯誤', '', 'error');
-      }
-    }
-
-    // 核心驗證函式
     function checkSuperKey() {
       const inputEl = document.getElementById('super-key-input');
       const errBox = document.getElementById('super-lock-error');
       const inputVal = inputEl.value.trim();
-
-      // 若目前在鎖定中，允許輸入 alyn9999 強制突破解鎖
-      const lockUntil = Number(localStorage.getItem('super_lockout_until') || 0);
-      if (lockUntil > Date.now() && inputVal !== "alyn9999") {
-        return checkLockoutStatus();
-      }
 
       if (!inputVal) {
         errBox.innerText = "請輸入管理金鑰";
         return;
       }
 
-      // 比對密碼 (198722、8888、888 或 alyn9999)
       if (SUPER_ALLOWED_KEYS.includes(inputVal)) {
-        // 驗證成功：清除所有錯誤與鎖定紀錄
         localStorage.removeItem('super_fail_count');
         localStorage.removeItem('super_lockout_until');
         isMasterAuthenticated = true;
-        
         const lockMask = document.getElementById('super-lock');
         if (lockMask) {
           lockMask.classList.add('opacity-0', 'pointer-events-none');
           setTimeout(() => lockMask.remove(), 300);
         }
-
         resetInactivityTimer();
-
-        // 載入核心數據
         loadToolsStores();
         loadToolMaintenanceStatus();
         loadToolFeedbacks();
       } else {
-        // 密碼錯誤：累計次數
         let fails = Number(localStorage.getItem('super_fail_count') || 0) + 1;
         localStorage.setItem('super_fail_count', fails);
-
         if (fails >= 5) {
-          const lockoutTime = Date.now() + (15 * 60 * 1000);
-          localStorage.setItem('super_lockout_until', lockoutTime);
+          localStorage.setItem('super_lockout_until', Date.now() + (15 * 60 * 1000));
           checkLockoutStatus();
-          Swal.fire({
-            title: '🚫 密碼錯誤達 5 次',
-            text: '系統已啟動安全保護鎖定 15 分鐘！',
-            icon: 'error',
-            confirmButtonColor: '#8C7355'
-          });
         } else {
-          errBox.innerText = `金鑰錯誤！還剩 ${5 - fails} 次機會即會鎖定。`;
+          errBox.innerText = `金鑰錯誤！還剩 ${5 - fails} 次機會`;
           inputEl.value = '';
-          inputEl.focus();
         }
       }
     }
 
-    // 15 分鐘無操作自動鎖定保護
     function setupInactivityWatcher() {
       ['mousedown', 'keydown', 'touchstart'].forEach(evt => {
         window.addEventListener(evt, () => {
@@ -447,33 +340,12 @@
     function resetInactivityTimer() {
       if (autoLogoutTimer) clearTimeout(autoLogoutTimer);
       autoLogoutTimer = setTimeout(() => {
-        if (isMasterAuthenticated) {
-          Swal.fire({
-            title: '⏱️ 操作逾時自動登出',
-            text: '已閒置超過 15 分鐘，為維護安全已自動鎖定。',
-            icon: 'info',
-            confirmButtonColor: '#8C7355'
-          }).then(() => {
-            window.location.reload();
-          });
-        }
+        if (isMasterAuthenticated) window.location.reload();
       }, 15 * 60 * 1000);
     }
 
-    // 一鍵安全鎖定登出
     function lockConsoleNow() {
-      Swal.fire({
-        title: '確定立即鎖定離開？',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: '確定鎖定',
-        confirmButtonColor: '#8C7355',
-        cancelButtonText: '取消'
-      }).then(r => {
-        if (r.isConfirmed) {
-          window.location.reload();
-        }
-      });
+      window.location.reload();
     }
 
     function switchSuperTab(pageId, btn) {
@@ -484,38 +356,25 @@
       });
       document.getElementById(pageId).classList.remove('hidden');
       if (btn) btn.className = "super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition bg-brand-50 text-brand-500 font-bold";
-      
       if (pageId === 'page-maintenance') loadToolMaintenanceStatus();
       if (pageId === 'page-feedbacks') loadToolFeedbacks();
-      
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // [分頁 1] 店家名冊與訂單開通審核
-    // =========================================================================
     async function loadToolsStores() {
       if (!isMasterAuthenticated) return;
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?order=created_at.desc`, {
-          headers: { 
-            "apikey": SUPABASE_ANON_KEY, 
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
             "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache"
+            "Cache-Control": "no-cache"
           }
         });
-        
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data)) {
-            allToolStores = data;
-            saveLocalStoresDb();
-          }
+          if (Array.isArray(data)) allToolStores = data;
         }
-      } catch (e) {
-        console.error("載入名冊異常：", e);
-      }
+      } catch (e) {}
 
       renderPendingOrdersZone();
       renderStoresList();
@@ -524,107 +383,66 @@
     function changeToolsPage(targetPage) {
       toolsCurrentPage = targetPage;
       renderStoresList();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderToolsPagination(totalPages) {
       const container = document.getElementById('tools-page-buttons-container');
       if (!container) return;
-
-      if (totalPages <= 1) {
-        container.innerHTML = '';
-        return;
-      }
-
-      let html = `
-        <button type="button" onclick="changeToolsPage(${toolsCurrentPage - 1})" 
-          class="px-2.5 py-1 rounded-lg border text-xs font-bold transition ${toolsCurrentPage === 1 ? 'opacity-30 pointer-events-none' : 'bg-white hover:bg-brand-50 border-brand-200 text-brand-800'}">
-          上一頁
-        </button>
-      `;
-
+      if (totalPages <= 1) { container.innerHTML = ''; return; }
+      let html = '';
       for (let i = 1; i <= totalPages; i++) {
-        html += `
-          <button type="button" onclick="changeToolsPage(${i})" 
-            class="w-7 h-7 rounded-lg text-xs font-bold transition ${i === toolsCurrentPage ? 'bg-[#8C7355] text-white shadow-xs' : 'bg-white border border-brand-200 text-brand-800 hover:bg-brand-50'}">
-            ${i}
-          </button>
-        `;
+        html += `<button type="button" onclick="changeToolsPage(${i})" class="w-7 h-7 rounded-lg text-xs font-bold transition ${i === toolsCurrentPage ? 'bg-[#8C7355] text-white' : 'bg-white border border-brand-200 text-brand-800'}">${i}</button>`;
       }
-
-      html += `
-        <button type="button" onclick="changeToolsPage(${toolsCurrentPage + 1})" 
-          class="px-2.5 py-1 rounded-lg border text-xs font-bold transition ${toolsCurrentPage === totalPages ? 'opacity-30 pointer-events-none' : 'bg-white hover:bg-brand-50 border-brand-200 text-brand-800'}">
-          下一頁
-        </button>
-      `;
-
       container.innerHTML = html;
     }
-    
+
     function renderPendingOrdersZone() {
       const container = document.getElementById('pending-orders-container');
       if (!container) return;
-
       const pendings = allToolStores.filter(s => s.plan_status === 'pending' || s.is_active === false);
-
-      if (pendings.length === 0) {
-        container.innerHTML = '';
-        return;
-      }
+      if (pendings.length === 0) { container.innerHTML = ''; return; }
 
       container.innerHTML = `
         <div class="bg-amber-50 border-2 border-amber-300 p-5 rounded-3xl space-y-3 mb-6 shadow-sm">
-          <div class="flex justify-between items-center font-bold text-amber-950">
-            <span class="flex items-center gap-2 text-sm">
-              <i class="fa-solid fa-bell text-amber-600 animate-bounce"></i>
-              <span>前台最新下單待開通名單 (共 ${pendings.length} 筆待核對)</span>
-            </span>
+          <div class="font-bold text-amber-950 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-bell text-amber-600"></i>
+            <span>前台最新下單待開通名單 (共 ${pendings.length} 筆待核對)</span>
           </div>
           <div class="divide-y divide-amber-200/80">
             ${pendings.map(s => {
-              const tools = Array.isArray(s.purchased_tools) ? s.purchased_tools.join('、') : (s.purchased_tools || '無');
+              const tools = Array.isArray(s.purchased_tools) ? s.purchased_tools.map(k => TOOLS_CATALOG.find(t => t.id === k)?.name || k).join('、') : (s.purchased_tools || '無');
               return `
               <div class="py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                 <div class="space-y-1 text-xs">
                   <div class="font-bold text-base text-brand-900">${s.store_name}</div>
-                  <div class="text-gray-600">
-                    手機：<b>${s.owner_phone || s.contact_info || '未填'}</b> ｜ 
-                    信箱：<b>${s.owner_email || '未填'}</b> ｜ 
-                    LINE：<b>${s.owner_line_name || '同帳號'}</b>
-                  </div>
-                  <div class="flex items-center gap-2 text-[11px]">
-                    <b>專屬代碼：</b><span class="font-mono text-brand-700 font-bold">${s.store_slug || '未設定'}</span>
-                    <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'store_slug', '專屬代碼', '${s.store_slug || ''}')" class="text-blue-600 underline text-[10px]">修改</button>
-                  </div>
-                  <div class="text-brand-700 font-bold">
-                    選購項目：${tools} ｜ 
-                    應收金額：<span class="font-mono text-sm text-rose-700">NT$ ${Number(s.total_paid || 0).toLocaleString()}</span>
-                  </div>
+                  <div class="text-gray-600">手機：<b>${s.owner_phone || '未填'}</b> ｜ 信箱：<b>${s.owner_email || '未填'}</b> ｜ LINE：<b>${s.owner_line_name || '未填'}</b></div>
+                  <div class="text-[11px]"><b>專屬代碼：</b><span class="font-mono text-brand-700 font-bold">${s.store_slug || '未設定'}</span></div>
+                  <div class="text-brand-700 font-bold">選購項目：${tools} ｜ 應收金額：<span class="font-mono text-sm text-rose-700">NT$ ${Number(s.total_paid || 0).toLocaleString()}</span></div>
                 </div>
-                <button type="button" onclick="activateStoreById('${s.id}')" class="px-4 py-2 bg-[#8C7355] hover:bg-[#7A6246] text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5 shrink-0">
-                  <i class="fa-solid fa-check"></i>
-                  <span>確認收款並一鍵開通</span>
+                <button type="button" onclick="activateStoreById('${s.id}')" class="px-4 py-2 bg-[#8C7355] hover:bg-[#7A6246] text-white text-xs font-bold rounded-xl transition shadow-xs shrink-0">
+                  確認收款並一鍵開通
                 </button>
-              </div>
-            `;}).join('')}
+              </div>`;
+            }).join('')}
           </div>
         </div>
       `;
     }
 
+    function getToolFrontendUrl(toolObj, storeKey) {
+      if (toolObj.customUrl) {
+        return `${toolObj.customUrl}?s=${storeKey}`;
+      }
+      return `https://tools.heysibyl.com/${toolObj.file}?s=${storeKey}`;
+    }
+
     function renderStoresList() {
       const container = document.getElementById('stores-list-wrapper');
       if (!container) return;
-
-      const totalStoresBadge = document.getElementById('total-stores-badge');
-      if (totalStoresBadge) totalStoresBadge.innerText = `共 ${allToolStores.length} 家授權/申請店家`;
+      document.getElementById('total-stores-badge').innerText = `共 ${allToolStores.length} 家授權客戶`;
 
       if (allToolStores.length === 0) {
-        container.innerHTML = '<div class="text-center py-8 text-brand-400">目前尚無任何店家資料</div>';
-        const pageInfo = document.getElementById('tools-page-info-text');
-        if (pageInfo) pageInfo.innerText = '查無店家資料';
-        renderToolsPagination(0);
+        container.innerHTML = '<div class="text-center py-8 text-brand-400">目前尚無任何資料</div>';
         return;
       }
 
@@ -636,10 +454,7 @@
       const endIndex = Math.min(startIndex + TOOLS_PAGE_SIZE, totalItems);
       const pagedStores = allToolStores.slice(startIndex, endIndex);
 
-      const pageInfo = document.getElementById('tools-page-info-text');
-      if (pageInfo) {
-        pageInfo.innerText = `顯示第 ${startIndex + 1} - ${endIndex} 間（共 ${totalItems} 間店家）`;
-      }
+      document.getElementById('tools-page-info-text').innerText = `顯示第 ${startIndex + 1} - ${endIndex} 間（共 ${totalItems} 家）`;
       renderToolsPagination(totalPages);
 
       container.innerHTML = pagedStores.map(s => {
@@ -647,41 +462,40 @@
         const isLocked = (s.plan_status === 'locked');
         const tools = Array.isArray(s.purchased_tools) ? s.purchased_tools : [];
         const dateStr = s.created_at ? s.created_at.replace('T', ' ').substring(0, 16) : '未知';
-        const phone = s.owner_phone || s.contact_info || '未填手機';
-        const email = s.owner_email || '未填信箱';
+        const storeKey = s.store_slug || s.id;
 
         const toolLinksHtml = tools.map(tKey => {
           const toolObj = TOOLS_CATALOG.find(tc => tc.id === tKey);
           if (!toolObj) return '';
-          
-          const storeKey = s.store_slug || s.id;
-          const toolUrl = `https://tools.heysibyl.com/${toolObj.file}?s=${storeKey}`;
+          const toolUrl = getToolFrontendUrl(toolObj, storeKey);
+          const adminUrl = toolObj.adminFile ? `https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}` : '';
 
           return `
-            <div class="flex items-center justify-between p-2 bg-white rounded-xl border border-brand-200 text-[11px] mb-1.5">
-              <div class="flex items-center gap-1.5 truncate">
-                <span class="w-2 h-2 rounded-full ${isPending ? 'bg-amber-400' : 'bg-emerald-500'} shrink-0"></span>
-                <span class="font-bold text-brand-900 shrink-0">${toolObj.name}：</span>
-                <span class="font-mono text-gray-500 truncate">${toolUrl}</span>
+            <div class="p-2 bg-white rounded-xl border border-brand-200 text-[11px] mb-1.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5 truncate">
+                  <span class="w-2 h-2 rounded-full ${isPending ? 'bg-amber-400' : 'bg-emerald-500'} shrink-0"></span>
+                  <span class="font-bold text-brand-900 shrink-0">${toolObj.name}：</span>
+                  <span class="font-mono text-gray-500 truncate">${toolUrl}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0 ml-2">
+                  <a href="${toolUrl}" target="_blank" class="px-2 py-0.5 bg-brand-50 text-brand-800 rounded font-bold">開啟</a>
+                  <button type="button" onclick="navigator.clipboard.writeText('${toolUrl}'); Swal.fire('已複製網址！', '', 'success');" class="px-2 py-0.5 bg-emerald-600 text-white rounded font-bold">複製</button>
+                </div>
               </div>
-              <div class="flex items-center gap-1 shrink-0 ml-2">
-                <a href="${toolUrl}" target="_blank" class="px-2 py-0.5 bg-brand-50 text-brand-800 rounded font-bold hover:bg-brand-100">開啟</a>
-                <button type="button" onclick="navigator.clipboard.writeText('${toolUrl}'); Swal.fire('已複製【${toolObj.name}】連結！', '可直接設定在官方 LINE 圖文選單', 'success');" class="px-2 py-0.5 bg-emerald-600 text-white rounded font-bold hover:bg-emerald-700">複製</button>
-              </div>
+              ${adminUrl ? `
+                <div class="flex items-center justify-between pt-1 border-t border-brand-100 text-[10.5px]">
+                  <span class="text-amber-800 font-bold pl-3.5">↳ 獨立管理後台：${adminUrl}</span>
+                  <button type="button" onclick="navigator.clipboard.writeText('${adminUrl}'); Swal.fire('已複製獨立後台網址！', '', 'success');" class="px-2 py-0.5 bg-amber-600 text-white rounded font-bold">複製後台</button>
+                </div>
+              ` : ''}
             </div>
           `;
         }).join('');
 
-        const lockBtnHtml = isLocked
-          ? `<button type="button" onclick="toggleStoreLock('${s.id}', false)" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center gap-1 shadow-xs text-xs"><i class="fa-solid fa-lock-open text-[10px]"></i> 解除鎖定</button>`
-          : `<button type="button" onclick="toggleStoreLock('${s.id}', true)" class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition flex items-center gap-1 shadow-xs text-xs"><i class="fa-solid fa-lock text-[10px]"></i> 鎖定前後台</button>`;
-
         let statusBadge = '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-md">營運中</span>';
-        if (isPending) {
-          statusBadge = '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-md animate-pulse">待核對開通</span>';
-        } else if (isLocked) {
-          statusBadge = '<span class="px-2 py-0.5 bg-rose-100 text-rose-800 text-[10px] font-bold rounded-md">前後台已鎖定</span>';
-        }
+        if (isPending) statusBadge = '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-md">待核對開通</span>';
+        else if (isLocked) statusBadge = '<span class="px-2 py-0.5 bg-rose-100 text-rose-800 text-[10px] font-bold rounded-md">已鎖定</span>';
 
         return `
           <div class="p-4 ${isPending ? 'bg-amber-50/40 border-2 border-amber-300' : 'bg-brand-50/70 border border-brand-200'} rounded-3xl space-y-3 shadow-xs mb-3">
@@ -689,99 +503,46 @@
               <div>
                 <div class="font-bold text-sm text-brand-900 flex items-center gap-2">
                   <span>${s.store_name}</span>
-                  <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'store_name', '店家名稱', '${s.store_name}')" class="text-brand-400 hover:text-brand-700"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                  <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'store_name', '名稱', '${s.store_name}')" class="text-brand-400 hover:text-brand-700"><i class="fa-solid fa-pen text-[10px]"></i></button>
                   ${statusBadge}
                 </div>
-                <div class="text-[11px] text-gray-400 font-mono mt-0.5">店家序號: ${s.id} ｜ 建立時間：${dateStr}</div>
+                <div class="text-[11px] text-gray-400 font-mono mt-0.5">序號: ${s.id} ｜ 建立時間：${dateStr}</div>
               </div>
               <div class="text-right">
-                <span class="font-bold text-brand-600 font-mono">實收買斷款 NT$ ${Number(s.total_paid || 0).toLocaleString()}</span>
+                <span class="font-bold text-brand-600 font-mono">金額 NT$ ${Number(s.total_paid || 0).toLocaleString()}</span>
               </div>
             </div>
 
-            <!-- 店長管理指引卡片 (整合：全店通用說明 + 救援金鑰提示) -->
-            <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 space-y-1.5 text-xs">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-amber-950 flex items-center gap-1.5">
-                  <i class="fa-solid fa-key text-[#8C7355]"></i> 全店微工具通用管理 PIN 碼：
-                  <code class="px-2 py-0.5 bg-white border border-amber-300 rounded font-mono font-black text-amber-800 text-sm">${s.admin_pin || '8888'}</code>
-                </span>
-                <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'admin_pin', '後台 PIN 碼', '${s.admin_pin || '8888'}')" class="text-blue-600 underline text-[11px] font-bold">修改密碼</button>
-              </div>
-              <div class="text-[10.5px] text-amber-900 leading-relaxed">
-                • 店家無論開啟哪一個微工具，皆使用此組通用密碼進入「店長專區」。
-              </div>
-              <!-- 專門給設計師的救援金鑰備忘錄 -->
-              <div class="pt-1 border-t border-amber-200/70 flex items-center justify-between text-[10px] text-amber-800 font-mono">
-                <span>🛡️ 客戶連續輸錯 5 次鎖定時，遠端萬用救援金鑰：<b class="text-rose-700 font-bold bg-white px-1.5 py-0.2 rounded border border-amber-300">alyn9999</b></span>
-                <span class="text-gray-400">（輸入即瞬間強制解鎖）</span>
-              </div>
+            <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 flex items-center justify-between text-xs">
+              <span class="font-bold text-amber-950">通用管理密碼 PIN：<code class="px-2 py-0.5 bg-white border border-amber-300 rounded font-mono font-black text-amber-800 text-sm">${s.admin_pin || '8888'}</code></span>
+              <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'admin_pin', '管理密碼', '${s.admin_pin || '8888'}')" class="text-blue-600 underline text-[11px] font-bold">修改密碼</button>
             </div>
 
-            <!-- 已購微工具前台網址庫 (新增一鍵全選複製全部網址) -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-brand-800">各微工具獨立前台網址：</span>
-                ${tools.length > 0 ? `
-                  <button type="button" onclick="copyAllStoreToolUrls('${s.id}')" class="px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded-lg text-[10.5px] font-bold transition flex items-center gap-1 shadow-2xs">
-                    <i class="fa-regular fa-copy text-[10px]"></i>
-                    <span>一鍵複製該店全部網址</span>
-                  </button>
-                ` : ''}
+                <span class="font-bold text-xs text-brand-800">已購 Sibyl 數位工具專屬網址：</span>
+                ${tools.length > 0 ? `<button type="button" onclick="copyAllStoreToolUrls('${s.id}')" class="px-2.5 py-1 bg-brand-500 text-white rounded-lg text-[10.5px] font-bold">一鍵複製全部網址</button>` : ''}
               </div>
-              <div class="space-y-1">${toolLinksHtml || '<div class="text-xs text-gray-400 py-1">尚未開通任何工具</div>'}</div>
+              <div>${toolLinksHtml || '<div class="text-xs text-gray-400">尚未開通工具</div>'}</div>
             </div>
 
-            <!-- 可修改之詳細資料 -->
             <div class="p-3 bg-white rounded-2xl border border-brand-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-              <div class="flex items-center justify-between">
-                <div><b>負責人手機：</b><span class="font-mono">${phone}</span></div>
-                <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_phone', '手機號碼', '${s.owner_phone || ''}')" class="text-blue-600 underline text-[10px]">修改</button>
-              </div>
-
-              <div class="flex items-center justify-between">
-                <div><b>LINE 稱呼：</b><span>${s.owner_line_name || '未填'}</span></div>
-                <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_line_name', 'LINE 稱呼', '${s.owner_line_name || ''}')" class="text-blue-600 underline text-[10px]">修改</button>
-              </div>
-
-              <div class="flex items-center justify-between">
-                <div><b>專屬代碼：</b><span class="font-mono text-brand-700 font-bold">${s.store_slug || '未設定'}</span></div>
-                <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'store_slug', '專屬代碼', '${s.store_slug || ''}')" class="text-blue-600 underline text-[10px]">修改</button>
-              </div>
-
-              <div class="flex items-center justify-between">
-                <div><b>電子信箱：</b><span class="font-mono">${email}</span></div>
-                <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_email', '電子信箱', '${s.owner_email || ''}')" class="text-blue-600 underline text-[10px]">修改</button>
-              </div>
-
-              <div class="flex items-center justify-between">
-                <div><b>後台密碼 PIN：</b><code class="font-bold text-amber-700 font-mono bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">${s.admin_pin || '8888'}</code></div>
-                <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'admin_pin', '後台 PIN 碼', '${s.admin_pin || '8888'}')" class="text-blue-600 underline text-[10px]">修改</button>
-              </div>
+              <div class="flex justify-between"><span>手機：<b>${s.owner_phone || '未填'}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_phone', '手機', '${s.owner_phone || ''}')" class="text-blue-600 underline text-[10px]">修改</button></div>
+              <div class="flex justify-between"><span>LINE：<b>${s.owner_line_name || '未填'}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_line_name', 'LINE', '${s.owner_line_name || ''}')" class="text-blue-600 underline text-[10px]">修改</button></div>
+              <div class="flex justify-between"><span>代碼：<b class="font-mono text-brand-700">${s.store_slug || '未設'}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'store_slug', '代碼', '${s.store_slug || ''}')" class="text-blue-600 underline text-[10px]">修改</button></div>
+              <div class="flex justify-between"><span>信箱：<b>${s.owner_email || '未填'}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_email', '信箱', '${s.owner_email || ''}')" class="text-blue-600 underline text-[10px]">修改</button></div>
             </div>
 
-            <!-- 底部操作按鈕列 -->
             <div class="flex flex-wrap justify-between items-center pt-2 border-t border-brand-100 gap-2">
-              <div class="flex gap-1.5 items-center">
-                ${isPending ? `
-                  <button type="button" onclick="activateStoreById('${s.id}')" class="px-3.5 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold hover:bg-[#7A6246] transition text-xs shadow-xs flex items-center gap-1">
-                    <i class="fa-solid fa-check text-[10px]"></i> 一鍵開通並寄信
-                  </button>
-                ` : `
-                  <button type="button" onclick="sendWelcomeActivationEmail('${s.id}')" class="px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-bold hover:bg-blue-100 transition flex items-center gap-1 text-xs">
-                    <i class="fa-solid fa-paper-plane text-[10px]"></i> 補發正式開通信件
-                  </button>
-                `}
+              <div>
+                ${isPending
+                  ? `<button type="button" onclick="activateStoreById('${s.id}')" class="px-3.5 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold text-xs">一鍵開通並寄信</button>`
+                  : `<button type="button" onclick="sendWelcomeActivationEmail('${s.id}')" class="px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-bold text-xs">補發開通信件</button>`}
               </div>
-
-              <div class="flex gap-1.5 items-center">
-                <button type="button" onclick="openModulesConfigModal('${s.id}')" class="px-3 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold hover:bg-[#7A6246] transition text-xs">
-                  <i class="fa-solid fa-sliders text-[10px]"></i> 模組配置
-                </button>
-                ${lockBtnHtml}
-                <button type="button" onclick="deleteStorePrompt('${s.id}')" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl font-bold transition text-xs">
-                  刪除
-                </button>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="openModulesConfigModal('${s.id}')" class="px-3 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold text-xs">模組配置</button>
+                <button type="button" onclick="toggleStoreLock('${s.id}', ${!isLocked})" class="px-2.5 py-1.5 ${isLocked ? 'bg-emerald-600' : 'bg-rose-600'} text-white rounded-xl font-bold text-xs">${isLocked ? '解鎖' : '鎖定'}</button>
+                <button type="button" onclick="deleteStorePrompt('${s.id}')" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 rounded-xl font-bold text-xs">刪除</button>
               </div>
             </div>
           </div>
@@ -789,53 +550,23 @@
       }).join('');
     }
 
-    // [新增] 一鍵全選複製該店所有微工具網址
     async function copyAllStoreToolUrls(storeId) {
       const s = allToolStores.find(item => item.id === storeId);
       if (!s) return;
-
-      const tools = Array.isArray(s.purchased_tools) ? s.purchased_tools : [];
-      if (tools.length === 0) {
-        return Swal.fire('該店家尚未配置任何微工具', '', 'warning');
-      }
-
       const storeKey = s.store_slug || s.id;
-      
-      let allText = `【${s.store_name}】專屬微工具獨立前台網址清單：\n\n`;
-      
-      tools.forEach(tKey => {
+      let allText = `【${s.store_name}】Sibyl 數位管家專屬網址清單：\n\n`;
+      (s.purchased_tools || []).forEach(tKey => {
         const toolObj = TOOLS_CATALOG.find(tc => tc.id === tKey);
         if (toolObj) {
-          const toolUrl = `https://tools.heysibyl.com/${toolObj.file}?s=${storeKey}`;
-          allText += `• ${toolObj.name}：\n  ${toolUrl}\n`;
+          allText += `• ${toolObj.name}：\n  ${getToolFrontendUrl(toolObj, storeKey)}\n`;
+          if (toolObj.adminFile) {
+            allText += `  管理後台：https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}\n`;
+          }
         }
       });
-
-      allText += `\n📖 線上操作教學手冊：\n  https://tools.heysibyl.com/tutorial.html\n`;
-      allText += `🔐 店長前台管理 PIN 碼：${s.admin_pin || '8888'}\n`;
-      allText += `（開啟任一工具點擊右上角「店長專區」輸入 PIN 碼即可進入管理）`;
-
-      try {
-        await navigator.clipboard.writeText(allText);
-        Swal.fire({
-          title: '已複製該店全部網址！',
-          html: `
-            <div class="text-left text-xs bg-brand-50 p-3 rounded-xl border border-brand-200 text-brand-900 space-y-1.5 font-sans leading-relaxed">
-              <div class="font-bold text-brand-900">已打包以下完整清冊至剪貼簿：</div>
-              <div class="p-2 bg-white rounded-lg border font-mono text-[10.5px] text-gray-700 whitespace-pre-wrap max-h-40 overflow-y-auto">${allText}</div>
-              <div class="text-emerald-700 font-bold pt-1">✓ 可直接貼給店家官方 LINE 或存入記事本！</div>
-            </div>
-          `,
-          icon: 'success',
-          confirmButtonColor: '#8C7355'
-        });
-      } catch (err) {
-        Swal.fire({
-          title: '複製失敗，請手動複製',
-          html: `<textarea readonly class="w-full p-2 text-xs border rounded-xl font-mono">${allText}</textarea>`,
-          confirmButtonColor: '#8C7355'
-        });
-      }
+      allText += `\n管理密碼 PIN 碼：${s.admin_pin || '8888'}\n（由店家自行於後台編輯管理內容）`;
+      await navigator.clipboard.writeText(allText);
+      Swal.fire('已複製該客戶全部網址與密碼！', '', 'success');
     }
 
     async function activateStoreById(id) {
@@ -844,36 +575,49 @@
 
       const confirm = await Swal.fire({
         title: `確認開通【${s.store_name}】？`,
-        text: `確認已收到款項 NT$ ${Number(s.total_paid || 0).toLocaleString()} 元，系統將解鎖微工具權限並移入正式名冊。`,
+        text: `確認收到款項 NT$ ${Number(s.total_paid || 0).toLocaleString()} 元並開通權限？`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: '確定開通',
-        confirmButtonColor: '#8C7355',
-        cancelButtonText: '取消'
+        confirmButtonText: '確定開通'
       });
-
       if (!confirm.isConfirmed) return;
 
-      s.plan_status = 'active';
-      s.is_active = true;
-      saveLocalStoresDb();
+      await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
+        method: "PATCH",
+        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ plan_status: 'active', is_active: true })
+      });
 
-      try {
-        await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
-          method: "PATCH",
-          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ plan_status: 'active', is_active: true })
+      const tools = Array.isArray(s.purchased_tools) ? s.purchased_tools : [];
+      if (tools.includes('intro_basic') || tools.includes('intro_pro')) {
+        const isPro = tools.includes('intro_pro');
+        const expiresAt = isPro ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() : null;
+        await fetch(`${SUPABASE_URL}/rest/v1/pro_cards?on_conflict=slug`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates"
+          },
+          body: JSON.stringify({
+            slug: s.store_slug || s.id,
+            plan_type: isPro ? 'pro' : 'basic',
+            admin_pin: s.admin_pin || '8888',
+            brand_name: s.store_name,
+            owner_email: s.owner_email || '',
+            expires_at: expiresAt,
+            is_active: true
+          })
         });
-      } catch (e) {}
+      }
 
       Swal.fire({
-        title: '店家已成功開通！',
-        text: '是否立即為該店家發送包含前台連結與 PIN 碼的【正式開通通知書】？',
+        title: '已成功開通！',
+        text: '是否立即寄發正式開通通知信？',
         icon: 'success',
         showCancelButton: true,
-        confirmButtonText: '立即寄發開通信件',
-        confirmButtonColor: '#8C7355',
-        cancelButtonText: '稍後手動發送'
+        confirmButtonText: '立即寄信'
       }).then(r => {
         if (r.isConfirmed) sendWelcomeActivationEmail(s.id);
         loadToolsStores();
@@ -882,300 +626,180 @@
 
     async function sendWelcomeActivationEmail(id) {
       const s = allToolStores.find(item => item.id === id);
-      if (!s) return;
+      if (!s || !s.owner_email) return Swal.fire('未填寫有效信箱', '', 'warning');
 
-      const email = (s.owner_email || s.contact_info || '').trim();
-      if (!email || !email.includes('@')) {
-        return Swal.fire('該店家未填寫有效電子信箱！', '請先點擊修改補上 Email', 'warning');
-      }
-
-      Swal.fire({
-        title: '正在寄發正式開通信件...',
-        text: `收件者：${email}`,
-        allowOutsideClick: false,
-        didOpen: () => Swal.showLoading()
-      });
-
-      const purchasedNames = (s.purchased_tools || []).map(tKey => {
-        const found = TOOLS_CATALOG.find(tc => tc.id === tKey);
-        return found ? found.name : tKey;
-      }).join('、');
-
-      const frontendLinksHtml = (s.purchased_tools || []).map(tKey => {
-        const toolObj = TOOLS_CATALOG.find(tc => tc.id === tKey);
+      const storeKey = s.store_slug || s.id;
+      const purchasedNames = (s.purchased_tools || []).map(k => TOOLS_CATALOG.find(tc => tc.id === k)?.name || k).join('、');
+      const frontendLinksHtml = (s.purchased_tools || []).map(k => {
+        const toolObj = TOOLS_CATALOG.find(tc => tc.id === k);
         if (!toolObj) return '';
-        const storeKey = s.store_slug || s.id;
-        const toolUrl = `https://tools.heysibyl.com/${toolObj.file}?s=${storeKey}`;
-        return `<div style="margin-bottom: 5px;"><b>• ${toolObj.name}：</b><a href="${toolUrl}" style="color: #2D6A4F; word-break: break-all;">${toolUrl}</a></div>`;
+        const url = getToolFrontendUrl(toolObj, storeKey);
+        let line = `<div style="margin-bottom:5px;"><b>• ${toolObj.name}：</b><a href="${url}">${url}</a></div>`;
+        if (toolObj.adminFile) {
+          line += `<div style="margin-bottom:8px;padding-left:12px;">↳ <b>獨立管理後台：</b><a href="https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}">https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}</a></div>`;
+        }
+        return line;
       }).join('');
 
-      try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "sendToolStoreWelcomeEmail",
-            toEmail: email,
-            storeName: s.store_name,
-            pin: s.admin_pin || '8888',
-            purchasedToolsText: purchasedNames,
-            frontendLinksHtml: frontendLinksHtml
-          })
-        });
-
-        Swal.fire({
-          title: '正式開通信件已成功送出！',
-          html: `
-            <div class="text-left text-xs bg-brand-50 p-3.5 rounded-2xl border border-brand-200 text-brand-900 space-y-1.5 font-sans">
-              <div>收件信箱：<b>${email}</b></div>
-              <div>店家名稱：<b>${s.store_name}</b></div>
-              <div>店長 PIN 碼：<b>${s.admin_pin || '8888'}</b></div>
-              <div class="pt-1 text-emerald-700 font-bold">✓ 信件已包含各已購前台網址、操作教學手冊與客服聯絡方式！</div>
-            </div>
-          `,
-          icon: 'success',
-          confirmButtonColor: '#8C7355'
-        });
-      } catch (err) {
-        Swal.fire('寄信失敗', err.message, 'error');
-      }
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sendToolStoreWelcomeEmail",
+          toEmail: s.owner_email,
+          storeName: s.store_name,
+          pin: s.admin_pin || '8888',
+          purchasedToolsText: purchasedNames,
+          frontendLinksHtml: frontendLinksHtml
+        })
+      });
+      Swal.fire('開通信件已送出！', '', 'success');
     }
 
     async function openModulesConfigModal(id) {
       const s = allToolStores.find(item => item.id === id);
       const currentTools = Array.isArray(s.purchased_tools) ? s.purchased_tools : [];
-
-      const checkboxesHtml = TOOLS_CATALOG.map(t => {
-        const isChecked = currentTools.includes(t.id);
-        return `
-          <label class="flex items-center justify-between p-2.5 bg-brand-50 rounded-xl border border-brand-200 cursor-pointer">
-            <div class="flex items-center gap-2">
-              <input type="checkbox" value="${t.id}" class="swal-tool-cb accent-[#8C7355] w-4 h-4" ${isChecked ? 'checked' : ''}>
-              <span class="font-bold text-xs text-brand-900">${t.name}</span>
-            </div>
-            <span class="text-[10px] text-gray-400 font-mono">${t.file}</span>
-          </label>
-        `;
-      }).join('');
+      const checkboxesHtml = TOOLS_CATALOG.map(t => `
+        <label class="flex items-center justify-between p-2 bg-brand-50 rounded-xl border border-brand-200 cursor-pointer">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" value="${t.id}" class="swal-tool-cb accent-[#8C7355] w-4 h-4" ${currentTools.includes(t.id) ? 'checked' : ''}>
+            <span class="font-bold text-xs text-brand-900">${t.name}</span>
+          </div>
+          <span class="text-[10px] text-gray-400 font-mono">${t.customUrl ? 'card.heysibyl' : t.file}</span>
+        </label>
+      `).join('');
 
       const { value: selectedKeys } = await Swal.fire({
-        title: `配置微工具模組 - ${s.store_name}`,
-        html: `<div class="text-left text-xs space-y-2 p-1">${checkboxesHtml}</div>`,
+        title: `配置模組 - ${s.store_name}`,
+        html: `<div class="text-left text-xs space-y-1.5 max-h-72 overflow-y-auto p-1">${checkboxesHtml}</div>`,
         showCancelButton: true,
-        confirmButtonText: '確定儲存配置',
-        confirmButtonColor: '#8C7355',
+        confirmButtonText: '確定儲存',
         preConfirm: () => Array.from(document.querySelectorAll('.swal-tool-cb:checked')).map(cb => cb.value)
       });
 
       if (selectedKeys) {
-        s.purchased_tools = selectedKeys;
-        saveLocalStoresDb();
-
-        try {
-          await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
-            method: "PATCH",
-            headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ purchased_tools: selectedKeys })
-          });
-        } catch (e) {}
-
+        await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
+          method: "PATCH",
+          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ purchased_tools: selectedKeys })
+        });
         Swal.fire('模組配置已更新！', '', 'success');
-        renderStoresList();
+        loadToolsStores();
       }
     }
 
     async function toggleStoreLock(id, lockState) {
-      const s = allToolStores.find(item => item.id === id);
-      const actionText = lockState ? '鎖定 (前後台封鎖)' : '解除鎖定';
-
-      const confirm = await Swal.fire({
-        title: `確定要${actionText}【${s.store_name}】？`,
-        text: lockState ? '鎖定後，店家登入後台將阻斷，前台空檔與報價亦將暫停。' : '解鎖後即刻恢復前後台存取。',
-        icon: lockState ? 'warning' : 'question',
-        showCancelButton: true,
-        confirmButtonText: `確定${actionText}`,
-        confirmButtonColor: lockState ? '#E11D48' : '#10B981'
+      await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
+        method: "PATCH",
+        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ plan_status: lockState ? 'locked' : 'active', is_active: !lockState })
       });
-
-      if (!confirm.isConfirmed) return;
-      s.plan_status = lockState ? 'locked' : 'active';
-      s.is_active = !lockState;
-      saveLocalStoresDb();
-
-      try {
-        await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
-          method: "PATCH",
-          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ plan_status: s.plan_status, is_active: s.is_active })
-        });
-      } catch (e) {}
-
-      Swal.fire(`已成功${actionText}！`, '', 'success');
-      renderStoresList();
+      loadToolsStores();
     }
 
     async function editStoreFieldPrompt(id, fieldKey, fieldTitle, currentVal) {
-      const s = allToolStores.find(item => item.id === id);
       const { value: newVal } = await Swal.fire({
-        title: `修改【${s.store_name}】之 ${fieldTitle}`,
+        title: `修改 ${fieldTitle}`,
         input: 'text',
         inputValue: currentVal,
         showCancelButton: true,
-        confirmButtonText: '確定儲存',
-        confirmButtonColor: '#8C7355'
+        confirmButtonText: '確定儲存'
       });
-
       if (newVal !== undefined && newVal.trim() !== '') {
-        s[fieldKey] = newVal.trim();
-        saveLocalStoresDb();
-
-        try {
-          const patchBody = {};
-          patchBody[fieldKey] = newVal.trim();
-          await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
-            method: "PATCH",
-            headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-            body: JSON.stringify(patchBody)
-          });
-        } catch (e) {}
-
-        Swal.fire('更新成功！', '', 'success');
-        renderStoresList();
+        await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
+          method: "PATCH",
+          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ [fieldKey]: newVal.trim() })
+        });
+        loadToolsStores();
       }
     }
 
     async function deleteStorePrompt(id) {
-      const s = allToolStores.find(item => item.id === id);
-      const confirm = await Swal.fire({
-        title: `確定永久刪除【${s.store_name}】？`,
-        text: '刪除後所有授權資料將被永久清除！',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: '確定刪除',
-        confirmButtonColor: '#d33'
-      });
-
+      const confirm = await Swal.fire({ title: '確定永久刪除？', icon: 'warning', showCancelButton: true, confirmButtonText: '刪除' });
       if (!confirm.isConfirmed) return;
-      allToolStores = allToolStores.filter(item => item.id !== id);
-      saveLocalStoresDb();
-
-      try {
-        await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
-          method: "DELETE",
-          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-        });
-      } catch (e) {}
-
-      Swal.fire('已成功刪除！', '', 'success');
+      await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
+        method: "DELETE",
+        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+      });
       loadToolsStores();
     }
 
     function openAddStoreModal() {
       Swal.fire({
-        title: '手動開通微工具店家',
+        title: '手動開通 Sibyl 數位工具客戶',
         html: `
           <div class="text-left text-xs space-y-2 p-1">
-            <div><label class="font-bold">店家名稱 *：</label><input id="modal-name" class="swal2-input text-xs" placeholder="例: 莫莫美甲"></div>
+            <div><label class="font-bold">品牌/店家名稱 *：</label><input id="modal-name" class="swal2-input text-xs" placeholder="例: Silvia 靈性學院"></div>
+            <div><label class="font-bold">專屬短網址代碼 *：</label><input id="modal-slug" class="swal2-input text-xs font-mono" placeholder="例: silvia"></div>
             <div><label class="font-bold">負責人手機 *：</label><input id="modal-phone" class="swal2-input text-xs" placeholder="0912345678"></div>
-            <div><label class="font-bold">負責人 LINE 稱呼：</label><input id="modal-line" class="swal2-input text-xs" placeholder="May"></div>
+            <div><label class="font-bold">LINE 稱呼：</label><input id="modal-line" class="swal2-input text-xs" placeholder="Silvia"></div>
             <div><label class="font-bold">電子信箱 *：</label><input id="modal-email" class="swal2-input text-xs" placeholder="owner@gmail.com"></div>
-            <div><label class="font-bold">實收金額 (NT$)：</label><input id="modal-paid" type="number" class="swal2-input text-xs font-mono" value="990"></div>
+            <div><label class="font-bold">實收金額 (NT$)：</label><input id="modal-paid" type="number" class="swal2-input text-xs font-mono" value="680"></div>
           </div>
         `,
         showCancelButton: true,
         confirmButtonText: '確定開通',
-        confirmButtonColor: '#8C7355',
         preConfirm: () => {
           const name = document.getElementById('modal-name').value.trim();
+          const slug = document.getElementById('modal-slug').value.trim().toLowerCase();
           const phone = document.getElementById('modal-phone').value.trim();
           const line = document.getElementById('modal-line').value.trim();
           const email = document.getElementById('modal-email').value.trim();
           const paid = Number(document.getElementById('modal-paid').value || 0);
-
-          if (!name || !phone || !email) {
-            Swal.showValidationMessage('請完整填寫店名、手機與電子信箱！');
-            return false;
-          }
-          return { name, phone, line, email, paid };
+          if (!name || !slug || !phone || !email) { Swal.showValidationMessage('請完整填寫必填欄位！'); return false; }
+          return { name, slug, phone, line, email, paid };
         }
       }).then(async r => {
         if (r.isConfirmed && r.value) {
           const v = r.value;
-          const newStore = {
-            id: `T-${Date.now().toString().slice(-4)}`,
-            store_name: v.name,
-            owner_phone: v.phone,
-            owner_line_name: v.line,
-            owner_email: v.email,
-            contact_info: `${v.phone} (${v.line || 'LINE'})`,
-            admin_pin: "8888",
-            purchased_tools: ["slot", "quote"],
-            total_paid: v.paid,
-            plan_status: "active",
-            is_active: true,
-            created_at: new Date().toISOString()
-          };
-          allToolStores.unshift(newStore);
-          saveLocalStoresDb();
-
-          try {
-            await fetch(`${SUPABASE_URL}/rest/v1/tool_stores`, {
-              method: "POST",
-              headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-              body: JSON.stringify(newStore)
-            });
-          } catch (e) {}
-
-          Swal.fire('店家開通成功！', '', 'success');
+          await fetch(`${SUPABASE_URL}/rest/v1/tool_stores`, {
+            method: "POST",
+            headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              store_name: v.name,
+              store_slug: v.slug,
+              owner_phone: v.phone,
+              owner_line_name: v.line,
+              owner_email: v.email,
+              contact_info: `${v.phone} (${v.line || 'LINE'})`,
+              admin_pin: "8888",
+              purchased_tools: ["intro_basic"],
+              total_paid: v.paid,
+              plan_status: "active",
+              is_active: true
+            })
+          });
+          Swal.fire('開通成功！', '', 'success');
           loadToolsStores();
         }
       });
     }
 
-    function saveLocalStoresDb() {
-      localStorage.setItem('local_tool_stores_db', JSON.stringify(allToolStores));
-    }
-
-    // =========================================================================
-    // [分頁 2] 獨立微工具維護開關（6大工具獨立控制）
-    // =========================================================================
     async function loadToolMaintenanceStatus() {
       const grid = document.getElementById('maintenance-matrix-grid');
       if (!grid) return;
-
-      toolMaintenanceState = {
-        slot: false, pos: false, quote: false, loyalty: false, overview: false, contract: false, ALL_TOOLS: false
-      };
-
+      toolMaintenanceState = {};
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/tool_maintenance?select=*`, {
           headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
         });
         if (res.ok) {
           const list = await res.json();
-          if (Array.isArray(list)) {
-            list.forEach(item => {
-              if (item.is_locked) toolMaintenanceState[item.tool_key] = true;
-            });
-          }
+          list.forEach(item => { if (item.is_locked) toolMaintenanceState[item.tool_key] = true; });
         }
-      } catch (e) {
-        console.warn("載入維護鎖定狀態略過:", e);
-      }
+      } catch (e) {}
 
       grid.innerHTML = TOOLS_CATALOG.map(t => {
         const isLocked = toolMaintenanceState[t.id] || toolMaintenanceState.ALL_TOOLS;
         return `
-          <div class="p-3.5 rounded-2xl border transition ${isLocked ? 'bg-rose-50 border-rose-300' : 'bg-brand-50/70 border-brand-200'} space-y-1.5 shadow-2xs">
+          <div class="p-3 rounded-2xl border ${isLocked ? 'bg-rose-50 border-rose-300' : 'bg-brand-50/70 border-brand-200'} space-y-1">
             <div class="flex justify-between items-center">
               <span class="font-bold text-brand-900 text-xs">${t.name}</span>
-              <span class="flex items-center gap-1 text-[10px] font-bold ${isLocked ? 'text-rose-600' : 'text-emerald-700'}">
-                <span class="w-2 h-2 rounded-full ${isLocked ? 'bg-rose-500 animate-ping' : 'bg-emerald-500'}"></span>
-                ${isLocked ? '施工鎖定中' : '正常運行'}
-              </span>
+              <span class="text-[10px] font-bold ${isLocked ? 'text-rose-600' : 'text-emerald-700'}">${isLocked ? '施工鎖定中' : '正常運行'}</span>
             </div>
-            <div class="text-[10px] text-gray-400 font-mono">${t.file}</div>
+            <div class="text-[10px] text-gray-400 font-mono">${t.customUrl ? 'card.heysibyl.com' : t.file}</div>
           </div>
         `;
       }).join('');
@@ -1183,169 +807,64 @@
 
     async function executeToolMaintenanceLock(targetLockState) {
       const toolKey = document.getElementById('tool-lock-target').value;
-      const reason = document.getElementById('tool-lock-reason').value.trim() || '系統模組目前正進行雲端架構升級施工，暫停服務。';
-      const actionText = targetLockState ? '啟動維護鎖定' : '解除維護鎖定';
-
-      let targetDisplayName = toolKey;
-      const foundTool = TOOLS_CATALOG.find(t => t.id === toolKey);
-      if (foundTool) targetDisplayName = foundTool.name;
-      else if (toolKey === 'ALL_TOOLS') targetDisplayName = '全系列微工具';
-
-      const confirm = await Swal.fire({
-        title: `確定要對【${targetDisplayName}】${actionText}？`,
-        text: targetLockState 
-          ? '鎖定後，該工具前台將於 15 秒內彈出全螢幕施工遮罩阻止客人使用；其餘工具正常營運。' 
-          : '解除後該工具前台將立即恢復正常顧客預約與存取。',
-        icon: targetLockState ? 'warning' : 'question',
-        showCancelButton: true,
-        confirmButtonText: `確定${actionText}`,
-        confirmButtonColor: targetLockState ? '#E11D48' : '#10B981',
-        cancelButtonText: '取消'
+      const reason = document.getElementById('tool-lock-reason').value.trim();
+      await fetch(`${SUPABASE_URL}/rest/v1/tool_maintenance?on_conflict=tool_key`, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates"
+        },
+        body: JSON.stringify({ tool_key: toolKey, is_locked: targetLockState, reason, updated_at: new Date().toISOString() })
       });
-
-      if (!confirm.isConfirmed) return;
-      Swal.showLoading();
-
-      try {
-        const payload = {
-          tool_key: toolKey,
-          is_locked: targetLockState,
-          reason: reason,
-          updated_at: new Date().toISOString()
-        };
-
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/tool_maintenance?on_conflict=tool_key`, {
-          method: "POST",
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-            "Content-Type": "application/json",
-            "Prefer": "resolution=merge-duplicates"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (!res.ok) throw new Error(await res.text());
-
-        Swal.fire({ title: '操作完成！', text: `已成功對【${targetDisplayName}】${actionText}。`, icon: 'success' });
-        loadToolMaintenanceStatus();
-      } catch (err) {
-        Swal.fire('更新失敗', err.message, 'error');
-      }
+      Swal.fire('維護狀態已更新！', '', 'success');
+      loadToolMaintenanceStatus();
     }
 
-    // =========================================================================
-    // [分頁 3] 微工具優化建議與功能許願池
-    // =========================================================================
     async function loadToolFeedbacks() {
       const container = document.getElementById('tool-feedbacks-container');
-      const badge = document.getElementById('tool-feedback-count-badge');
       if (!container) return;
-
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/tool_feedbacks?order=created_at.desc&limit=50`, {
-          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-        });
-        
-        if (res.ok) {
-          const list = await res.json();
-          allToolFeedbacksList = Array.isArray(list) ? list : [];
-        } else {
-          allToolFeedbacksList = [];
-        }
-
-        if (badge) badge.innerText = `共 ${allToolFeedbacksList.length} 則建議`;
+        const [fRes, wRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/tool_feedbacks?order=created_at.desc&limit=50`, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } }),
+          fetch(`${SUPABASE_URL}/rest/v1/feature_wishes?order=created_at.desc&limit=50`, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } })
+        ]);
+        const fList = fRes.ok ? await fRes.json() : [];
+        const wList = wRes.ok ? (await wRes.json()).map(w => ({
+          id: w.id,
+          tool_name: w.source_tool || 'Sibyl 數位管家',
+          store_name: w.brand_name || '品牌客戶',
+          user_name: '負責人',
+          content: w.wish_content,
+          created_at: w.created_at
+        })) : [];
+        allToolFeedbacksList = [...fList, ...wList].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+        document.getElementById('tool-feedback-count-badge').innerText = `共 ${allToolFeedbacksList.length} 則建議`;
         renderToolFeedbacks();
-      } catch (e) {
-        container.innerHTML = `<div class="text-center py-6 text-xs text-rose-500">載入建議名冊失敗：${e.message}</div>`;
-      }
-    }
-
-    function filterToolFeedbacks(toolCategory, btn) {
-      currentFeedbackToolFilter = toolCategory;
-      document.querySelectorAll('.feedback-filter-btn').forEach(b => {
-        b.className = "feedback-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-white text-brand-800 border border-brand-200 whitespace-nowrap";
-      });
-      if (btn) {
-        btn.className = "feedback-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-[#8C7355] text-white shadow-xs whitespace-nowrap";
-      }
-      renderToolFeedbacks();
+      } catch (e) {}
     }
 
     function renderToolFeedbacks() {
       const container = document.getElementById('tool-feedbacks-container');
-      if (!container) return;
-
       const kw = (document.getElementById('feedback-search-kw')?.value || '').trim().toLowerCase();
-      let filtered = allToolFeedbacksList;
-
-      if (currentFeedbackToolFilter !== 'ALL') {
-        filtered = filtered.filter(item => (item.tool_name || '').includes(currentFeedbackToolFilter));
-      }
-
-      if (kw) {
-        filtered = filtered.filter(item => 
-          (item.store_name || '').toLowerCase().includes(kw) ||
-          (item.user_name || '').toLowerCase().includes(kw) ||
-          (item.content || '').toLowerCase().includes(kw) ||
-          (item.tool_name || '').toLowerCase().includes(kw)
-        );
-      }
-
+      const filtered = allToolFeedbacksList.filter(item => !kw || JSON.stringify(item).toLowerCase().includes(kw));
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="text-center py-8 text-brand-400 bg-brand-50/50 rounded-2xl border border-dashed border-brand-200">目前尚無符合的微工具建議或許願紀錄</div>';
+        container.innerHTML = '<div class="text-center py-8 text-brand-400">目前尚無建議或許願紀錄</div>';
         return;
       }
-
-      container.innerHTML = filtered.map(item => {
-        const dateStr = item.created_at ? item.created_at.replace('T', ' ').substring(0, 16) : '未知時間';
-        return `
-          <div class="p-4 bg-brand-50/70 hover:bg-brand-50 rounded-2xl border border-brand-200 transition flex justify-between items-start gap-3">
-            <div class="space-y-1.5 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full bg-[#8C7355] text-white text-[10px] font-bold">${item.tool_name || '微工具'}</span>
-                <span class="font-bold text-brand-900 text-xs">${item.store_name || '沙龍店家'}</span>
-                <span class="text-gray-500 font-medium">提案人：<b>${item.user_name || '店長'}</b></span>
-                <span class="text-[10px] text-brand-400 font-mono">${dateStr}</span>
-              </div>
-              <p class="text-brand-800 text-xs leading-relaxed whitespace-pre-line pl-1 bg-white/70 p-2.5 rounded-xl border border-brand-100">${item.content || '無文字建議'}</p>
-            </div>
-            <button type="button" onclick="deleteToolFeedbackPrompt('${item.id}')" class="px-2.5 py-1 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-xl text-xs font-semibold transition shrink-0 shadow-2xs">
-              <i class="fa-solid fa-trash text-[10px] mr-0.5"></i> 刪除
-            </button>
+      container.innerHTML = filtered.map(item => `
+        <div class="p-4 bg-brand-50/70 rounded-2xl border border-brand-200 space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#8C7355] text-white text-[10px] font-bold">${item.tool_name || 'Sibyl 工具'}</span>
+            <span class="font-bold text-brand-900 text-xs">${item.store_name || '客戶'}</span>
+            <span class="text-[10px] text-brand-400 font-mono">${(item.created_at || '').replace('T', ' ').substring(0, 16)}</span>
           </div>
-        `;
-      }).join('');
+          <p class="text-brand-800 text-xs bg-white/70 p-2.5 rounded-xl border border-brand-100">${item.content || ''}</p>
+        </div>
+      `).join('');
     }
 
-    async function deleteToolFeedbackPrompt(id) {
-      const confirm = await Swal.fire({
-        title: '確定刪除此則微工具建議？',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        confirmButtonText: '確定刪除',
-        cancelButtonText: '取消'
-      });
-
-      if (confirm.isConfirmed) {
-        Swal.showLoading();
-        try {
-          await fetch(`${SUPABASE_URL}/rest/v1/tool_feedbacks?id=eq.${id}`, {
-            method: "DELETE",
-            headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-          });
-          Swal.fire({ title: '已成功移除！', icon: 'success', timer: 1000, showConfirmButton: false });
-          loadToolFeedbacks();
-        } catch (e) {
-          Swal.fire('刪除失敗', e.message, 'error');
-        }
-      }
-    }
-
-    // =========================================================================
-    // [分頁 4] 買斷金鑰序號產生器
-    // =========================================================================
     function generateNewLicense() {
       const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
       let key = 'SIBYL-';

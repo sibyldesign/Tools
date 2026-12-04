@@ -1278,32 +1278,55 @@
         await navigator.clipboard.writeText(orderCopyText);
       } catch (e) {}
 
+      // 1. 送出成功即刻清空購物車與表單欄位，避免原填寫資料殘留
+      cart = {};
+      renderCartUI();
+      ['order-store-name', 'order-store-slug', 'order-phone', 'order-line-name', 'order-email'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      // 2. 顯示雙裝置（手機 / 電腦）LINE 領取付款連結引導視窗
       Swal.fire({
-        title: '訂購申請已送出！',
+        title: '訂購申請已送出！（表單已清空）',
         html: `
           <div class="text-left text-xs bg-brand-50 p-4 rounded-2xl border border-brand-200 space-y-3 font-sans leading-relaxed">
-            <div>品牌名稱：<b>${store}</b></div>
-            <div>登記手機：<span class="font-mono"><b>${phone}</b> (${lineName || 'LINE'})</span></div>
-            <div>電子信箱：<span class="font-mono"><b>${email}</b></span></div>
-            <div>選購項目：<b>${itemsList}</b></div>
-            <div>應付金額：<b class="text-brand-700 font-mono text-sm">NT$ ${total.toLocaleString()}</b> 元</div>
-            <div class="text-emerald-700 font-bold border-t border-brand-200/70 pt-2">
-              系統已發送訂單確認信至您的信箱，點擊下方前往 LINE 領取付款連結！
-            </div>
-            <div class="space-y-1 pt-1 border-t border-brand-200/70">
-              <div class="flex justify-between items-center text-[11px] font-bold text-brand-800">
-                <span>LINE 對話發送詞：</span>
-                <button type="button" onclick="navigator.clipboard.writeText('${orderCopyText}'); Swal.showValidationMessage('已複製！');" class="text-blue-600 underline hover:text-blue-800 font-bold">點此單獨複製</button>
+            <div class="p-3 bg-amber-50 border border-amber-300 rounded-xl text-amber-950 font-bold space-y-1">
+              <div class="flex items-center gap-1.5 text-rose-700">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>重要提醒：請進入官方 LINE 索取付款連結，付款完成才會正式開通啟用！</span>
               </div>
-              <div class="p-2.5 bg-white rounded-xl border border-brand-200 font-mono text-center font-bold text-sm text-[#8C7355] select-all cursor-pointer" onclick="navigator.clipboard.writeText('${orderCopyText}'); Swal.showValidationMessage('已複製！');">${orderCopyText}</div>
+              <div class="text-[11px] font-normal text-brand-800">
+                系統已發送訂單確認信至 <b>${email}</b>，發送詞「<b>${orderCopyText}</b>」也已自動複製到您的剪貼簿。
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between items-center text-[11px] font-bold text-brand-800">
+                <span>LINE 對話發送詞（請傳送至 @480kqjoj）：</span>
+                <button type="button" onclick="navigator.clipboard.writeText('${orderCopyText}'); Swal.showValidationMessage('✓ 已複製發送詞！');" class="text-blue-600 underline hover:text-blue-800 font-bold">點此重新複製</button>
+              </div>
+              <div class="p-2.5 bg-white rounded-xl border border-brand-200 font-mono text-center font-bold text-sm text-[#8C7355] select-all cursor-pointer" onclick="navigator.clipboard.writeText('${orderCopyText}'); Swal.showValidationMessage('✓ 已複製發送詞！');">${orderCopyText}</div>
+            </div>
+
+            <div class="p-3 bg-white rounded-xl border border-brand-200 text-[11px] text-brand-700 space-y-1.5">
+              <div class="font-bold text-brand-900">📱 手機用戶：</div>
+              <div>點擊下方綠色按鈕直接開啟官方 LINE，在對話框長按「貼上」並送出 <b>${orderCopyText}</b>。</div>
+              <div class="font-bold text-brand-900 pt-1 border-t border-brand-100">💻 電腦版用戶（網頁無法直接喚起 LINE App）：</div>
+              <div>請打開手機 LINE 搜尋官方帳號 <b>@480kqjoj</b>（或點擊下方開啟加好友網頁掃描 QR Code），於對話框傳送「<b>${orderCopyText}</b>」即可立即取得安全付款連結！</div>
             </div>
           </div>
         `,
-        confirmButtonText: '前往官方 LINE 領取付款連結',
-        confirmButtonColor: '#8C7355',
+        showCancelButton: true,
+        confirmButtonText: '開啟官方 LINE (@480kqjoj)',
+        confirmButtonColor: '#06C755',
+        cancelButtonText: '我已完成，關閉視窗',
         allowOutsideClick: false
-      }).then(() => {
-        window.location.href = lineRedirectUrl;
+      }).then((res) => {
+        if (res.isConfirmed) {
+          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+          window.open(isMobile ? lineRedirectUrl : 'https://line.me/R/ti/p/@480kqjoj', '_blank');
+        }
       });
     }
   </script>

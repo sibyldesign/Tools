@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>希貝兒美業微工具 | 官方線上操作教學指南</title>
+  <title>Sibyl 數位管家全系列 | 官方線上操作教學指南</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,21 +28,25 @@
       }
     };
   </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
 <body class="bg-brand-50 text-brand-900 antialiased selection:bg-brand-200 pb-20">
 
   <!-- 頂部導航 -->
-  <header class="bg-white border-b border-brand-200 sticky top-0 z-30 px-5 py-3.5">
+  <header class="bg-white/95 backdrop-blur-md border-b border-brand-200 sticky top-0 z-30 px-5 py-3.5">
     <div class="max-w-4xl mx-auto flex justify-between items-center">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-xl bg-brand-500 text-white flex items-center justify-center text-xs">
+      <a href="https://www.heysibyl.com/" target="_blank" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-xl bg-brand-500 text-white flex items-center justify-center text-xs shadow-xs group-hover:scale-105 transition-transform">
           <i class="fa-solid fa-book-open"></i>
         </div>
         <div>
-          <h1 class="text-xs font-black text-brand-900">微工具線上操作教學手冊</h1>
-          <span class="text-[9.5px] text-brand-400 font-mono">User Guide & Setup Documentation</span>
+          <h1 class="text-xs font-black text-brand-900">Sibyl 數位管家 · 線上操作教學手冊</h1>
+          <span class="text-[9.5px] text-brand-400 font-mono">SIBYL.DESIGN User Guide & Setup</span>
         </div>
-      </div>
+      </a>
       <a href="https://line.me/R/ti/p/@480kqjoj" target="_blank" class="text-xs text-emerald-700 font-bold flex items-center gap-1 hover:underline">
         <i class="fa-brands fa-line text-sm"></i>
         <span>線上技術客服</span>
@@ -52,133 +56,249 @@
 
   <main class="max-w-4xl mx-auto p-4 md:p-6 space-y-6">
 
-    <!-- 快速新手引導：新增至手機主畫面 -->
-    <section class="bg-white p-6 rounded-3xl border border-brand-200 shadow-sm space-y-3">
-      <div class="flex items-center gap-2 text-brand-900 font-bold text-sm border-b border-brand-100 pb-2">
+    <!-- 快速新手引導：第一步加入主畫面 & 第二步綁定社群 -->
+    <section class="bg-white p-6 rounded-3xl border border-brand-200 shadow-sm space-y-4">
+      <div class="flex items-center gap-2 text-brand-900 font-bold text-sm border-b border-brand-100 pb-2.5">
         <i class="fa-solid fa-mobile-screen-button text-brand-500"></i>
-        <span>第一步：將工具加入手機主畫面（如同 APP 隨點即開）</span>
+        <span>快速上手兩步驟：建立手機桌面捷徑 ＆ 綁定社群選單</span>
       </div>
-      <p class="text-xs text-brand-400 leading-relaxed">
-        微工具無需透過 App Store 下載安裝，請使用手機瀏覽器開啟專屬網址，依照下列步驟即可建立桌面捷徑：
-      </p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-        <div class="p-3.5 bg-brand-50 rounded-2xl border border-brand-200 space-y-1">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-4 bg-brand-50 rounded-2xl border border-brand-200 space-y-1.5">
           <div class="font-bold text-brand-900 flex items-center gap-1.5">
-            <i class="fa-brands fa-apple text-sm"></i> iPhone (Safari 瀏覽器)
+            <i class="fa-brands fa-apple text-sm"></i> iPhone (Safari) 加入桌面捷徑
           </div>
           <ol class="list-decimal list-inside text-brand-700 space-y-1 pl-1">
-            <li>使用 Safari 開啟工具網址</li>
-            <li>點擊瀏覽器下方正中央的「分享」圖示</li>
-            <li>向下滑動點選「加入主畫面」</li>
-            <li>點擊右上角「新增」，完成建立捷徑</li>
+            <li>使用 Safari 瀏覽器開啟您的專屬工具網址</li>
+            <li>點擊下方正中央「分享」圖示（方框向上箭頭）</li>
+            <li>向下滑動點選「加入主畫面」並按「新增」</li>
           </ol>
         </div>
-        <div class="p-3.5 bg-brand-50 rounded-2xl border border-brand-200 space-y-1">
+
+        <div class="p-4 bg-brand-50 rounded-2xl border border-brand-200 space-y-1.5">
           <div class="font-bold text-brand-900 flex items-center gap-1.5">
-            <i class="fa-brands fa-android text-sm"></i> Android (Chrome 瀏覽器)
+            <i class="fa-brands fa-android text-sm"></i> Android (Chrome) 加入桌面捷徑
           </div>
           <ol class="list-decimal list-inside text-brand-700 space-y-1 pl-1">
-            <li>使用 Chrome 開啟工具網址</li>
+            <li>使用 Chrome 瀏覽器開啟您的專屬工具網址</li>
             <li>點擊右上角「三個圓點」選單</li>
             <li>點選「加到主畫面」或「安裝應用程式」</li>
-            <li>確認新增，即可在手機桌面找到圖示</li>
           </ol>
         </div>
+      </div>
+
+      <div class="p-4 bg-amber-50/80 rounded-2xl border border-amber-200/80 text-xs text-brand-800 space-y-1">
+        <div class="font-bold text-amber-950 flex items-center gap-1.5">
+          <i class="fa-solid fa-share-nodes text-amber-600"></i>
+          <span>社群導流必做設定：讓客人自主點選、省去重複私訊</span>
+        </div>
+        <p class="leading-relaxed text-brand-700">
+          開通後請將您的專屬前台網址，直接貼上至 <b>IG 個人檔案主頁連結</b>、<b>Threads 簡介網址</b>，或綁定在 <b>官方 LINE 圖文選單主按鈕</b>（動作類型選「連結」），客人點開就能自行看空檔、試算報價或預約。
+        </p>
       </div>
     </section>
 
-    <!-- 各工具操作指南清單 -->
-    <div class="space-y-4">
+    <!-- 四大領域分類篩選列 -->
+    <div class="bg-white p-2 rounded-2xl border border-brand-200 shadow-xs grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
+      <button type="button" onclick="filterGuideCategory('all', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold bg-brand-500 text-white shadow-2xs transition">
+        全部工具 (11)
+      </button>
+      <button type="button" onclick="filterGuideCategory('beauty', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold text-brand-700 hover:bg-brand-50 transition">
+        美業 ＆ 寵美
+      </button>
+      <button type="button" onclick="filterGuideCategory('creator', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold text-brand-700 hover:bg-brand-50 transition">
+        名片 ＆ 課程預約
+      </button>
+      <button type="button" onclick="filterGuideCategory('stall', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold text-brand-700 hover:bg-brand-50 transition">
+        夜市出攤 ＆ POS
+      </button>
+      <button type="button" onclick="filterGuideCategory('insurance', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold text-brand-700 hover:bg-brand-50 transition col-span-2 sm:col-span-1">
+        壽險顧問名片
+      </button>
+    </div>
 
-      <!-- 1. studio_slot.html -->
-      <details class="bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group" open>
+    <!-- 各工具操作指南清單 -->
+    <div class="space-y-4" id="guideListContainer">
+
+      <!-- 01. Sibyl 空檔生圖 -->
+      <details data-cat="beauty" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group" open>
         <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
           <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-mono">美業-01</span>
             <i class="fa-solid fa-camera-retro text-amber-600"></i>
-            <span>01. IG 限動空檔生圖器 (studio_slot.html) 操作方式</span>
+            <span>Sibyl 空檔生圖（IG 限動排班與預約前台）</span>
           </span>
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
           <p><b>1. 顧客視角與店長管理切換：</b>網頁開啟時預設為顧客查詢畫面，點擊右上角「店長生圖管理」並輸入 PIN 碼（預設 8888）即可解鎖排程控制台。</p>
           <p><b>2. 設定營業時間與公休：</b>調整切割間隔（15/30/60 分鐘）、設定每日起迄時段，並勾選固定公休日，系統將自動過濾無法預約的時間。</p>
-          <p><b>3. 日期區間與時段釋出：</b>選擇開始與結束日期，點擊下方綠色時段按鈕切換開放狀態，確認無誤後點選「一鍵下載 9:16 IG 限動美圖」即可直接轉發至社群限時動態。</p>
+          <p><b>3. 一鍵下載限動美圖與預約跳轉：</b>選擇日期區間與開放時段後，點選「一鍵下載 9:16 IG 限動美圖」即可直接發限動；客人點擊網址選好時段，系統會自動打包預約訊息跳轉至您的 LINE 對話框。</p>
         </div>
       </details>
 
-      <!-- 2. pos.html -->
-      <details class="bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+      <!-- 02. Sibyl 極簡收銀 -->
+      <details data-cat="beauty" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
         <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
           <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-mono">美業-02</span>
             <i class="fa-solid fa-cash-register text-brand-500"></i>
-            <span>02. 極簡快速收銀小幫手 (pos.html) 操作方式</span>
+            <span>Sibyl 極簡收銀（門市點單與流水帳庫）</span>
           </span>
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 顧客快速帶入：</b>輸入顧客手機號碼，若為曾消費過的顧客，系統將秒自動帶入姓名與 LINE 暱稱；若顧客更換稱呼，送單時將自動更新覆寫。</p>
-          <p><b>2. 點選開單：</b>點擊現場施作項目與加購項目，下方即時顯示應收金額，點擊「確認收銀開單」即可記錄至本地流水帳並更新今日與本月營收指標。</p>
-          <p><b>3. 新增自訂品項：</b>點擊右上角「項目設定」，可隨時依現場營運狀況新增或調整服務名稱與收費金額。</p>
+          <p><b>1. 舊客電話秒帶入：</b>輸入顧客手機號碼，若為曾消費過的顧客，系統將 0.5 秒自動帶入姓名與 LINE 暱稱；若顧客更換稱呼，送單時將自動更新覆寫。</p>
+          <p><b>2. 點選開單與即時營收：</b>點擊現場施作項目與加購項目，下方即時顯示應收金額，點擊「確認收銀開單」即可寫入流水帳庫並更新今日實收與當月營業額。</p>
+          <p><b>3. 自訂服務項目：</b>進入管理面板（預設 PIN 8888）可隨時依現場營運狀況新增、修改或調整服務名稱與收費金額。</p>
         </div>
       </details>
 
-      <!-- 3. quote.html -->
-      <details class="bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+      <!-- 03. Sibyl 報價試算 -->
+      <details data-cat="beauty" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
         <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
           <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-mono">美業-03</span>
             <i class="fa-solid fa-calculator text-amber-600"></i>
-            <span>03. 美業通用服務報價試算器 (quote.html) 操作方式</span>
+            <span>Sibyl 報價試算（美業全通用服務計價器）</span>
           </span>
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 頂部直式輪播說明圖：</b>上方支援多張 9:16 活動圖片自動輪播，圖片若非標準直式尺寸，系統會自動以背景高斯模糊填補，呈現精緻視覺效果。</p>
-          <p><b>2. 自主試算與回傳：</b>將網址置於官方 LINE 圖文選單或 IG 主頁，客人自行勾選基礎項目、護理加購與設計指數後，點擊「複製報價明細」即可格式化貼入官方 LINE 完成預約。</p>
+          <p><b>1. 頂部價目與活動輪播牆：</b>上方支援多張活動或價目說明圖自動輪播，系統會自動修飾圖片比例呈現精緻視覺效果。</p>
+          <p><b>2. 客人自主勾選與直傳 LINE：</b>客人自行點選基礎項目、卸甲／長度加購與護理項目後，點擊「複製報價明細並前往 LINE」即可將完整明細貼入官方 LINE 對話框確認預約。</p>
         </div>
       </details>
 
-      <!-- 4. loyalty.html -->
-      <details class="bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+      <!-- 04. Sibyl VIP會員存摺 -->
+      <details data-cat="beauty" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
         <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
           <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-mono">美業-04</span>
             <i class="fa-solid fa-stamp text-amber-600"></i>
-            <span>04. VIP 數位會員存摺 (loyalty.html) 操作方式</span>
+            <span>Sibyl VIP會員存摺（集點 / 儲值 / 包卡）</span>
           </span>
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 會員查詢：</b>顧客出示手機輸入號碼，立即展開專屬黑灰燙金數位卡面，同步檢視集點章、儲值餘額與包卡堂數。</p>
-          <p><b>2. 店長現場蓋章與核銷：</b>下方管理按鈕受 PIN 碼保護（預設 8888），輸入密碼後可直接進行「+1 點蓋章」、「扣除儲值金」或「核銷包卡 1 堂」。</p>
+          <p><b>1. 免下載 APP 電話查詢：</b>顧客輸入手機號碼，立即展開專屬燙金數位存摺，同步檢視集點印章、儲值金餘額與包卡剩餘堂數。</p>
+          <p><b>2. 店長現場蓋章與核銷：</b>點擊管理按鈕輸入 PIN 碼（預設 8888），可直接進行「+1 點蓋章」（滿 10 點自動折抵開新卡）、「儲值／扣款」或「核銷包卡堂數（支援指定毛孩或專人專用）」。</p>
         </div>
       </details>
 
-      <!-- 5. overview.html -->
-      <details class="bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+      <!-- 05. Sibyl 排程防撞 -->
+      <details data-cat="beauty" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
         <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
           <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-mono">美業-05</span>
             <i class="fa-solid fa-table-cells text-brand-500"></i>
-            <span>05. 全日排程總覽與席位防撞 (overview.html) 操作方式</span>
+            <span>Sibyl 排程防撞（全日排程與席位總覽）</span>
           </span>
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 專員代號化與雙檢視切換：</b>上方提供日期橫排按鈕快速切換查看，可選擇「滑動檢視」或「全店同屏」模式掌握各專員全天空檔。</p>
-          <p><b>2. 快速插單與防遮擋算法：</b>點擊任何專員的空白時段格子，輸入手機帶入顧客資料即可快速開單；若為 Group A（等待期允許插單）項目，重疊時段自動分欄並排展示，並受到店內設備容量上限保護。</p>
+          <p><b>1. 多專員分欄與雙檢視切換：</b>上方日期橫排可快速切換查看，支援「滑動檢視」與「全店同屏」模式掌握所有專員空檔。</p>
+          <p><b>2. 智慧插單與設備容量防撞：</b>點擊任何專員的空白時段格子即可快速排單；支援燙染等待期雙單並排插單顯示，並可鎖定沖水椅、美容床或美甲桌數量上限，徹底避免設備撞期。</p>
         </div>
       </details>
 
-      <!-- 6. contract.html -->
-      <details class="bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+      <!-- 06. Sibyl 數位契約 -->
+      <details data-cat="beauty" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
         <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
           <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-mono">美業-06</span>
             <i class="fa-solid fa-file-contract text-amber-600"></i>
-            <span>06. 數位定型化契約與 Resend 電子存證 (contract.html) 操作方式</span>
+            <span>Sibyl 數位契約（美業 ＆ 寵物美容定型化契約存證）</span>
           </span>
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 顧客簽署：</b>由顧客填寫姓名、電話與 Email，閱讀完定型化合約條款後，在虛線簽名框內以手指親筆手寫簽名。</p>
-          <p><b>2. 電子存證副本自動寄發：</b>點擊確認送出後，系統自動將簽名圖檔封裝，並透過 Resend API 將包含店名、完整條款、簽名圖與時間戳記的正式存證信件寄發至顧客信箱。</p>
+          <p><b>1. 雙範本自由切換與自訂條款：</b>店長進入後台（預設 PIN 8888）可切換「美容美髮定型化契約」或「寵物美容服務契約」，並隨時修改條款內容與風險告知書，免排版免印刷。</p>
+          <p><b>2. 手寫親筆簽名與正式存證信：</b>顧客填寫基本資料並滑動閱畢條款後，在虛線簽名框內以手指親筆正楷簽名送出，系統將自動把包含店名、完整條款、簽名圖與時間戳記的正式存證信寄發至顧客與店家信箱。</p>
+        </div>
+      </details>
+
+      <!-- 07. Sibyl 品牌名片 (買斷版) -->
+      <details data-cat="creator" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+        <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
+          <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-mono">品牌-01</span>
+            <i class="fa-solid fa-address-card text-amber-600"></i>
+            <span>Sibyl 品牌名片（個人形象與空檔預約頁 · 買斷版）</span>
+          </span>
+          <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
+        </summary>
+        <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
+          <p><b>1. 店長自助後台編輯：</b>點擊前台右上角「店家管理」輸入管理密碼（預設 1234 或 8888）即可開啟全螢幕編輯抽屜，所有內容皆由店家自行隨時更新。</p>
+          <p><b>2. 9 大分頁自由打造個人門面：</b>可切換 9 款莫蘭迪色系、上傳正方形頭像與多比例輪播圖、編輯 3 格數據成果牆、痛點檢核、前後蛻變對比、分層資料夾服務目錄，並可自訂全站所有區塊標題。</p>
+          <p><b>3. 訪客一鍵預約跳轉 LINE：</b>訪客點選日曆上的有圓點日期或服務項目後，系統會跳出提示窗並自動複製打包好的預約資訊，點擊確認即可直接開啟您的 LINE 對話框貼上送出。</p>
+        </div>
+      </details>
+
+      <!-- 08. Sibyl 課程預約分潤 (進階版) -->
+      <details data-cat="creator" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+        <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
+          <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-mono">品牌-02</span>
+            <i class="fa-solid fa-graduation-cap text-amber-600"></i>
+            <span>Sibyl 課程預約分潤（多堂連報與舊學員推廣 · 進階版）</span>
+          </span>
+          <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
+        </summary>
+        <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
+          <p><b>1. 前後台網址隔離保護個資：</b>前台（<code>intro_pro.html</code>）完全隱藏管理入口；請使用開通信件中的專屬獨立後台網址（<code>intro_admin.html</code>）並輸入店家代碼與管理密碼登入。</p>
+          <p><b>2. 分層資料夾與多堂購物車：</b>在後台「3. 資料夾與課程設定」建立課程分類與單堂／系列課程，並在「4. 開課場次與空檔」設定開課日期與名額上限；學員可在前台一次勾選多堂場次送出報名，並回報匯款帳號後五碼，後台點擊「確認收款」即自動扣除場次名額。</p>
+          <p><b>3. 舊學員專屬推廣分潤追蹤：</b>在後台「2. 舊學員分潤追蹤」輸入學員姓名、專屬代碼與抽成比例，系統會自動產生帶有 <code>?ref=代碼</code> 的專屬分享連結，自動追蹤點擊數、成交單數與應發分潤獎金。</p>
+        </div>
+      </details>
+
+      <!-- 09. Sibyl 出攤排程 -->
+      <details data-cat="stall" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+        <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
+          <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-mono">出攤-01</span>
+            <i class="fa-solid fa-map-location-dot text-emerald-600"></i>
+            <span>Sibyl 出攤排程（擺攤月曆與一鍵 Google 導航）</span>
+          </span>
+          <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
+        </summary>
+        <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
+          <p><b>1. 排定每月出攤地點與狀態：</b>點擊右上角進入後台（預設 PIN 8888），可設定每日擺攤的夜市／市集名稱、地址、營業時間，並隨時切換「正常出攤」、「雨天公休」或「今日完售」。</p>
+          <p><b>2. 熟客一鍵導航與限動出圖：</b>熟客點開前台月曆即可查看當週出攤地點並一鍵開啟 Google Maps 導航；後台亦支援一鍵產出 IG 限動出攤預告圖，方便快速轉發。</p>
+        </div>
+      </details>
+
+      <!-- 10. Sibyl 出攤POS -->
+      <details data-cat="stall" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+        <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
+          <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-mono">出攤-02</span>
+            <i class="fa-solid fa-calculator text-emerald-600"></i>
+            <span>Sibyl 出攤POS（戶外高對比極速收銀與營收報表）</span>
+          </span>
+          <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
+        </summary>
+        <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
+          <p><b>1. 日間戶外高對比模式：</b>點擊頂部太陽圖示可一鍵切換為「黑底高對比高亮模式」，在正午大太陽或夜市強光下依然清晰好點選。</p>
+          <p><b>2. 極速點單與自動算找零：</b>點擊分類與商品大按鈕加入購物車，點選收款金額快捷鍵（如 $100 / $500 / $1000）秒算找零金額。</p>
+          <p><b>3. 熱銷排行與營收報表匯出：</b>後台內建熱銷商品 Top 20 排行榜與自訂日期區間營收統計，並支援一鍵匯出 CSV / Excel 報表方便收攤對帳。</p>
+        </div>
+      </details>
+
+      <!-- 11. Sibyl 顧問名片 -->
+      <details data-cat="insurance" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+        <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
+          <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-mono">壽險-01</span>
+            <i class="fa-solid fa-user-tie text-sky-600"></i>
+            <span>Sibyl 顧問名片（保單專題檔案庫與跨區諮詢預約）</span>
+          </span>
+          <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
+        </summary>
+        <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
+          <p><b>1. 跨區城市排班與雙軌預約：</b>點擊右上角「顧問管理」（預設 PIN 8888），可設定未來 60 天所在城市（如台北／新竹）與可約時段；前台支援「老朋友免填資料直跳 LINE 送出預約」與「新朋友登記聯絡資訊」雙軌分流。</p>
+          <p><b>2. 實體檔案庫 4 大保單專題：</b>前台內建「實支改制、家庭傳承節稅、理賠 SOP、各年齡投保指引」4 大分頁標籤，顧問可在後台「專題檔案庫」分頁自由修改標題與條列重點。</p>
+          <p><b>3. 顧問專屬工具箱：</b>支援 9 款莫蘭迪色系切換、客戶一鍵下載 VCF 通訊錄名片，以及後台一鍵複製個人 LINE 行程宣傳文案。</p>
         </div>
       </details>
 
@@ -192,16 +312,20 @@
       </div>
       <div class="space-y-3 text-xs text-brand-700 leading-relaxed">
         <div>
-          <b class="text-brand-900">Q1：更換手機或清除瀏覽器紀錄，資料會遺失嗎？</b>
-          <p class="text-brand-400">微工具的顧客小資料庫與設定預設保存在手機本地儲存區（LocalStorage），若更換手機，可透過整合管理中心（tools-admin.html）匯出或與 Supabase 雲端資料庫同步保存。</p>
+          <b class="text-brand-900">Q1：所有工具都是由我們自己在後台編輯內容嗎？</b>
+          <p class="text-brand-400">是的！所有買斷與訂閱工具皆採用雲端自助管理架構（不含代上架服務），開通後您可隨時透過手機或電腦進入管理後台修改文案、圖片、價格與開放時段，修改後前台即時同步更新。</p>
         </div>
         <div>
-          <b class="text-brand-900">Q2：店長預設 PIN 碼可以修改嗎？忘記密碼怎麼辦？</b>
-          <p class="text-brand-400">所有工具預設 PIN 碼均為 8888，在各工具管理面板中皆可直接點擊「改 PIN 碼」重設。若忘記密碼，可聯繫官方客服提供店家名稱由技術人員為您重設。</p>
+          <b class="text-brand-900">Q2：更換手機或電腦登入，資料會不會不見？</b>
+          <p class="text-brand-400">全系列工具皆已串接 Supabase 雲端資料庫，只要使用您的專屬網址與管理 PIN 碼登入，無論在手機、平板或電腦開啟，所有設定與紀錄都會自動同步載入。</p>
         </div>
         <div>
-          <b class="text-brand-900">Q3：未來想改用完整版預約系統，流程如何銜接？</b>
-          <p class="text-brand-400">隨時可洽詢官方客服了解「美業沙龍 ＆ 寵物美容住宿旗艦系統」，專員將協助您將現有顧客名冊與服務項目無縫匯入旗艦系統。</p>
+          <b class="text-brand-900">Q3：管理 PIN 碼可以修改嗎？如果不小心忘記密碼怎麼辦？</b>
+          <p class="text-brand-400">所有工具開通預設 PIN 碼為 8888（品牌名片示範頁預設為 1234），在各工具管理面板中皆可直接修改為您習慣的密碼。若忘記密碼，可聯繫官方 LINE 客服（@480kqjoj）提供品牌名稱由專員協助重設。</p>
+        </div>
+        <div>
+          <b class="text-brand-900">Q4：先買「Sibyl 品牌名片（買斷版）」，未來想升級「課程預約分潤（進階版）」資料會保留嗎？</b>
+          <p class="text-brand-400">會的！兩者共用同一套雲端主檔結構，升級開通進階版後，原本的品牌頭像、色系、輪播圖與簡介都會完整保留接續。</p>
         </div>
       </div>
     </section>
@@ -211,12 +335,40 @@
   <footer class="text-center text-xs text-brand-400 py-8 border-t border-brand-200 space-y-2">
     <div>
       <a href="https://line.me/R/ti/p/@480kqjoj" target="_blank" class="text-brand-700 font-bold hover:underline">
-        聯繫 Sibyl 官方線上客服 (@480kqjoj)
+        聯繫 Sibyl 數位管家官方線上客服 (@480kqjoj)
       </a>
     </div>
     <div>希貝兒設計所 | 統一編號 61347275</div>
     <div class="font-mono text-[10px] opacity-70">© 2026 SIBYL.DESIGN All Rights Reserved.</div>
   </footer>
+
+  <script>
+    function filterGuideCategory(cat, btn) {
+      document.querySelectorAll('.guide-cat-btn').forEach(b => {
+        b.className = "guide-cat-btn py-2 px-3 rounded-xl font-bold text-brand-700 hover:bg-brand-50 transition" + (b.classList.contains('col-span-2') ? " col-span-2 sm:col-span-1" : "");
+      });
+      if (btn) {
+        btn.className = "guide-cat-btn py-2 px-3 rounded-xl font-bold bg-brand-500 text-white shadow-2xs transition" + (btn.classList.contains('col-span-2') ? " col-span-2 sm:col-span-1" : "");
+      }
+
+      document.querySelectorAll('.guide-card').forEach(card => {
+        if (cat === 'all' || card.dataset.cat === cat) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // 支援網址 ?cat=beauty / creator / stall / insurance 直接開啟對應教學分類
+    window.addEventListener('DOMContentLoaded', () => {
+      const cat = (new URLSearchParams(window.location.search).get('cat') || 'all').toLowerCase();
+      if (['beauty', 'creator', 'stall', 'insurance'].includes(cat)) {
+        const targetBtn = Array.from(document.querySelectorAll('.guide-cat-btn')).find(b => b.getAttribute('onclick')?.includes(`'${cat}'`));
+        filterGuideCategory(cat, targetBtn);
+      }
+    });
+  </script>
 
 </body>
 </html>

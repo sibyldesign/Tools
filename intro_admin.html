@@ -32,7 +32,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-stone-600 mb-1">管理密碼</label>
-                    <input type="password" id="loginPin" value="1234" placeholder="請輸入管理密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm">
+                    <input type="password" id="loginPin" value="8888" placeholder="請輸入管理密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm">
                 </div>
                 <button onclick="handleAdminLogin()" class="w-full py-3 rounded-xl bg-stone-800 text-white text-xs font-bold hover:bg-stone-700">
                     登入管理後台
@@ -315,7 +315,7 @@
 
         async function handleAdminLogin() {
             const slug = document.getElementById('loginSlug').value.trim() || 'demo';
-            const pin = document.getElementById('loginPin').value.trim() || '1234';
+            const pin = document.getElementById('loginPin').value.trim() || '8888';
 
             if (supabaseClient) {
                 const { data, error } = await supabaseClient
@@ -332,14 +332,14 @@
                     return;
                 }
 
-                // 若輸入 demo / 1234 但資料庫還沒建好或被擋下，嘗試自動建立
-                if (slug === 'demo' && pin === '1234') {
+                // 若輸入 demo / 8888 但資料庫還沒建好或被擋下，嘗試自動建立
+                if (slug === 'demo' && pin === '8888') {
                     const { data: created, error: createErr } = await supabaseClient
                         .from('pro_cards')
                         .insert([{
                             slug: 'demo',
                             plan_type: 'pro',
-                            admin_pin: '1234',
+                            admin_pin: '8888',
                             brand_name: 'Silvia 靈性與品牌成長學院',
                             tagline: '希塔療癒認證培訓 · 個人品牌變現指導',
                             bio: '陪你清理內在限制性信念，建立穩定且高質感的個人事業。'
@@ -356,12 +356,12 @@
                         console.warn('Supabase 寫入提示：', createErr.message);
                     }
                 } else {
-                    return alert('代碼或密碼錯誤（若為測試請輸入 demo / 1234）');
+                    return alert('代碼或密碼錯誤（若為測試請輸入 demo / 8888）');
                 }
             }
 
-            // 保底機制：若為 demo / 1234，即使雲端尚未建表也能直接進入演示後台
-            if (slug === 'demo' && pin === '1234') {
+            // 保底機制：若為 demo / 8888，即使雲端尚未建表也能直接進入演示後台
+            if (slug === 'demo' && pin === '8888') {
                 currentCard = {
                     id: 'demo-id',
                     slug: 'demo',

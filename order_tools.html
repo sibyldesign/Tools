@@ -1066,7 +1066,7 @@
           <input type="tel" id="order-phone" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="0912345678" class="w-full p-2.5 rounded-xl border border-brand-200 bg-brand-50/50 text-xs outline-none focus:border-brand-500 font-mono font-bold">
         </div>
         <div>
-          <label class="block font-bold text-brand-800 text-xs mb-1">負責人員 LINE 稱呼 / ID（選填）</label>
+          <label class="block font-bold text-brand-800 text-xs mb-1">負責人員 LINE 稱呼 / ID *</label>
           <input type="text" id="order-line-name" placeholder="例: May 或 @alice_nail" class="w-full p-2.5 rounded-xl border border-brand-200 bg-brand-50/50 text-xs outline-none focus:border-brand-500">
         </div>
         <div class="md:col-span-2">
@@ -1396,6 +1396,9 @@
       if (!store || !slug || !phone || !email) {
         return Swal.fire('請完整填寫品牌名稱、專屬短網址代碼、手機與信箱！', '', 'warning');
       }
+      if (!lineName) {
+        return Swal.fire('請填寫負責人員 LINE 稱呼 / ID', '方便我們與您聯繫開通與付款事宜', 'warning');
+      }
       if (!/^09\d{8}$/.test(phone.replace(/[-\s]/g, ''))) {
         return Swal.fire('手機號碼格式不正確', '請輸入 10 碼手機號碼，例如 0912345678', 'warning');
       }
@@ -1522,6 +1525,8 @@
           </div>
         `,
         showCancelButton: true,
+        confirmButtonColor: '#8C7355',
+        cancelButtonColor: '#A8998A',
         confirmButtonText: '前往商城結帳',
         cancelButtonText: '稍後再去',
         allowOutsideClick: false

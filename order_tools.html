@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sibyl 數位管家全系列 | 專為各領域創作者與門市打造的營運利器</title>
+  <title>Sibyl 微工具｜空檔生圖・極簡收銀・會員存摺・數位契約（單項終身買斷）</title>
+  <meta name="description" content="美業、寵美、課程老師、夜市攤商、壽險顧問適用的單項微工具。單項 NT$490 起終身買斷，可先 LINE 免費實機試用。">
+  <meta property="og:title" content="Sibyl 微工具｜單項終身買斷，只買你用得到的">
+  <meta property="og:description" content="空檔生圖、極簡收銀、VIP 會員存摺、數位契約…單項 490 起，可先免費試用。">
+  <meta name="theme-color" content="#8C7355">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +28,11 @@
           fontFamily: {
             sans: ['Noto Sans TC', 'sans-serif'],
             serif: ['Playfair Display', 'serif']
+          },
+          boxShadow: {
+            '2xs': '0 1px 1px 0 rgb(61 49 38 / 0.05)',
+            'xs': '0 1px 3px 0 rgb(61 49 38 / 0.08), 0 1px 2px -1px rgb(61 49 38 / 0.06)',
+            'card': '0 12px 32px -14px rgb(61 49 38 / 0.22)'
           }
         }
       }
@@ -32,6 +41,24 @@
   <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .chip-scroll { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%); }
+    .nav-chip.active { background:#8C7355 !important; color:#fff !important; border-color:#8C7355 !important; }
+    html { scroll-behavior: smooth; }
+    @media (max-width: 767px) { #single-tools, #order-section, #flagship, #faq { scroll-margin-top: 8rem !important; } }
+    #order-section, #flagship, #faq { scroll-margin-top: 5.5rem; }
+    .card-lift { transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s; }
+    @media (hover:hover) { main section.card-lift:hover { transform: translateY(-3px); box-shadow: 0 16px 36px -16px rgb(61 49 38 / 0.28); } }
+    .ind-tab-btn { white-space: nowrap; }
+    details.faq { background:#fff; border:1px solid #EBE5DF; border-radius:1.25rem; padding:0 1.25rem; transition: box-shadow .2s; }
+    details.faq[open] { box-shadow: 0 8px 24px -14px rgb(61 49 38 / 0.25); border-color:#D5C7BC; }
+    details.faq summary { cursor:pointer; list-style:none; padding:1rem 0; font-weight:700; font-size:.8125rem; color:#3D3126; display:flex; justify-content:space-between; align-items:center; gap:.75rem; }
+    details.faq summary::-webkit-details-marker { display:none; }
+    details.faq summary::after { content:"+"; font-size:1.25rem; color:#8C7355; line-height:1; transition: transform .2s; }
+    details.faq[open] summary::after { transform: rotate(45deg); }
+    details.faq .faq-a { padding:0 0 1rem; font-size:.75rem; line-height:1.8; color:#68523A; font-weight:500; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
     .swal2-popup {
       border-radius: 1.5rem !important;
       font-family: 'Noto Sans TC', sans-serif !important;
@@ -43,22 +70,34 @@
 
   <!-- 頂部 導航 -->
   <nav class="bg-white/95 backdrop-blur-md border-b border-brand-200 sticky top-0 z-40 px-5 py-3.5">
-    <div class="max-w-5xl mx-auto flex justify-between items-center">
-      <a href="https://www.heysibyl.com/" target="_blank" class="flex items-center gap-2.5 group transition-transform hover:opacity-90">
+    <div class="max-w-5xl mx-auto flex justify-between items-center gap-3">
+      <a href="https://www.heysibyl.com/" target="_blank" rel="noopener" class="flex items-center gap-2.5 group transition-transform hover:opacity-90">
         <div class="w-8 h-8 rounded-xl bg-brand-500 text-white flex items-center justify-center text-sm shadow-xs group-hover:scale-105 transition-transform">
           <i class="fa-solid fa-gem"></i>
         </div>
         <div>
           <span class="font-serif tracking-wider font-bold text-sm text-brand-900 block leading-tight group-hover:text-brand-600 transition-colors">SIBYL 數位管家</span>
-          <span class="text-[9.5px] text-brand-400 font-mono tracking-widest uppercase block">Micro-Tools Suite</span>
+          <span class="text-[9.5px] text-brand-500 font-mono tracking-widest uppercase block">Micro-Tools Suite</span>
         </div>
       </a>
+      <div class="hidden md:flex items-center gap-6 text-sm font-bold text-brand-600">
+        <a href="#single-tools" class="hover:text-brand-900 transition">單項工具</a>
+        <a href="#" onclick="goFlagship(event)" class="hover:text-brand-900 transition">整套預約系統</a>
+        <a href="#faq" class="hover:text-brand-900 transition">常見問題</a>
+      </div>
       <div class="flex items-center gap-2">
         <button type="button" onclick="openTrialPrompt('Sibyl 數位管家全系列')" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5">
           <i class="fa-brands fa-line text-sm"></i>
-          <span>領取實機試用連結</span>
+          <span>免費試用</span>
         </button>
       </div>
+    </div>
+    <!-- 手機置頂左右滑選單 -->
+    <div id="chipBar" class="chip-scroll md:hidden max-w-5xl mx-auto pb-2.5 flex gap-2 overflow-x-auto no-scrollbar">
+      <a href="#single-tools" data-chip="single-tools" onclick="document.getElementById('single-tools')?.scrollIntoView({behavior:'smooth',block:'start'});return false;" class="nav-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold border border-brand-200 bg-white/80 text-brand-700 transition whitespace-nowrap">單項工具</a>
+      <a href="#" data-chip="flagship" onclick="goFlagship(event);return false;" class="nav-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold border border-brand-200 bg-white/80 text-brand-700 transition whitespace-nowrap">整套預約系統</a>
+      <a href="#order-section" data-chip="order-section" onclick="document.getElementById('order-section')?.scrollIntoView({behavior:'smooth',block:'start'});return false;" class="nav-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold border border-brand-200 bg-white/80 text-brand-700 transition whitespace-nowrap">結帳</a>
+      <a href="#faq" data-chip="faq" onclick="document.getElementById('faq')?.scrollIntoView({behavior:'smooth',block:'start'});return false;" class="nav-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold border border-brand-200 bg-white/80 text-brand-700 transition whitespace-nowrap">常見問題</a>
     </div>
   </nav>
 
@@ -66,39 +105,63 @@
   <div class="bg-brand-100/70 border-b border-brand-200 py-3 px-4 text-center">
     <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-brand-800">
       <span class="font-bold flex items-center gap-1.5">
-        <i class="fa-solid fa-sparkles text-brand-500"></i>
-        <span>想先體驗操作手感？Sibyl 數位管家全系列皆支援免付費在線實測</span>
+        <i class="fa-solid fa-wand-magic-sparkles text-brand-500"></i>
+        <span>想先摸摸看？全系列都可以先免費實機試用</span>
       </span>
       <button type="button" onclick="openTrialPrompt('Sibyl 數位管家全系列')" class="inline-flex items-center gap-1 font-black text-brand-600 hover:text-brand-800 underline">
-        <span>點此加入官方 LINE (@480kqjoj) 一鍵發送試用需求</span>
+        <span>LINE 一鍵領取試用連結</span>
         <i class="fa-solid fa-arrow-right text-[10px]"></i>
       </button>
     </div>
   </div>
 
   <!-- 首頁 Header -->
-  <header class="py-12 md:py-16 px-5 text-center max-w-4xl mx-auto">
-    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-100 border border-brand-200 text-brand-700 text-xs font-bold mb-5">
-      <i class="fa-solid fa-check-circle text-[11px]"></i>
-      <span>自助下單 · 即買即用 · 終身買斷輕量數位資產</span>
-    </div>
-    <h1 class="text-2xl md:text-4xl font-black text-brand-900 tracking-tight leading-snug md:leading-tight mb-4">
-      Sibyl 數位管家 · 輕量數位資產<br>
-      精準擊破現場最耗時的營運痛點
-    </h1>
-    <p class="text-xs md:text-sm text-brand-400 max-w-2xl mx-auto leading-relaxed mb-6">
-      點選下方專屬領域切換查看對應解決方案。不需要繁瑣適應期，針對現場最卡關的環節單點升級，徹底終結重複報價、手動排版與私訊來回確認。
-    </p>
+  <div class="max-w-5xl mx-auto px-4 md:px-6 pt-6 pb-8">
+    <header class="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-brand-100 via-white to-brand-200/70 border border-brand-200 shadow-card px-5 py-12 md:py-16 text-center">
+      <div class="absolute -top-20 -right-16 w-72 h-72 rounded-full bg-brand-400/25 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-amber-200/30 blur-3xl pointer-events-none"></div>
+      <div class="relative max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 border border-brand-200 text-brand-700 text-xs font-bold mb-5 shadow-xs">
+          <i class="fa-solid fa-check-circle text-[11px]"></i>
+          <span>自助下單 · 付款後開通 · 單項終身買斷</span>
+        </div>
+        <h1 class="text-2xl md:text-4xl font-black text-brand-900 tracking-tight leading-snug md:leading-tight mb-4">
+          現場哪一關最卡，<br class="md:hidden">就只買那一個工具
+        </h1>
+        <p class="text-xs md:text-sm text-brand-600 max-w-2xl mx-auto leading-relaxed mb-7">
+          空檔生圖、收銀記帳、會員存摺、數位契約…每個工具各自獨立，單項 NT$ 490 起。不用適應一整套系統，先解決最耗時的那個環節。
+        </p>
 
-    <div class="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-amber-500 text-stone-950 font-black text-xs md:text-sm shadow-md border-2 border-amber-300">
-      <i class="fa-solid fa-bolt-lightning text-stone-900 text-base"></i>
-      <span>購後可直接在官方LINE、IG 或 Threads 放上工具連結，客人自主點選，省去一來一往的繁瑣回覆！</span>
-    </div>
-  </header>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto text-left">
+          <div class="bg-white/90 border border-brand-200 rounded-2xl p-3.5 flex items-start gap-2.5 shadow-xs">
+            <i class="fa-solid fa-hand-pointer text-brand-500 mt-0.5"></i>
+            <div class="text-xs"><div class="font-black text-brand-900">單項自由搭配</div><div class="text-brand-600 mt-0.5">490 起，一次買斷</div></div>
+          </div>
+          <div class="bg-white/90 border border-brand-200 rounded-2xl p-3.5 flex items-start gap-2.5 shadow-xs">
+            <i class="fa-brands fa-line text-emerald-600 mt-0.5 text-base"></i>
+            <div class="text-xs"><div class="font-black text-brand-900">先試再買</div><div class="text-brand-600 mt-0.5">LINE 領實機試用連結</div></div>
+          </div>
+          <div class="bg-white/90 border border-brand-200 rounded-2xl p-3.5 flex items-start gap-2.5 shadow-xs">
+            <i class="fa-solid fa-bolt-lightning text-amber-500 mt-0.5"></i>
+            <div class="text-xs"><div class="font-black text-brand-900">客人自己點</div><div class="text-brand-600 mt-0.5">連結放 LINE／IG／Threads</div></div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 text-xs">
+          <a href="#single-tools" class="inline-flex items-center gap-2 px-7 py-3 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-2xl shadow-sm transition">
+            <i class="fa-solid fa-arrow-down text-[10px]"></i><span>開始挑選工具</span>
+          </a>
+          <a href="#" onclick="goFlagship(event)" class="inline-flex items-center gap-2 px-6 py-3 bg-white hover:bg-brand-50 text-brand-800 font-bold rounded-2xl border border-brand-300 transition">
+            <i class="fa-solid fa-crown text-amber-600 text-[11px]"></i><span>需要整套預約系統？</span>
+          </a>
+        </div>
+      </div>
+    </header>
+  </div>
 
   <!-- 四大領域純質感分類切換列 -->
-  <div class="max-w-5xl mx-auto px-4 md:px-6 mb-8">
-    <div class="bg-white/90 backdrop-blur-md p-2 rounded-3xl border border-brand-200 shadow-sm grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+  <div class="max-w-5xl mx-auto px-4 md:px-6 mb-8 md:sticky md:top-[4.1rem] md:z-30">
+    <div class="bg-white/95 backdrop-blur-md p-2 rounded-3xl border border-brand-200 shadow-card grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
       <button type="button" onclick="switchIndustryTab('beauty')" data-itab="beauty" class="ind-tab-btn py-3 px-3 rounded-2xl font-black bg-brand-500 text-white shadow-xs transition flex items-center justify-center gap-1.5">
         <i class="fa-solid fa-spa"></i><span>美業 ＆ 寵美沙龍</span>
       </button>
@@ -127,7 +190,7 @@
             <i class="fa-solid fa-screwdriver-wrench text-brand-500"></i>
             <span>美業 ＆ 寵物美容微工具自由選購</span>
           </h2>
-          <p class="text-xs text-brand-400 mt-0.5">點擊多款自由搭配，一次買斷終身使用</p>
+          <p class="text-xs text-brand-500 mt-0.5">點擊多款自由搭配，單項一次買斷、長期使用</p>
         </div>
         <button type="button" onclick="openTrialPrompt('Sibyl 美業全系列單品')" class="text-xs text-brand-600 hover:underline font-bold flex items-center gap-1">
           <i class="fa-brands fa-line text-sm"></i><span>聯繫客服打包領取試用</span>
@@ -135,12 +198,12 @@
       </div>
 
       <!-- Module 01 -->
-      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm">
+      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm card-lift">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-8 space-y-4">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm"><i class="fa-solid fa-camera-retro"></i></span>
-              <span class="text-[10.5px] font-mono text-brand-400 font-bold uppercase tracking-wider">Module 01</span>
+              <span class="text-[10.5px] font-mono text-brand-500 font-bold uppercase tracking-wider">Module 01</span>
               <h3 class="text-base font-bold text-brand-900">Sibyl 空檔生圖（IG 限動排班與預約前台）</h3>
             </div>
             <div class="p-3.5 bg-brand-50 rounded-2xl border border-brand-200/80 space-y-1">
@@ -165,7 +228,7 @@
               <div class="flex items-baseline gap-2">
                 <span class="text-xs text-gray-400 line-through">NT$ 800</span>
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 490</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 終身買斷</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 終身買斷</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl 空檔生圖')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -179,7 +242,7 @@
           </div>
           <div class="md:col-span-4 flex justify-center">
             <div class="w-full max-w-[210px] aspect-[9/16] rounded-2xl bg-black border border-brand-300 shadow-md overflow-hidden relative">
-              <iframe class="w-full h-full object-cover" src="https://www.youtube.com/embed/U--TxluJsPs?playsinline=1&rel=0" title="Shorts 01" frameborder="0" allowfullscreen></iframe>
+              <iframe class="w-full h-full object-cover" loading="lazy" src="https://www.youtube.com/embed/U--TxluJsPs?playsinline=1&rel=0" title="Shorts 01" frameborder="0" allowfullscreen></iframe>
               <div class="absolute bottom-1 right-2 pointer-events-none text-[9px] bg-black/70 text-white px-1.5 py-0.5 rounded font-mono">Shorts 01</div>
             </div>
           </div>
@@ -187,12 +250,12 @@
       </section>
 
       <!-- Module 02 -->
-      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm">
+      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm card-lift">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-8 space-y-4">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm"><i class="fa-solid fa-cash-register"></i></span>
-              <span class="text-[10.5px] font-mono text-brand-400 font-bold uppercase tracking-wider">Module 02</span>
+              <span class="text-[10.5px] font-mono text-brand-500 font-bold uppercase tracking-wider">Module 02</span>
               <h3 class="text-base font-bold text-brand-900">Sibyl 極簡收銀（門市點單與流水帳庫）</h3>
             </div>
             <div class="p-3.5 bg-brand-50 rounded-2xl border border-brand-200/80 space-y-1">
@@ -217,7 +280,7 @@
               <div class="flex items-baseline gap-2">
                 <span class="text-xs text-gray-400 line-through">NT$ 1,200</span>
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 690</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 終身買斷</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 終身買斷</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl 極簡收銀')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -231,7 +294,7 @@
           </div>
           <div class="md:col-span-4 flex justify-center">
             <div class="w-full max-w-[210px] aspect-[9/16] rounded-2xl bg-black border border-brand-300 shadow-md overflow-hidden relative">
-              <iframe class="w-full h-full object-cover" src="https://www.youtube.com/embed/bG_Z1699i24?playsinline=1&rel=0" title="Shorts 02" frameborder="0" allowfullscreen></iframe>
+              <iframe class="w-full h-full object-cover" loading="lazy" src="https://www.youtube.com/embed/bG_Z1699i24?playsinline=1&rel=0" title="Shorts 02" frameborder="0" allowfullscreen></iframe>
               <div class="absolute bottom-1 right-2 pointer-events-none text-[9px] bg-black/70 text-white px-1.5 py-0.5 rounded font-mono">Shorts 02</div>
             </div>
           </div>
@@ -239,12 +302,12 @@
       </section>
 
       <!-- Module 03 -->
-      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm">
+      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm card-lift">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-8 space-y-4">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm"><i class="fa-solid fa-file-invoice-dollar"></i></span>
-              <span class="text-[10.5px] font-mono text-brand-400 font-bold uppercase tracking-wider">Module 03</span>
+              <span class="text-[10.5px] font-mono text-brand-500 font-bold uppercase tracking-wider">Module 03</span>
               <h3 class="text-base font-bold text-brand-900">Sibyl 報價試算（美業全通用服務計價器）</h3>
             </div>
             <div class="p-3.5 bg-brand-50 rounded-2xl border border-brand-200/80 space-y-1">
@@ -262,14 +325,14 @@
               <ul class="text-[11px] text-brand-600 space-y-1 pl-1">
                 <li>• 美髮/美甲/美睫/美容/寵美全通用，支援單選主項目與多選加購</li>
                 <li>• 頂部自帶活動輪播牆，可放價目表與優惠海報，透明安心建立信任</li>
-                <li>• 算好總價一鍵複製明細直跳 LINE 對話框，溝通時間縮短 80%</li>
+                <li>• 算好總價一鍵複製明細直跳 LINE 對話框，少掉來回問價的時間</li>
               </ul>
             </div>
             <div class="pt-2 flex flex-wrap items-baseline justify-between gap-3 border-t border-brand-100">
               <div class="flex items-baseline gap-2">
                 <span class="text-xs text-gray-400 line-through">NT$ 1,500</span>
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 890</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 終身買斷</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 終身買斷</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl 報價試算')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -283,7 +346,7 @@
           </div>
           <div class="md:col-span-4 flex justify-center">
             <div class="w-full max-w-[210px] aspect-[9/16] rounded-2xl bg-black border border-brand-300 shadow-md overflow-hidden relative">
-              <iframe class="w-full h-full object-cover" src="https://www.youtube.com/embed/BtSxf6KurXU?playsinline=1&rel=0" title="Shorts 03" frameborder="0" allowfullscreen></iframe>
+              <iframe class="w-full h-full object-cover" loading="lazy" src="https://www.youtube.com/embed/BtSxf6KurXU?playsinline=1&rel=0" title="Shorts 03" frameborder="0" allowfullscreen></iframe>
               <div class="absolute bottom-1 right-2 pointer-events-none text-[9px] bg-black/70 text-white px-1.5 py-0.5 rounded font-mono">Shorts 03</div>
             </div>
           </div>
@@ -291,12 +354,12 @@
       </section>
 
       <!-- Module 04 -->
-      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm">
+      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm card-lift">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-8 space-y-4">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm"><i class="fa-solid fa-stamp"></i></span>
-              <span class="text-[10.5px] font-mono text-brand-400 font-bold uppercase tracking-wider">Module 04</span>
+              <span class="text-[10.5px] font-mono text-brand-500 font-bold uppercase tracking-wider">Module 04</span>
               <h3 class="text-base font-bold text-brand-900">Sibyl VIP會員存摺（集點 / 儲值 / 包卡）</h3>
             </div>
             <div class="p-3.5 bg-brand-50 rounded-2xl border border-brand-200/80 space-y-1">
@@ -321,7 +384,7 @@
               <div class="flex items-baseline gap-2">
                 <span class="text-xs text-gray-400 line-through">NT$ 2,500</span>
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 1,490</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 終身買斷</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 終身買斷</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl VIP會員存摺')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -335,7 +398,7 @@
           </div>
           <div class="md:col-span-4 flex justify-center">
             <div class="w-full max-w-[210px] aspect-[9/16] rounded-2xl bg-black border border-brand-300 shadow-md overflow-hidden relative">
-              <iframe class="w-full h-full object-cover" src="https://www.youtube.com/embed/4kEx6JTRQBw?playsinline=1&rel=0" title="Shorts 04" frameborder="0" allowfullscreen></iframe>
+              <iframe class="w-full h-full object-cover" loading="lazy" src="https://www.youtube.com/embed/4kEx6JTRQBw?playsinline=1&rel=0" title="Shorts 04" frameborder="0" allowfullscreen></iframe>
               <div class="absolute bottom-1 right-2 pointer-events-none text-[9px] bg-black/70 text-white px-1.5 py-0.5 rounded font-mono">Shorts 04</div>
             </div>
           </div>
@@ -343,12 +406,12 @@
       </section>
 
       <!-- Module 05 -->
-      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm">
+      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm card-lift">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-8 space-y-4">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm"><i class="fa-solid fa-table-cells"></i></span>
-              <span class="text-[10.5px] font-mono text-brand-400 font-bold uppercase tracking-wider">Module 05</span>
+              <span class="text-[10.5px] font-mono text-brand-500 font-bold uppercase tracking-wider">Module 05</span>
               <h3 class="text-base font-bold text-brand-900">Sibyl 排程總覽（全日排程與席位防撞總覽）</h3>
             </div>
             <div class="p-3.5 bg-brand-50 rounded-2xl border border-brand-200/80 space-y-1">
@@ -373,7 +436,7 @@
               <div class="flex items-baseline gap-2">
                 <span class="text-xs text-gray-400 line-through">NT$ 3,600</span>
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 1,980</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 終身買斷</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 終身買斷</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl 排程總覽')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -387,7 +450,7 @@
           </div>
           <div class="md:col-span-4 flex justify-center">
             <div class="w-full max-w-[210px] aspect-[9/16] rounded-2xl bg-black border border-brand-300 shadow-md overflow-hidden relative">
-              <iframe class="w-full h-full object-cover" src="https://www.youtube.com/embed/l5KFoquCf6s?playsinline=1&rel=0" title="Shorts 05" frameborder="0" allowfullscreen></iframe>
+              <iframe class="w-full h-full object-cover" loading="lazy" src="https://www.youtube.com/embed/l5KFoquCf6s?playsinline=1&rel=0" title="Shorts 05" frameborder="0" allowfullscreen></iframe>
               <div class="absolute bottom-1 right-2 pointer-events-none text-[9px] bg-black/70 text-white px-1.5 py-0.5 rounded font-mono">Shorts 05</div>
             </div>
           </div>
@@ -400,7 +463,7 @@
           <div class="md:col-span-8 space-y-4">
             <div class="flex flex-wrap items-center gap-2">
               <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm"><i class="fa-solid fa-file-contract"></i></span>
-              <span class="text-[10.5px] font-mono text-brand-400 font-bold uppercase tracking-wider">Module 06</span>
+              <span class="text-[10.5px] font-mono text-brand-500 font-bold uppercase tracking-wider">Module 06</span>
               <h3 class="text-base font-bold text-brand-900">Sibyl 數位契約（數位定型化契約與存證）</h3>
               <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10.5px] font-black border border-amber-300">
                 <i class="fa-solid fa-paw mr-1"></i>寵物美容 / 美業雙範本專用
@@ -428,7 +491,7 @@
               <div class="flex items-baseline gap-2">
                 <span class="text-xs text-gray-400 line-through">NT$ 4,500</span>
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 2,490</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 終身買斷</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 終身買斷</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl 數位契約(美業/寵美)')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -442,7 +505,7 @@
           </div>
           <div class="md:col-span-4 flex justify-center">
             <div class="w-full max-w-[210px] aspect-[9/16] rounded-2xl bg-black border border-brand-300 shadow-md overflow-hidden relative">
-              <iframe class="w-full h-full object-cover" src="https://www.youtube.com/embed/FTgCiv5oIZ4?playsinline=1&rel=0" title="Shorts 06" frameborder="0" allowfullscreen></iframe>
+              <iframe class="w-full h-full object-cover" loading="lazy" src="https://www.youtube.com/embed/FTgCiv5oIZ4?playsinline=1&rel=0" title="Shorts 06" frameborder="0" allowfullscreen></iframe>
               <div class="absolute bottom-1 right-2 pointer-events-none text-[9px] bg-black/70 text-white px-1.5 py-0.5 rounded font-mono">Shorts 06</div>
             </div>
           </div>
@@ -456,7 +519,7 @@
             <i class="fa-solid fa-layer-group text-brand-500"></i>
             <span>Sibyl 超值精選實戰組合包</span>
           </h2>
-          <p class="text-xs text-brand-400">依據美業現場最核心的兩大痛點情境精準搭配，省下更多心力！</p>
+          <p class="text-xs text-brand-500">依據美業現場最核心的兩大痛點情境精準搭配，省下更多心力！</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -466,7 +529,7 @@
                 <i class="fa-solid fa-bolt mr-1"></i> 獲客引流必備
               </div>
               <h3 class="text-lg font-bold text-brand-900">日常引流省力組（Sibyl 空檔生圖 ＋ 報價試算）</h3>
-              <p class="text-xs text-brand-400 leading-relaxed">
+              <p class="text-xs text-brand-500 leading-relaxed">
                 全面解決繁瑣空檔排版與客人私訊反覆問價的痛點；客人自主點選算好金額與空檔，大幅縮短對話時間。
               </p>
               <ul class="text-xs text-brand-700 space-y-2 pt-2">
@@ -479,7 +542,7 @@
               <div class="flex items-baseline gap-2 mb-3">
                 <span class="text-xs text-gray-400 line-through">原價 NT$ 1,380</span>
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 990</span>
-                <span class="text-[10px] text-brand-400 font-bold">/ 終身買斷</span>
+                <span class="text-[10px] text-brand-500 font-bold">/ 終身買斷</span>
               </div>
               <button type="button" onclick="applyPackage('daily')" class="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl text-xs transition shadow-xs">
                 選購日常引流組 (NT$ 990)
@@ -493,7 +556,7 @@
                 <i class="fa-solid fa-shield-halved mr-1"></i> 門市高效營運必備
               </div>
               <h3 class="text-lg font-bold text-brand-900">黃金營收留客組（Sibyl 極簡收銀 ＋ VIP會員存摺）</h3>
-              <p class="text-xs text-brand-400 leading-relaxed">
+              <p class="text-xs text-brand-500 leading-relaxed">
                 現場快速手機收銀記帳、手機號碼秒查VIP存摺（集點/儲值/包卡），舊客一秒帶入、集點儲值讓客人一直回訪。
               </p>
               <ul class="text-xs text-brand-700 space-y-2 pt-2">
@@ -506,7 +569,7 @@
               <div class="flex items-baseline gap-2 mb-3">
                 <span class="text-xs text-gray-400 line-through">原價 NT$ 2,180</span>
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 1,680</span>
-                <span class="text-[10px] text-brand-400 font-bold">/ 終身買斷</span>
+                <span class="text-[10px] text-brand-500 font-bold">/ 終身買斷</span>
               </div>
               <button type="button" onclick="applyPackage('operation')" class="w-full py-3 bg-[#8C7355] hover:bg-[#7A6246] text-white font-bold rounded-xl text-xs transition shadow-xs">
                 黃金營收留客組 (NT$ 1,680)
@@ -517,7 +580,7 @@
       </div>
 
       <!-- 旗艦版完整大系統推廣區 (完整 8 大功能條列打勾) -->
-      <div class="bg-gradient-to-br from-brand-900 via-stone-900 to-black text-white p-7 md:p-10 rounded-3xl shadow-xl relative overflow-hidden">
+      <div id="flagship" class="bg-gradient-to-br from-brand-900 via-stone-900 to-black text-white p-7 md:p-10 rounded-3xl shadow-xl relative overflow-hidden">
         <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-brand-500/10 blur-3xl pointer-events-none"></div>
 
         <div class="max-w-3xl space-y-5 relative z-10">
@@ -530,7 +593,7 @@
             Sibyl 美業沙龍 ＆ 寵物美容住宿預約管理旗艦版
           </h2>
           <p class="text-xs md:text-sm text-stone-300 leading-relaxed">
-            若店內有多位設計師與限制設備，單一微工具切換難免產生撕裂感。市場上委託客製化開發此類全功能預約排程系統市值高達 <b class="text-amber-300 font-mono text-base">NT$ 48,000 ～ NT$ 68,000 元</b>！Sibyl 旗艦系統將前台預約、席位防撞、會員儲值包卡、業績抽成與電子契約一體化串聯，每月只要少許預算，全店營運自動運轉。
+            若店內有多位設計師與限制設備，單一微工具來回切換會很零碎。這時建議直接用整合型的旗艦預約系統：前台預約、席位防撞、會員儲值包卡、業績抽成與電子契約一次串好，<b class="text-amber-300">可月繳訂閱，也可買斷</b>。
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs text-stone-200 bg-white/5 p-4 rounded-2xl border border-white/10">
@@ -564,19 +627,26 @@
             </div>
             <div class="flex items-start gap-2">
               <i class="fa-solid fa-circle-check text-amber-400 mt-0.5 shrink-0"></i>
-              <span><strong>20+ 模組自由開關 ＆ 免費升級</strong>：依店型開啟所需功能，未來新增功能免加價持續更新</span>
+              <span><strong>20+ 模組自由開關</strong>：依店型開啟所需功能；訂閱期間新增功能免加價持續更新</span>
             </div>
           </div>
 
-          <div class="pt-3 flex flex-col sm:flex-row sm:items-center gap-4">
-            <div>
-              <div class="text-[10px] text-stone-400">全方位智慧管理方案（另提供買斷方案）</div>
-              <div class="text-2xl font-black font-mono text-amber-300">每月只要 NT$ 680 <span class="text-xs font-normal text-stone-300">（年繳 NT$ 6,600）</span></div>
+          <div class="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+              <div class="text-[10px] text-stone-400 font-bold">訂閱版（全功能）</div>
+              <div class="text-xl font-black font-mono text-amber-300">NT$ 680 <span class="text-xs font-normal text-stone-300">/ 月　或　6,600 / 年</span></div>
+              <a href="https://salon.heysibyl.com/order_beauty.html" target="_blank" rel="noopener" class="px-5 py-3 bg-amber-500 hover:bg-amber-600 text-stone-900 font-black rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2">
+                <span>看訂閱方案並線上開通</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
             </div>
-            <a href="https://salon.heysibyl.com/order_beauty.html" target="_blank" class="px-6 py-3.5 bg-amber-500 hover:bg-amber-600 text-stone-900 font-black rounded-2xl text-xs transition shadow-lg flex items-center justify-center gap-2">
-              <span>了解旗艦版系統詳情與申請開通</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </a>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+              <div class="text-[10px] text-stone-400 font-bold">買斷版（依需求組合）</div>
+              <div class="text-sm font-bold text-white leading-snug">基本版＋自選模組，一次擁有<br><span class="text-xs font-normal text-stone-300">不公開定價，LINE 聊需求後報價</span></div>
+              <a href="https://line.me/R/oaMessage/@480kqjoj/?買斷" target="_blank" rel="noopener" class="px-5 py-3 bg-[#06C755] hover:bg-[#05b34c] text-white font-black rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2">
+                <i class="fa-brands fa-line text-base"></i><span>LINE 詢問買斷方案</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -592,7 +662,7 @@
             <i class="fa-solid fa-id-card text-brand-500"></i>
             <span>個人品牌形象名片 ＆ 課程預約分潤系統</span>
           </h2>
-          <p class="text-xs text-brand-400 mt-0.5">專為身心靈導師、手作講師、一對一顧問、接案設計師打造（店家自行於後台編輯管理）</p>
+          <p class="text-xs text-brand-500 mt-0.5">專為身心靈導師、手作講師、一對一顧問、接案設計師打造（店家自行於後台編輯管理）</p>
         </div>
         <button type="button" onclick="openTrialPrompt('Sibyl 品牌名片與課程預約系列')" class="text-xs text-brand-600 hover:underline font-bold flex items-center gap-1">
           <i class="fa-brands fa-line text-sm"></i><span>領取前台與後台試用</span>
@@ -600,12 +670,12 @@
       </div>
 
       <!-- Sibyl 品牌名片 -->
-      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm">
+      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm card-lift">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-8 space-y-4">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm"><i class="fa-solid fa-address-card"></i></span>
-              <span class="text-[10.5px] font-mono text-brand-400 font-bold uppercase tracking-wider">Profile Basic</span>
+              <span class="text-[10.5px] font-mono text-brand-500 font-bold uppercase tracking-wider">Profile Basic</span>
               <h3 class="text-base font-bold text-brand-900">Sibyl 品牌名片（個人形象與空檔預約頁）</h3>
             </div>
 
@@ -636,7 +706,7 @@
               <div class="flex items-baseline gap-2">
                 <span class="text-xs text-gray-400 line-through">NT$ 1,280</span>
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 680</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 終身買斷（自助後台編輯）</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 終身買斷（自助後台編輯）</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl 品牌名片')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -697,7 +767,7 @@
             <div class="pt-2 flex flex-wrap items-baseline justify-between gap-3 border-t border-brand-100">
               <div class="flex items-baseline gap-2">
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 350</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 月（或年繳 NT$ 3,600）</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 月（或年繳 NT$ 3,600）</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl 課程預約分潤')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -733,7 +803,7 @@
             <i class="fa-solid fa-store text-brand-500"></i>
             <span>夜市出攤 ＆ 市集餐車營運微工具</span>
           </h2>
-          <p class="text-xs text-brand-400 mt-0.5">專為流動攤車、市集品牌、快閃選物、行動美業打造</p>
+          <p class="text-xs text-brand-500 mt-0.5">專為流動攤車、市集品牌、快閃選物、行動美業打造</p>
         </div>
         <button type="button" onclick="openTrialPrompt('Sibyl 出攤系列工具')" class="text-xs text-brand-600 hover:underline font-bold flex items-center gap-1">
           <i class="fa-brands fa-line text-sm"></i><span>領取實機試用連結</span>
@@ -741,12 +811,12 @@
       </div>
 
       <!-- Sibyl 出攤排程 -->
-      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm">
+      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm card-lift">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-8 space-y-4">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm"><i class="fa-solid fa-map-location-dot"></i></span>
-              <span class="text-[10.5px] font-mono text-brand-400 font-bold uppercase tracking-wider">Stall Schedule</span>
+              <span class="text-[10.5px] font-mono text-brand-500 font-bold uppercase tracking-wider">Stall Schedule</span>
               <h3 class="text-base font-bold text-brand-900">Sibyl 出攤排程（擺攤月曆與一鍵導航）</h3>
             </div>
 
@@ -775,7 +845,7 @@
             <div class="pt-2 flex flex-wrap items-baseline justify-between gap-3 border-t border-brand-100">
               <div class="flex items-baseline gap-2">
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 790</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 終身買斷</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 終身買斷</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl 出攤排程')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -801,12 +871,12 @@
       </section>
 
       <!-- Sibyl 出攤POS -->
-      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm">
+      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm card-lift">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-8 space-y-4">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm"><i class="fa-solid fa-calculator"></i></span>
-              <span class="text-[10.5px] font-mono text-brand-400 font-bold uppercase tracking-wider">Stall POS</span>
+              <span class="text-[10.5px] font-mono text-brand-500 font-bold uppercase tracking-wider">Stall POS</span>
               <h3 class="text-base font-bold text-brand-900">Sibyl 出攤POS（極速收銀與營收報表）</h3>
             </div>
 
@@ -835,7 +905,7 @@
             <div class="pt-2 flex flex-wrap items-baseline justify-between gap-3 border-t border-brand-100">
               <div class="flex items-baseline gap-2">
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 890</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 終身買斷</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 終身買斷</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl 出攤POS')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -871,7 +941,7 @@
             <i class="fa-solid fa-shield-heart text-brand-500"></i>
             <span>壽險顧問數位名片 ＆ 保單諮詢預約系統</span>
           </h2>
-          <p class="text-xs text-brand-400 mt-0.5">專屬網域 card.heysibyl.com · 打造高信任感業務門面，讓保戶主動了解規劃並預約</p>
+          <p class="text-xs text-brand-500 mt-0.5">專屬網域 card.heysibyl.com · 打造高信任感業務門面，讓保戶主動了解規劃並預約</p>
         </div>
         <button type="button" onclick="openTrialPrompt('Sibyl 顧問名片')" class="text-xs text-brand-600 hover:underline font-bold flex items-center gap-1">
           <i class="fa-brands fa-line text-sm"></i><span>領取實機試用連結</span>
@@ -879,12 +949,12 @@
       </div>
 
       <!-- Sibyl 顧問名片 -->
-      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm">
+      <section class="bg-white rounded-3xl border border-brand-200 p-6 md:p-8 shadow-sm card-lift">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-8 space-y-4">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm"><i class="fa-solid fa-user-tie"></i></span>
-              <span class="text-[10.5px] font-mono text-brand-400 font-bold uppercase tracking-wider">Advisor Pro Card</span>
+              <span class="text-[10.5px] font-mono text-brand-500 font-bold uppercase tracking-wider">Advisor Pro Card</span>
               <h3 class="text-base font-bold text-brand-900">Sibyl 顧問名片（保單專題與跨區諮詢預約）</h3>
             </div>
 
@@ -915,7 +985,7 @@
               <div class="flex items-baseline gap-2">
                 <span class="text-xs text-gray-400 line-through">NT$ 1,800</span>
                 <span class="text-2xl font-black font-mono text-brand-700">NT$ 990</span>
-                <span class="text-[10px] font-bold text-brand-400">/ 終身買斷</span>
+                <span class="text-[10px] font-bold text-brand-500">/ 終身買斷</span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="openTrialPrompt('Sibyl 顧問名片')" class="px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold rounded-xl transition flex items-center gap-1">
@@ -951,11 +1021,18 @@
           <i class="fa-solid fa-cart-shopping text-brand-500"></i>
           <span>確認您的選購清單（支援多選）</span>
         </h2>
-        <p class="text-xs text-brand-400 mt-0.5">送出訂單後，系統將自動發送開通確認信至您的 Email</p>
+        <p class="text-xs text-brand-500 mt-0.5">送出後會寄確認信，再到官方 LINE 傳「微工具訂購」領取付款連結；<b>付款完成才會開通</b></p>
       </div>
 
       <div id="cart-items-display" class="space-y-2 text-xs">
-        <div class="text-center py-6 text-brand-400">尚未選取任何工具，請點選上方按鈕加入</div>
+        <div class="text-center py-6 text-brand-500">尚未選取任何工具，請點選上方按鈕加入</div>
+      </div>
+
+      <!-- 流程提示 -->
+      <div class="grid grid-cols-3 gap-2 text-center text-[11px] text-brand-700 font-bold">
+        <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-brand-500 text-base mb-0.5"><i class="fa-solid fa-pen"></i></div>1. 填資料送出</div>
+        <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-emerald-600 text-base mb-0.5"><i class="fa-brands fa-line"></i></div>2. LINE 領付款連結</div>
+        <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-brand-500 text-base mb-0.5"><i class="fa-solid fa-circle-check"></i></div>3. 付款後開通</div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
@@ -966,35 +1043,35 @@
         <div>
           <label class="block font-bold text-brand-800 text-xs mb-1">
             專屬代碼 (自訂短網址) *
-            <span class="text-[10px] text-brand-400 font-normal">限純英文小寫、數字或橫線</span>
+            <span class="text-[10px] text-brand-500 font-normal">限純英文小寫、數字或橫線</span>
           </label>
           <div class="flex items-center rounded-xl border border-brand-200 bg-brand-50/50 overflow-hidden focus-within:border-brand-500">
-            <span class="px-2.5 text-xs text-brand-400 font-mono select-none">heysibyl.com/?s=</span>
+            <span class="px-2.5 text-xs text-brand-500 font-mono select-none">heysibyl.com/?s=</span>
             <input type="text" id="order-store-slug" placeholder="alicenail" maxlength="20" class="w-full p-2.5 bg-transparent text-xs outline-none font-mono font-bold text-brand-900 lowercase" oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9_-]/g, '')">
           </div>
         </div>
         <div>
           <label class="block font-bold text-brand-800 text-xs mb-1">負責人員手機號碼 *</label>
-          <input type="tel" id="order-phone" maxlength="10" placeholder="0912345678" class="w-full p-2.5 rounded-xl border border-brand-200 bg-brand-50/50 text-xs outline-none focus:border-brand-500 font-mono font-bold">
+          <input type="tel" id="order-phone" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="0912345678" class="w-full p-2.5 rounded-xl border border-brand-200 bg-brand-50/50 text-xs outline-none focus:border-brand-500 font-mono font-bold">
         </div>
         <div>
-          <label class="block font-bold text-brand-800 text-xs mb-1">負責人員LINE稱呼 / ID *</label>
+          <label class="block font-bold text-brand-800 text-xs mb-1">負責人員 LINE 稱呼 / ID（選填）</label>
           <input type="text" id="order-line-name" placeholder="例: May 或 @alice_nail" class="w-full p-2.5 rounded-xl border border-brand-200 bg-brand-50/50 text-xs outline-none focus:border-brand-500">
         </div>
         <div class="md:col-span-2">
           <label class="block font-bold text-brand-800 text-xs mb-1">電子信箱Email (發送開通信) *</label>
-          <input type="email" id="order-email" placeholder="owner@gmail.com" class="w-full p-2.5 rounded-xl border border-brand-200 bg-brand-50/50 text-xs outline-none focus:border-brand-500 font-mono font-bold">
+          <input type="email" id="order-email" autocomplete="email" placeholder="owner@gmail.com" class="w-full p-2.5 rounded-xl border border-brand-200 bg-brand-50/50 text-xs outline-none focus:border-brand-500 font-mono font-bold">
         </div>
       </div>
 
       <div class="border-t border-brand-100 pt-5 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div>
-          <div class="text-xs text-brand-400">Sibyl 數位管家 · 附線上教學手冊</div>
+          <div class="text-xs text-brand-500">Sibyl 數位管家 · 附線上教學手冊</div>
           <div class="text-2xl font-black font-mono text-brand-700 mt-0.5" id="cart-total-display">NT$ 0</div>
         </div>
-        <button type="button" onclick="submitToolsOrder()" class="w-full sm:w-auto px-8 py-3.5 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-2xl shadow-md transition text-xs tracking-wider flex items-center justify-center gap-2">
+        <button type="button" id="submitOrderBtn" onclick="submitToolsOrder()" class="w-full sm:w-auto px-8 py-3.5 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-2xl shadow-md transition text-xs tracking-wider flex items-center justify-center gap-2">
           <i class="fa-brands fa-line text-sm"></i>
-          <span>確認送出訂單 (系統自動發信 ＆ LINE專人開通)</span>
+          <span>送出訂單，前往 LINE 領付款連結</span>
         </button>
       </div>
     </div>
@@ -1024,8 +1101,52 @@
     </div>
   </section>
 
+  <!-- 常見問題 -->
+  <section id="faq" class="max-w-3xl mx-auto px-4 md:px-6 mb-16 space-y-4">
+    <div class="text-center">
+      <h2 class="text-xl font-black text-brand-900">下單前，大家最常問</h2>
+    </div>
+    <div class="space-y-2.5">
+      <details class="faq"><summary>「終身買斷」是什麼意思？</summary>
+        <div class="faq-a">單項工具一次付費後長期使用，不用按月續費。工具內容由您在後台自行編輯上架（不含代上架服務）。</div></details>
+      <details class="faq"><summary>怎麼付款？多久開通？</summary>
+        <div class="faq-a">在本頁選好工具、填資料送出後，到官方 LINE（@480kqjoj）傳送「微工具訂購」，會收到統一金流 PAYUNi 的付款連結。<b>付款完成後</b>才會開通啟用。</div></details>
+      <details class="faq"><summary>可以先試用嗎？</summary>
+        <div class="faq-a">可以。點頁面上的「免費試用」，到官方 LINE 傳「微工具試用」即可領取實機試用連結，先玩過再決定。</div></details>
+      <details class="faq"><summary>我不會設定，會很難嗎？</summary>
+        <div class="faq-a">每個工具都附線上教學手冊（<a href="https://tools.heysibyl.com/tutorial.html" target="_blank" rel="noopener" class="underline font-bold text-brand-700">看教學頁</a>），卡住時直接在官方 LINE 詢問。</div></details>
+      <details class="faq"><summary>我需要的是整套預約系統，不是單項工具？</summary>
+        <div class="faq-a">美業／寵美有整合型的預約系統，可月繳 680、年繳 6,600，也可買斷。<a href="https://salon.heysibyl.com/order_beauty.html" target="_blank" rel="noopener" class="underline font-bold text-brand-700">看訂閱方案</a>，或 <a href="https://line.me/R/oaMessage/@480kqjoj/?買斷" target="_blank" rel="noopener" class="underline font-bold text-brand-700">LINE 詢問買斷</a>。</div></details>
+    </div>
+  </section>
+
+  <!-- 回到頂部按鈕 -->
+  <button id="backToTopBtn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="回到頂部" class="group fixed bottom-24 right-4 md:right-6 z-40 w-12 h-12 rounded-full bg-black/30 hover:bg-black/60 text-white border border-white/10 shadow-lg backdrop-blur-md flex items-center justify-center transition-all duration-300 opacity-0 pointer-events-none transform translate-y-3 hover:scale-110 active:scale-95">
+    <i class="fa-solid fa-arrow-up text-xl group-hover:-translate-y-1 transition-transform"></i>
+  </button>
+
+  <!-- 底部固定購物車列 -->
+  <div id="cartBar" class="fixed bottom-0 inset-x-0 z-40 translate-y-full transition-transform duration-300 bg-white/95 backdrop-blur-md border-t border-brand-200 shadow-card" style="padding-bottom:env(safe-area-inset-bottom)">
+    <div class="max-w-5xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="text-xs text-brand-700">
+        <span class="font-bold">已選 <span id="cartBarCount">0</span> 項</span>
+        <span class="mx-1.5 text-brand-300">|</span>
+        <span class="font-mono font-black text-brand-800 text-sm" id="cartBarTotal">NT$ 0</span>
+      </div>
+      <button type="button" onclick="scrollToOrder()" class="px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white text-xs font-black rounded-xl shadow-xs transition flex items-center gap-1.5">
+        前往結帳 <i class="fa-solid fa-arrow-down text-[10px]"></i>
+      </button>
+    </div>
+  </div>
+
   <!-- 官方正式頁尾 -->
-  <footer class="bg-white border-t border-brand-200 py-10 px-5 text-center text-xs text-brand-400 space-y-3">
+  <footer class="bg-white border-t border-brand-200 py-10 px-5 pb-24 text-center text-xs text-brand-500 space-y-3">
+    <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[11px] font-bold text-brand-600">
+      <a href="https://www.heysibyl.com/" target="_blank" rel="noopener" class="hover:text-brand-900">官方網站</a>
+      <a href="https://salon.heysibyl.com/order_beauty.html" target="_blank" rel="noopener" class="hover:text-brand-900">美業預約系統</a>
+      <a href="https://tools.heysibyl.com/tutorial.html" target="_blank" rel="noopener" class="hover:text-brand-900">使用教學</a>
+      <a href="https://line.me/R/oaMessage/@480kqjoj/?買斷" target="_blank" rel="noopener" class="hover:text-brand-900">買斷諮詢</a>
+    </div>
     <div>
       <a href="https://line.me/R/ti/p/@480kqjoj" target="_blank" class="inline-flex items-center gap-1.5 text-brand-700 hover:text-brand-900 font-bold">
         <i class="fa-brands fa-line text-emerald-600 text-sm"></i>
@@ -1038,7 +1159,7 @@
       </a>
     </div>
     <div>
-      <a href="https://www.heysibyl.com/" target="_blank" class="font-mono text-[10.5px] opacity-75 hover:opacity-100 text-brand-400 hover:text-brand-700 transition-colors inline-block">
+      <a href="https://www.heysibyl.com/" target="_blank" class="font-mono text-[10.5px] opacity-75 hover:opacity-100 text-brand-500 hover:text-brand-700 transition-colors inline-block">
         © 2026 SIBYL.DESIGN All Rights Reserved.
       </a>
     </div>
@@ -1049,6 +1170,69 @@
     const TOOLS_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6cXBmbnJwbmZ6enVib2ZvcWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODQ5ODYsImV4cCI6MjEwODE2MDk4Nn0.B-ub7DCpzF3b2gjpTrM9jdW0SLOqRPillZTmoXPuNgk";
 
     let cart = {};
+    let isSubmittingOrder = false;
+    let orderSectionVisible = false;
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function scrollToOrder() {
+      const el = document.getElementById('order-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+
+    // 手機置頂選單：依捲動位置標示目前區塊，並把該按鈕滑到可見處
+    (function () {
+      const bar = document.getElementById('chipBar');
+      if (!bar || !('IntersectionObserver' in window)) return;
+      const chips = [...bar.querySelectorAll('[data-chip]')];
+      const setActive = id => chips.forEach(c => {
+        const on = c.dataset.chip === id;
+        c.classList.toggle('active', on);
+        if (on) bar.scrollTo({ left: Math.max(0, c.offsetLeft - bar.clientWidth / 2 + c.offsetWidth / 2), behavior: 'smooth' });
+      });
+      const io = new IntersectionObserver(es => {
+        es.forEach(e => { if (e.isIntersecting) setActive(e.target.id); });
+      }, { rootMargin: '-35% 0px -55% 0px' });
+      chips.forEach(c => { const s = document.getElementById(c.dataset.chip); if (s) io.observe(s); });
+    })();
+
+    function goFlagship(e) {
+      if (e) e.preventDefault();
+      switchIndustryTab('beauty');
+      const el = document.getElementById('flagship');
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    }
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('backToTopBtn');
+      if (!btn) return;
+      const show = window.scrollY > 300;
+      btn.classList.toggle('opacity-0', !show);
+      btn.classList.toggle('pointer-events-none', !show);
+      btn.classList.toggle('translate-y-3', !show);
+    }, { passive: true });
+
+    function updateCartBar() {
+      const bar = document.getElementById('cartBar');
+      if (!bar) return;
+      const items = Object.values(cart);
+      const total = items.reduce((s, i) => s + i.price, 0);
+      document.getElementById('cartBarCount').textContent = items.length;
+      document.getElementById('cartBarTotal').textContent = `NT$ ${total.toLocaleString()}`;
+      bar.classList.toggle('translate-y-full', items.length === 0 || orderSectionVisible);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const sec = document.getElementById('order-section');
+      if (sec && 'IntersectionObserver' in window) {
+        new IntersectionObserver(es => {
+          es.forEach(e => { orderSectionVisible = e.isIntersecting; updateCartBar(); });
+        }, { threshold: 0.1 }).observe(sec);
+      }
+    });
     const ALL_TOOL_KEYS = ['slot', 'pos', 'quote', 'loyalty', 'overview', 'contract', 'intro_basic', 'intro_pro', 'stall_go', 'stall_cash', 'ins_card'];
 
     function switchIndustryTab(tabKey) {
@@ -1114,8 +1298,9 @@
       });
 
       if (keys.length === 0) {
-        display.innerHTML = '<div class="text-center py-6 text-brand-400">尚未選取任何工具，請點選上方按鈕加入</div>';
+        display.innerHTML = '<div class="text-center py-6 text-brand-500">尚未選取任何工具，請點選上方按鈕加入</div>';
         document.getElementById('cart-total-display').innerText = 'NT$ 0';
+        updateCartBar();
         return;
       }
 
@@ -1137,6 +1322,7 @@
 
       display.innerHTML = html;
       document.getElementById('cart-total-display').innerText = `NT$ ${total.toLocaleString()}`;
+      updateCartBar();
     }
 
     async function openTrialPrompt(toolName) {
@@ -1153,7 +1339,7 @@
         html: `
           <div class="text-left text-xs bg-[#FAF8F5] p-4 rounded-2xl border border-[#EBE5DF] space-y-3 font-sans leading-relaxed">
             <div class="text-brand-800">
-              感謝您對【<b>${toolName || 'Sibyl 數位管家全系列'}</b>】的關注！請點擊下方透過官方 LINE 領取專屬免付費實機試用連結。
+              感謝您對【<b>${escapeHtml(toolName || 'Sibyl 數位管家全系列')}</b>】的關注！請點擊下方透過官方 LINE 領取專屬免付費實機試用連結。
             </div>
             <div class="space-y-1">
               <div class="flex justify-between items-center text-[11px] font-bold text-brand-800">
@@ -1195,8 +1381,15 @@
       const lineName = document.getElementById('order-line-name').value.trim();
       const email = document.getElementById('order-email').value.trim();
 
+      if (isSubmittingOrder) return;
       if (!store || !slug || !phone || !email) {
         return Swal.fire('請完整填寫品牌名稱、專屬短網址代碼、手機與信箱！', '', 'warning');
+      }
+      if (!/^09\d{8}$/.test(phone.replace(/[-\s]/g, ''))) {
+        return Swal.fire('手機號碼格式不正確', '請輸入 10 碼手機號碼，例如 0912345678', 'warning');
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return Swal.fire('電子信箱格式不正確', '確認信會寄到這個信箱，請再確認一次', 'warning');
       }
 
       if (!/^[a-z0-9_-]{3,20}$/.test(slug)) {
@@ -1205,6 +1398,14 @@
       const total = Object.values(cart).reduce((sum, item) => sum + item.price, 0);
       const itemsList = Object.values(cart).map(i => i.name).join('、');
       const secureToken = generateSecureToken();
+
+      isSubmittingOrder = true;
+      const orderBtn = document.getElementById('submitOrderBtn');
+      const unlockOrder = () => {
+        isSubmittingOrder = false;
+        if (orderBtn) { orderBtn.disabled = false; orderBtn.classList.remove('opacity-60', 'pointer-events-none'); }
+      };
+      if (orderBtn) { orderBtn.disabled = true; orderBtn.classList.add('opacity-60', 'pointer-events-none'); }
 
       Swal.fire({
         title: '訂單建立中...',
@@ -1242,11 +1443,15 @@
 
         if (!res.ok) {
           const errText = await res.text();
-          Swal.fire({ title: '資料庫寫入未成功', text: errText, icon: 'error' });
+          unlockOrder();
+          const msg = res.status === 409 ? '這個專屬代碼已被使用，請換一個再送出。' : '系統暫時忙碌，請稍後再試；若持續發生請到官方 LINE 告知。';
+          console.warn('tool_stores insert failed', res.status, errText);
+          Swal.fire({ title: '訂單未送出', text: msg, icon: 'error' });
           return;
         }
       } catch (err) {
-        Swal.fire('連線異常', err.message, 'error');
+        unlockOrder();
+        Swal.fire('連線異常', '網路不穩，請稍後再試一次', 'error');
         return;
       }
 
@@ -1279,6 +1484,7 @@
       } catch (e) {}
 
       // 1. 送出成功即刻清空購物車與表單欄位，避免原填寫資料殘留
+      unlockOrder();
       cart = {};
       renderCartUI();
       ['order-store-name', 'order-store-slug', 'order-phone', 'order-line-name', 'order-email'].forEach(id => {
@@ -1297,7 +1503,7 @@
                 <span>重要提醒：請進入官方 LINE 索取付款連結，付款完成才會正式開通啟用！</span>
               </div>
               <div class="text-[11px] font-normal text-brand-800">
-                系統已發送訂單確認信至 <b>${email}</b>，發送詞「<b>${orderCopyText}</b>」也已自動複製到您的剪貼簿。
+                系統已發送訂單確認信至 <b>${escapeHtml(email)}</b>，發送詞「<b>${orderCopyText}</b>」也已自動複製到您的剪貼簿。
               </div>
             </div>
 

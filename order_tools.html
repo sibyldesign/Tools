@@ -1021,7 +1021,7 @@
           <i class="fa-solid fa-cart-shopping text-brand-500"></i>
           <span>確認您的選購清單（支援多選）</span>
         </h2>
-        <p class="text-xs text-brand-500 mt-0.5">送出後會寄確認信，再到官方 LINE 傳「微工具訂購」領取付款連結；<b>付款完成才會開通</b></p>
+        <p class="text-xs text-brand-500 mt-0.5">先登記開通資料，再到商城結帳；<b>付款完成後系統自動開通並寄信</b>，不用等人工</p>
       </div>
 
       <div id="cart-items-display" class="space-y-2 text-xs">
@@ -1031,8 +1031,8 @@
       <!-- 流程提示 -->
       <div class="grid grid-cols-3 gap-2 text-center text-[11px] text-brand-700 font-bold">
         <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-brand-500 text-base mb-0.5"><i class="fa-solid fa-pen"></i></div>1. 填資料送出</div>
-        <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-emerald-600 text-base mb-0.5"><i class="fa-brands fa-line"></i></div>2. LINE 領付款連結</div>
-        <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-brand-500 text-base mb-0.5"><i class="fa-solid fa-circle-check"></i></div>3. 付款後開通</div>
+        <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-emerald-600 text-base mb-0.5"><i class="fa-solid fa-cart-shopping"></i></div>2. 到商城結帳</div>
+        <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-brand-500 text-base mb-0.5"><i class="fa-solid fa-circle-check"></i></div>3. 付款後自動開通</div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
@@ -1070,8 +1070,8 @@
           <div class="text-2xl font-black font-mono text-brand-700 mt-0.5" id="cart-total-display">NT$ 0</div>
         </div>
         <button type="button" id="submitOrderBtn" onclick="submitToolsOrder()" class="w-full sm:w-auto px-8 py-3.5 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-2xl shadow-md transition text-xs tracking-wider flex items-center justify-center gap-2">
-          <i class="fa-brands fa-line text-sm"></i>
-          <span>送出訂單，前往 LINE 領付款連結</span>
+          <i class="fa-solid fa-cart-shopping text-sm"></i>
+          <span>登記開通資料，前往商城結帳</span>
         </button>
       </div>
     </div>
@@ -1110,7 +1110,7 @@
       <details class="faq"><summary>「終身買斷」是什麼意思？</summary>
         <div class="faq-a">單項工具一次付費後長期使用，不用按月續費。工具內容由您在後台自行編輯上架（不含代上架服務）。</div></details>
       <details class="faq"><summary>怎麼付款？多久開通？</summary>
-        <div class="faq-a">在本頁選好工具、填資料送出後，到官方 LINE（@480kqjoj）傳送「微工具訂購」，會收到統一金流 PAYUNi 的付款連結。<b>付款完成後</b>才會開通啟用。</div></details>
+        <div class="faq-a">在本頁選好工具、填好開通資料送出後，前往商城選購同樣的工具並以統一金流 PAYUNi 付款（信用卡、ATM 皆可）。<b>付款完成後系統會自動開通</b>，網址與管理密碼會寄到您填的信箱，通常幾分鐘內完成；若超過 10 分鐘沒收到信，請到官方 LINE（@480kqjoj）告訴我們。<br><span class="text-[11px] text-brand-500">請務必使用與開通資料相同的信箱或手機結帳，系統才能自動對應。</span></div></details>
       <details class="faq"><summary>可以先試用嗎？</summary>
         <div class="faq-a">可以。點頁面上的「免費試用」，到官方 LINE 傳「微工具試用」即可領取實機試用連結，先玩過再決定。</div></details>
       <details class="faq"><summary>我不會設定，會很難嗎？</summary>
@@ -1456,6 +1456,16 @@
       }
 
       const GAS_API_URL = "https://script.google.com/macros/s/AKfycby44GCzrpN8ZpGSTNcVkI3IFMbyO7XhyE_Bf-cKMCTzDBbfYxDVaFD-pVcyc0vTykI-/exec";
+      // 商城總系統 GAS：若客人已先在商城付款，登記開通資料後會自動補開通
+      const SHOP_MASTER_GAS_URL = "https://script.google.com/macros/s/AKfycbxnR6FWbp729CAom_b4L5K9zLecQkN5g8gVSiXEU3NT-1vY5cgimwSU4K8wiXu1UsM/exec";
+      const SHOP_CHECKOUT_URL = "https://shop.heysibyl.com/"; // 可改成微工具專屬分類頁
+      try {
+        fetch(SHOP_MASTER_GAS_URL, {
+          method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "claimToolOrder", email: email, phone: phone })
+        });
+      } catch (e) {}
       try {
         fetch(GAS_API_URL, {
           method: "POST",
@@ -1475,15 +1485,7 @@
         });
       } catch (e) {}
 
-      const orderCopyText = "微工具訂購";
-      const lineAccount = "@480kqjoj";
-      const lineRedirectUrl = `https://line.me/R/oaMessage/${encodeURIComponent(lineAccount)}/?${encodeURIComponent(orderCopyText)}`;
-
-      try {
-        await navigator.clipboard.writeText(orderCopyText);
-      } catch (e) {}
-
-      // 1. 送出成功即刻清空購物車與表單欄位，避免原填寫資料殘留
+      // 送出成功即刻清空購物車與表單欄位，避免原填寫資料殘留
       unlockOrder();
       cart = {};
       renderCartUI();
@@ -1492,47 +1494,28 @@
         if (el) el.value = '';
       });
 
-      // 2. 顯示雙裝置（手機 / 電腦）LINE 領取付款連結引導視窗
       Swal.fire({
-        title: '訂購申請已送出！',
+        title: '開通資料已登記！',
         html: `
-          <div class="text-left text-xs bg-brand-50 p-4 rounded-2xl border border-brand-200 space-y-3 font-sans leading-relaxed">
-            <div class="p-3 bg-amber-50 border border-amber-300 rounded-xl text-amber-950 font-bold space-y-1">
-              <div class="flex items-center gap-1.5 text-rose-700">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                <span>重要提醒：請進入官方 LINE 索取付款連結，付款完成才會正式開通啟用！</span>
-              </div>
-              <div class="text-[11px] font-normal text-brand-800">
-                系統已發送訂單確認信至 <b>${escapeHtml(email)}</b>，發送詞「<b>${orderCopyText}</b>」也已自動複製到您的剪貼簿。
-              </div>
+          <div class="text-left text-xs bg-brand-50 p-4 rounded-2xl border border-brand-200 space-y-3 leading-relaxed">
+            <div class="p-3 bg-amber-50 border border-amber-300 rounded-xl text-amber-950 space-y-1">
+              <div class="font-bold text-rose-700"><i class="fa-solid fa-circle-exclamation"></i> 還差最後一步：到商城結帳</div>
+              <div>請在商城選購：<b>${escapeHtml(itemsList)}</b></div>
+              <div>結帳時請填 <b>${escapeHtml(email)}</b>（信箱）或 <b>${escapeHtml(phone)}</b>（手機），系統才能自動對應您的開通資料。</div>
             </div>
-
-            <div class="space-y-1">
-              <div class="flex justify-between items-center text-[11px] font-bold text-brand-800">
-                <span>LINE 對話發送詞（請傳送至 @480kqjoj）：</span>
-                <button type="button" onclick="navigator.clipboard.writeText('${orderCopyText}'); Swal.showValidationMessage('✓ 已複製發送詞！');" class="text-blue-600 underline hover:text-blue-800 font-bold">點此重新複製</button>
-              </div>
-              <div class="p-2.5 bg-white rounded-xl border border-brand-200 font-mono text-center font-bold text-sm text-[#8C7355] select-all cursor-pointer" onclick="navigator.clipboard.writeText('${orderCopyText}'); Swal.showValidationMessage('✓ 已複製發送詞！');">${orderCopyText}</div>
+            <div class="p-3 bg-white rounded-xl border border-brand-200 text-[11px] text-brand-700 space-y-1">
+              <div>✅ 付款成功後<b>系統自動開通</b>，網址與管理密碼會寄到您的信箱（含半夜）。</div>
+              <div>✅ 已先寄出訂單確認信；超過 10 分鐘沒收到開通信，請到官方 LINE（@480kqjoj）告訴我們。</div>
             </div>
-
-            <div class="p-3 bg-white rounded-xl border border-brand-200 text-[11px] text-brand-700 space-y-1.5">
-              <div class="font-bold text-brand-900">📱 手機用戶：</div>
-              <div>點擊下方綠色按鈕直接開啟官方 LINE，在對話框長按「貼上」並送出 <b>${orderCopyText}</b>。</div>
-              <div class="font-bold text-brand-900 pt-1 border-t border-brand-100">💻 電腦版用戶（網頁無法直接喚起 LINE App）：</div>
-              <div>請打開手機 LINE 搜尋官方帳號 <b>@480kqjoj</b>（或點擊下方開啟加好友網頁掃描 QR Code），於對話框傳送「<b>${orderCopyText}</b>」即可立即取得安全付款連結！</div>
-            </div>
+            <div class="text-center"><a href="${SHOP_CHECKOUT_URL}" target="_blank" rel="noopener" class="text-brand-600 underline font-bold">若沒有自動開啟，點這裡前往商城</a></div>
           </div>
         `,
         showCancelButton: true,
-        confirmButtonText: '開啟官方 LINE (@480kqjoj)',
-        confirmButtonColor: '#06C755',
-        cancelButtonText: '我已完成，關閉視窗',
+        confirmButtonText: '前往商城結帳',
+        cancelButtonText: '稍後再去',
         allowOutsideClick: false
       }).then((res) => {
-        if (res.isConfirmed) {
-          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-          window.open(isMobile ? lineRedirectUrl : 'https://line.me/R/ti/p/@480kqjoj', '_blank');
-        }
+        if (res.isConfirmed) window.open(SHOP_CHECKOUT_URL, '_blank');
       });
     }
   </script>

@@ -1458,7 +1458,7 @@
       const GAS_API_URL = "https://script.google.com/macros/s/AKfycby44GCzrpN8ZpGSTNcVkI3IFMbyO7XhyE_Bf-cKMCTzDBbfYxDVaFD-pVcyc0vTykI-/exec";
       // 商城總系統 GAS：通知總管有新申請；若客人已先付款，會配對並通知總管待開通（不自動開通）
       const SHOP_MASTER_GAS_URL = "https://script.google.com/macros/s/AKfycbxnR6FWbp729CAom_b4L5K9zLecQkN5g8gVSiXEU3NT-1vY5cgimwSU4K8wiXu1UsM/exec";
-      const SHOP_CHECKOUT_URL = "https://shop.heysibyl.com/"; // 可改成微工具專屬分類頁
+      const SHOP_CHECKOUT_URL = "https://shop.heysibyl.com/?major=" + encodeURIComponent("希貝兒管家工具"); // 微工具專屬分類頁
       try {
         fetch(SHOP_MASTER_GAS_URL, {
           method: "POST", mode: "no-cors",

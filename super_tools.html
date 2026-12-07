@@ -83,7 +83,7 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <button type="button" onclick="loadToolsStores()" class="p-2 text-brand-500 hover:bg-brand-50 rounded-xl transition" title="重新整理">
+      <button type="button" onclick="superManualRefresh()" class="p-2 text-brand-500 hover:bg-brand-50 rounded-xl transition" title="重新整理">
         <i class="fa-solid fa-rotate-right text-xs"></i>
       </button>
       <button type="button" onclick="openAddStoreModal()" class="px-3 py-1.5 bg-[#8C7355] hover:bg-[#7A6246] text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs">
@@ -132,7 +132,7 @@
           </span>
           <p class="text-[10.5px] text-brand-400 mt-0.5">精確鎖定單一工具，其餘工具不受影響正常營運</p>
         </div>
-        <button type="button" onclick="loadToolMaintenanceStatus()" class="p-1.5 text-brand-500 hover:bg-brand-50 rounded-lg transition">
+        <button type="button" onclick="superManualRefresh()" class="p-1.5 text-brand-500 hover:bg-brand-50 rounded-lg transition">
           <i class="fa-solid fa-rotate-right text-xs"></i>
         </button>
       </div>
@@ -190,7 +190,7 @@
         </div>
         <div class="flex items-center gap-2">
           <span id="tool-feedback-count-badge" class="text-[10px] px-2.5 py-0.5 bg-amber-100 text-amber-900 rounded-full font-bold">0 則建議</span>
-          <button type="button" onclick="loadToolFeedbacks()" class="p-1.5 text-brand-500 hover:bg-brand-50 rounded-lg transition">
+          <button type="button" onclick="superManualRefresh()" class="p-1.5 text-brand-500 hover:bg-brand-50 rounded-lg transition">
             <i class="fa-solid fa-rotate-right text-xs"></i>
           </button>
         </div>
@@ -234,7 +234,7 @@
           </div>
           <div class="flex items-center gap-2">
             <select id="shop-store-select" onchange="switchShopStore(this.value)" class="px-2.5 py-1.5 bg-brand-50 rounded-xl border border-brand-200 font-bold text-brand-900 outline-none text-[11px]"></select>
-            <button type="button" onclick="loadShopConsole()" class="p-2 text-brand-500 hover:bg-brand-50 rounded-xl transition" title="重新整理"><i class="fa-solid fa-rotate-right text-xs"></i></button>
+            <button type="button" onclick="superManualRefresh()" class="p-2 text-brand-500 hover:bg-brand-50 rounded-xl transition" title="重新整理"><i class="fa-solid fa-rotate-right text-xs"></i></button>
             <a id="shop-front-link" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 bg-brand-50 text-brand-800 border border-brand-200 rounded-xl font-bold text-[11px]">開啟商城</a>
             <a id="shop-admin-link" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold text-[11px]">商城後台</a>
           </div>
@@ -288,11 +288,12 @@
             <p class="text-[10px] text-brand-400 mt-0.5">訂閱或買斷商城的店家：方案、到期日、停權／恢復、重設密碼</p>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="loadTenants()" class="p-2 text-brand-500 hover:bg-brand-50 rounded-xl transition" title="重新整理"><i class="fa-solid fa-rotate-right text-xs"></i></button>
+            <button type="button" onclick="superManualRefresh()" class="p-2 text-brand-500 hover:bg-brand-50 rounded-xl transition" title="重新整理"><i class="fa-solid fa-rotate-right text-xs"></i></button>
             <button type="button" onclick="createTenantPrompt()" class="px-3 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold flex items-center gap-1"><i class="fa-solid fa-plus text-[10px]"></i> 新增店鋪</button>
           </div>
         </div>
         <div id="tenant-error" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-bold"></div>
+        <div class="relative w-full"><input type="text" id="tenant-search-kw" oninput="renderTenants()" placeholder="搜尋店名 / 店號 / 信箱 / 手機 / 訂單編號..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-brand-200 bg-brand-50/50 outline-none"><i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-brand-400 text-xs"></i></div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="tenant-stats"></div>
       </div>
 
@@ -385,8 +386,8 @@
       if (!SUPER_SESSION) return null;
       if (SUPER_SESSION.expires_at - 60 > Math.floor(Date.now() / 1000)) return SUPER_SESSION.access_token;
       const r = await superAuth_("token?grant_type=refresh_token", { refresh_token: SUPER_SESSION.refresh_token });
-      if (r.ok && r.data.access_token) { superSaveSession_(r.data); return SUPER_SESSION.access_token; }
-      window.location.reload(); return null;
+      if (r.ok && r.data.access_token) { superSaveSession_(r.data); superPersist_(); return SUPER_SESSION.access_token; }
+      sessionStorage.removeItem('superSess'); window.location.reload(); return null;
     }
     window.fetch = async function (input, init) {
       init = init || {};
@@ -408,6 +409,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       checkLockoutStatus();
       setupInactivityWatcher();
+      superRestoreSession_();
     });
 
     function checkLockoutStatus() {
@@ -437,7 +439,7 @@
       try {
         const r = await superAuth_("token?grant_type=password", { email, password: pwd });
         if (r.ok && r.data.access_token) {
-          superSaveSession_(r.data);
+          superSaveSession_(r.data); superPersist_();
           const chk = await RAW_FETCH(`${SUPABASE_URL}/rest/v1/rpc/is_platform_admin`, { method: "POST", headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPER_SESSION.access_token, "Content-Type": "application/json" }, body: "{}" });
           ok = chk.ok && (await chk.json()) === true;
           if (!ok) { SUPER_SESSION = null; errBox.innerText = "這個帳號不是平台管理員"; }
@@ -448,16 +450,7 @@
       if (ok) {
         localStorage.removeItem('super_fail_count');
         localStorage.removeItem('super_lockout_until');
-        isMasterAuthenticated = true;
-        const lockMask = document.getElementById('super-lock');
-        if (lockMask) {
-          lockMask.classList.add('opacity-0', 'pointer-events-none');
-          setTimeout(() => lockMask.remove(), 300);
-        }
-        resetInactivityTimer();
-        loadToolsStores();
-        loadToolMaintenanceStatus();
-        loadToolFeedbacks();
+        superUnlock_();
       } else {
         if (!errBox.innerText || /請輸入/.test(errBox.innerText)) errBox.innerText = "";
         let fails = Number(localStorage.getItem('super_fail_count') || 0) + 1;
@@ -483,12 +476,54 @@
     function resetInactivityTimer() {
       if (autoLogoutTimer) clearTimeout(autoLogoutTimer);
       autoLogoutTimer = setTimeout(() => {
-        if (isMasterAuthenticated) window.location.reload();
-      }, 15 * 60 * 1000);
+        if (isMasterAuthenticated) { sessionStorage.removeItem('superSess'); window.location.reload(); }
+      }, 30 * 60 * 1000);
     }
 
+    function superPersist_() { try { sessionStorage.setItem('superSess', JSON.stringify(SUPER_SESSION)); } catch (e) {} }
+    async function superRestoreSession_() {
+      let saved = null; try { saved = JSON.parse(sessionStorage.getItem('superSess') || 'null'); } catch (e) {}
+      if (!saved || !saved.refresh_token) return;
+      SUPER_SESSION = saved;
+      const tok = await superFreshToken_();
+      if (!tok) return;
+      try {
+        const chk = await RAW_FETCH(`${SUPABASE_URL}/rest/v1/rpc/is_platform_admin`, { method: "POST", headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + tok, "Content-Type": "application/json" }, body: "{}" });
+        if (chk.ok && (await chk.json()) === true) { superUnlock_(); return; }
+      } catch (e) {}
+      SUPER_SESSION = null; sessionStorage.removeItem('superSess');
+    }
+    function superUnlock_() {
+      isMasterAuthenticated = true;
+      const lockMask = document.getElementById('super-lock');
+      if (lockMask) { lockMask.classList.add('opacity-0', 'pointer-events-none'); setTimeout(() => lockMask.remove(), 300); }
+      resetInactivityTimer();
+      superRefreshAll(true);
+      if (!superAutoTimer) superAutoTimer = setInterval(() => { if (isMasterAuthenticated && !document.hidden) superRefreshAll(true); }, 60000);
+    }
+
+    // ---- 整理（手動）與自動更新 ----
+    let superAutoTimer = null, superRefreshing = false;
+    function superToast_(title, icon) {
+      if (typeof Swal === 'undefined') return;
+      Swal.fire({ toast: true, position: 'top-end', icon: icon || 'success', title: title, showConfirmButton: false, timer: 1500 });
+    }
+    async function superRefreshAll(silent) {
+      if (!isMasterAuthenticated) return;
+      if (silent && superRefreshing) return;
+      superRefreshing = true;
+      try {
+        await Promise.all([loadToolsStores(), loadTenants(), loadToolFeedbacks(), loadToolMaintenanceStatus()]);
+        if (!document.getElementById('page-shop').classList.contains('hidden')) await loadShopConsole();
+        if (!silent) superToast_('資料已更新');
+      } catch (e) {
+        if (!silent) superToast_('更新失敗，請稍後再試', 'error');
+      } finally { superRefreshing = false; }
+    }
+    function superManualRefresh() { superRefreshAll(false); }
+
     function lockConsoleNow() {
-      SUPER_SESSION = null;
+      SUPER_SESSION = null; sessionStorage.removeItem('superSess');
       window.location.reload();
     }
 
@@ -508,6 +543,7 @@
 
     async function loadToolsStores() {
       if (!isMasterAuthenticated) return;
+      await loadSuperOrders_();
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?order=created_at.desc`, {
           headers: {
@@ -562,7 +598,7 @@
                 <div class="space-y-1 text-xs">
                   <div class="font-bold text-base text-brand-900">${s.store_name}</div>
                   <div class="text-gray-600">手機：<b>${s.owner_phone || '未填'}</b> ｜ 信箱：<b>${s.owner_email || '未填'}</b> ｜ LINE：<b>${s.owner_line_name || '未填'}</b></div>
-                  <div class="text-[11px]"><b>專屬代碼：</b><span class="font-mono text-brand-700 font-bold">${s.store_slug || '未設定'}</span></div>
+                  <div class="text-[11px]"><b>專屬代碼：</b><span class="font-mono text-brand-700 font-bold">${s.store_slug || '未設定'}</span> ｜ ${superOrderTag(superOrderForTool(s))}</div>
                   <div class="text-brand-700 font-bold">選購項目：${tools} ｜ 應收金額：<span class="font-mono text-sm text-rose-700">NT$ ${Number(s.total_paid || 0).toLocaleString()}</span></div>
                 </div>
                 <button type="button" onclick="activateStoreById('${s.id}')" class="px-4 py-2 bg-[#8C7355] hover:bg-[#7A6246] text-white text-xs font-bold rounded-xl transition shadow-xs shrink-0">
@@ -609,6 +645,7 @@
         const tools = Array.isArray(s.purchased_tools) ? s.purchased_tools : [];
         const dateStr = s.created_at ? s.created_at.replace('T', ' ').substring(0, 16) : '未知';
         const storeKey = s.store_slug || s.id;
+        const ordTag = superOrderTag(superOrderForTool(s));
 
         const toolLinksHtml = tools.map(tKey => {
           const toolObj = TOOLS_CATALOG.find(tc => tc.id === tKey);
@@ -652,7 +689,7 @@
                   <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'store_name', '名稱', '${s.store_name}')" class="text-brand-400 hover:text-brand-700"><i class="fa-solid fa-pen text-[10px]"></i></button>
                   ${statusBadge}
                 </div>
-                <div class="text-[11px] text-gray-400 font-mono mt-0.5">序號: ${s.id} ｜ 建立時間：${dateStr}</div>
+                <div class="text-[11px] text-gray-400 font-mono mt-0.5">序號: ${s.id} ｜ 建立時間：${dateStr} ｜ ${ordTag}</div>
               </div>
               <div class="text-right">
                 <span class="font-bold text-brand-600 font-mono">金額 NT$ ${Number(s.total_paid || 0).toLocaleString()}</span>
@@ -883,6 +920,8 @@
             <div><label class="font-bold">LINE 稱呼：</label><input id="modal-line" class="swal2-input text-xs" placeholder="Silvia"></div>
             <div><label class="font-bold">電子信箱 *：</label><input id="modal-email" class="swal2-input text-xs" placeholder="owner@gmail.com"></div>
             <div><label class="font-bold">實收金額 (NT$)：</label><input id="modal-paid" type="number" class="swal2-input text-xs font-mono" value="680"></div>
+            <div class="pt-1"><label class="font-bold">開通的工具（至少勾一個）*：</label>
+              <div class="grid grid-cols-2 gap-x-3 mt-1 p-2 rounded-xl border border-[#EBE5DF] bg-white"><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="slot"> 空檔生圖</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="pos"> 極簡收銀</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="quote"> 報價試算</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="loyalty"> VIP會員存摺</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="overview"> 排程總覽</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="contract"> 數位契約</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="intro_basic"> 品牌名片</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="intro_pro"> 課程預約分潤</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="stall_go"> 出攤排程</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="stall_cash"> 出攤POS</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="ins_card"> 顧問名片</label></div></div>
           </div>
         `,
         showCancelButton: true,
@@ -894,8 +933,10 @@
           const line = document.getElementById('modal-line').value.trim();
           const email = document.getElementById('modal-email').value.trim();
           const paid = Number(document.getElementById('modal-paid').value || 0);
+          const tools = Array.from(document.querySelectorAll('.modal-tool:checked')).map(x => x.value);
           if (!name || !slug || !phone || !email) { Swal.showValidationMessage('請完整填寫必填欄位！'); return false; }
-          return { name, slug, phone, line, email, paid };
+          if (!tools.length) { Swal.showValidationMessage('請至少勾選一個要開通的工具'); return false; }
+          return { name, slug, phone, line, email, paid, tools };
         }
       }).then(async r => {
         if (r.isConfirmed && r.value) {
@@ -910,8 +951,8 @@
               owner_line_name: v.line,
               owner_email: v.email,
               contact_info: `${v.phone} (${v.line || 'LINE'})`,
-              admin_pin: "8888",
-              purchased_tools: ["intro_basic"],
+              admin_pin: String(Math.floor(1000 + Math.random() * 9000)),
+              purchased_tools: v.tools,
               total_paid: v.paid,
               plan_status: "active",
               is_active: true
@@ -1082,7 +1123,7 @@
       if (!shopStores.some(s => s.store_id === shopCurrentStore)) shopStores.unshift({ store_id: shopCurrentStore, store_name: shopCurrentStore });
       document.getElementById("shop-store-select").innerHTML = shopStores.map(s => `<option value="${esc(s.store_id)}" ${s.store_id === shopCurrentStore ? "selected" : ""}>${esc(s.store_name || s.store_id)}（${esc(s.store_id)}）</option>`).join("");
 
-      const oRes = await shopGet(`shop_orders?store_id=eq.${encodeURIComponent(shopCurrentStore)}&select=order_id,customer_name,customer_phone,customer_email,items,grand_total,payment_status,order_status,payment_method,created_at&order=created_at.desc&limit=300`);
+      const oRes = await shopGet(`shop_orders?store_id=eq.${encodeURIComponent(shopCurrentStore)}&select=order_id,customer_name,customer_phone,customer_email,items,grand_total,payment_status,order_status,payment_method,payuni_trade_no,invoice_no,created_at&order=created_at.desc&limit=300`);
       if (!oRes.ok) {
         shopOrders = [];
         err.innerText = `讀取商城訂單失敗（HTTP ${oRes.status}）。若是 401/403，代表資料表權限（RLS）不允許這個金鑰讀取訂單。`;
@@ -1090,6 +1131,7 @@
       } else shopOrders = Array.isArray(oRes.data) ? oRes.data : [];
 
       if (!allToolStores.length) await loadToolsStores();
+      if (!tenantRows.length) await loadTenants();
       renderShopAll();
       checkShopGas();
     }
@@ -1207,6 +1249,7 @@
               <span class="text-[10px] text-brand-500">${esc(o.order_status || "")}</span></div>
             <div class="text-brand-700">${esc(o.customer_name)}｜${esc(o.customer_phone)}</div>
             <div class="text-[11px] text-brand-500 truncate">${names}</div>
+            <div class="text-[11px] flex flex-wrap gap-1.5 items-center">${superPayLine(o)} ${superTenantLine(o)}</div>
           </div>
           <div class="text-right shrink-0"><div class="font-mono font-bold text-brand-700">${shopMoney(o.grand_total)}</div><div class="text-[10px] text-brand-400">${shopFmtDate(o.created_at)}</div></div>
         </div>`;
@@ -1226,6 +1269,7 @@
 
     async function loadTenants() {
       if (!isMasterAuthenticated) return;
+      await loadSuperOrders_();
       const err = document.getElementById("tenant-error"); err.classList.add("hidden");
       document.getElementById("tenant-list").innerHTML = '<div class="text-center py-6 text-brand-400">讀取中...</div>';
       const [sRes, rRes] = await Promise.all([
@@ -1252,61 +1296,182 @@
         card("店家總數", tenants.length) + card("使用中", act.length) +
         card("7 天內到期", soon.length, soon.length ? "bg-amber-50 border-amber-300" : "") + card("已過期", expired.length, expired.length ? "bg-rose-50 border-rose-300" : "");
 
-      const rb = document.getElementById("tenant-requests-box");
-      if (tenantReqs.length) {
-        rb.classList.remove("hidden");
-        document.getElementById("tenant-requests-list").innerHTML = tenantReqs.map(r => `<div class="p-3 rounded-2xl border ${r.status === "failed" ? "border-rose-300 bg-rose-50" : "border-amber-200 bg-white"} flex items-start justify-between gap-2">
-          <div class="min-w-0 space-y-0.5">
-            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-brand-900">${esc(r.store_name || r.store_slug)}</span><span class="font-mono text-[11px] text-brand-500">${esc(r.store_slug)}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${r.status === "failed" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}">${r.status === "failed" ? "開通失敗" : "等待付款"}</span>
-              <span class="text-[10px] text-brand-500">${r.request_type === "renew" ? "續約" : "新開店"}・${esc(planName(r.plan))}</span></div>
-            <div class="text-brand-700">${esc(r.owner_email)}${r.owner_phone ? "｜" + esc(r.owner_phone) : ""}${r.line_name ? "｜LINE：" + esc(r.line_name) : ""}</div>
-            ${r.note ? `<div class="text-[11px] text-rose-700">${esc(r.note)}</div>` : ""}
-            <div class="text-[10px] text-brand-400">${shopFmtDate(r.created_at)}</div>
-          </div>
-          <div class="flex flex-col gap-1 shrink-0">
-            ${r.status === "failed" ? `<button type="button" onclick="requestCreateNow('${esc(r.id)}')" class="px-3 py-1 bg-[#8C7355] text-white rounded-lg font-bold">手動建立</button>` : ""}
-            <button type="button" onclick="requestDismiss('${esc(r.id)}')" class="px-3 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-700">忽略</button>
-          </div></div>`).join("");
-      } else rb.classList.add("hidden");
+      renderTenantRequests();
 
-      document.getElementById("tenant-list").innerHTML = tenants.length ? tenants.map(s => {
-        const d = tenantDaysLeft(s);
-        const st = TENANT_STATUS[s.plan_status] || [s.plan_status || "—", "bg-stone-100 text-stone-700"];
-        let exp = s.plan_mode === "buyout" ? "永久" : (s.expires_at ? new Date(s.expires_at).toLocaleDateString("zh-TW") : "—");
-        let dTag = "";
-        if (d !== null) dTag = d >= 0 ? `<span class="${d <= 7 ? "text-amber-700" : "text-brand-500"} font-bold">剩 ${d} 天</span>` : `<span class="text-rose-700 font-bold">已過期 ${-d} 天${d >= -3 ? "（寬限中）" : "・前台已關閉"}</span>`;
-        const id = esc(s.store_id);
-        return `<div class="p-3.5 rounded-2xl border ${d !== null && d < 0 ? "border-rose-300 bg-rose-50/40" : "border-brand-200 bg-brand-50/50"} space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-brand-900">${esc(s.store_name || s.store_id)}</span><span class="font-mono text-[11px] text-brand-500">${id}</span>
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${st[1]}">${st[0]}</span>
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white border border-brand-200 text-brand-700">${TENANT_PLAN_LABEL[s.plan_mode] || "—"}</span></div>
-              <div class="text-brand-700 mt-0.5">${esc(s.owner_email || "")}${s.owner_phone ? "｜" + esc(s.owner_phone) : ""}</div>
-              <div class="text-[11px] text-brand-500">到期：<b>${exp}</b> ${dTag}</div>
-              ${s.note ? `<div class="text-[11px] text-brand-400 mt-0.5">備註：${esc(s.note)}</div>` : ""}
-            </div>
-            <div class="flex flex-col gap-1 shrink-0 text-right text-[11px]">
-              <a href="${tenantFront(s.store_id)}" target="_blank" rel="noopener" class="text-blue-600 underline font-bold">前台</a>
-              <a href="${tenantAdmin(s.store_id)}" target="_blank" rel="noopener" class="text-blue-600 underline font-bold">後台</a>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-brand-100">
-            ${s.plan_mode !== "buyout" ? `<button type="button" onclick="tenantExtend('${id}')" class="px-2.5 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-800">延長天數</button>` : ""}
-            ${s.plan_mode !== "buyout" ? `<button type="button" onclick="tenantToBuyout('${id}')" class="px-2.5 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-800">改為買斷</button>` : ""}
-            ${s.plan_status === "suspended" ? `<button type="button" onclick="tenantSetStatus('${id}','active')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-bold">恢復營業</button>` : `<button type="button" onclick="tenantSetStatus('${id}','suspended')" class="px-2.5 py-1 bg-white border border-rose-300 text-rose-700 rounded-lg font-bold">停權</button>`}
-            <button type="button" onclick="tenantResetPw('${esc(s.owner_email || "")}')" class="px-2.5 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-800">重設密碼</button>
-            <button type="button" onclick="tenantEditNote('${id}')" class="px-2.5 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-800">備註</button>
-            <button type="button" onclick="tenantCopyLinks('${id}')" class="px-2.5 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-800">複製網址</button>
-          </div></div>`;
-      }).join("") : '<div class="text-center py-6 text-brand-400">還沒有訂閱的店家。客戶在「商城訂購頁」付款後會自動出現在這裡。</div>';
+      renderTenantRoster(tenants);
 
       document.getElementById("tenant-system-list").innerHTML = sys.map(s => `<div class="p-3 rounded-2xl border border-brand-200 bg-brand-50/50 flex items-center justify-between gap-2">
         <div><span class="font-bold text-brand-900">${esc(s.store_name || s.store_id)}</span> <span class="font-mono text-[11px] text-brand-500">${esc(s.store_id)}</span>
           <span class="ml-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${s.plan_type === "template" ? "bg-sky-100 text-sky-800" : "bg-[#8C7355] text-white"}">${s.plan_type === "template" ? "範本（新店複製來源）" : "自營"}</span></div>
         <div class="flex gap-3 text-[11px] font-bold"><a href="${tenantFront(s.store_id)}" target="_blank" rel="noopener" class="text-blue-600 underline">前台</a><a href="${tenantAdmin(s.store_id)}" target="_blank" rel="noopener" class="text-blue-600 underline">後台</a></div></div>`).join("") || '<div class="text-brand-400">—</div>';
     }
+    // ---- 訂單編號對帳（客戶名冊／商城用戶／待處理申請共用）----
+    let superOrders = [];
+    async function loadSuperOrders_() {
+      const r = await shopGet("shop_orders?select=order_id,store_id,customer_name,customer_phone,customer_email,items,grand_total,payment_status,order_status,payment_method,payuni_trade_no,created_at&order=created_at.desc&limit=1000");
+      if (r.ok && Array.isArray(r.data)) superOrders = r.data;
+    }
+    const superPlanSku = o => !superIsToolOrder(o);
+    function superIsToolOrder(o) { return shopOrderToolIds(o).length > 0; }
+
+    function superOrderForTool(s) {
+      if (s.order_id) return superOrders.find(o => o.order_id === s.order_id) || null;
+      const tools = Array.isArray(s.purchased_tools) ? s.purchased_tools : [];
+      return superOrders.find(o => shopMatchContact(s, o) && shopOrderToolIds(o).some(id => tools.includes(id))) || null;
+    }
+    function superOrderForTenant(s) {
+      const hits = superOrders.filter(o => !superIsToolOrder(o) && shopMatchContact(s, o));
+      return hits.find(shopIsPaid) || hits[0] || null;
+    }
+    function superOrderForReq(r) {
+      if (r.order_id) return superOrders.find(o => o.order_id === r.order_id) || null;
+      return superOrders.find(o => !superIsToolOrder(o) && shopMatchContact({ owner_email: r.owner_email, owner_phone: r.owner_phone }, o)) || null;
+    }
+    function superPayKind(o) {
+      const m = String(o.payment_method || "");
+      if (/ATM|轉帳|匯款/.test(m)) return ["ATM 轉帳", "bg-sky-100 text-sky-800"];
+      if (/超商|7-ELEVEN/i.test(m)) return ["超商代碼", "bg-orange-100 text-orange-800"];
+      return ["信用卡", "bg-[#F5ECE3] text-[#5C4B3C]"];
+    }
+    function superOrderTag(o) {
+      if (!o) return '<span class="text-brand-400">無對應訂單</span>';
+      const paid = shopIsPaid(o), k = superPayKind(o);
+      return `<span class="font-mono text-[10px] font-bold text-brand-900">${esc(o.order_id)}</span> <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${k[1]}">${k[0]}</span> <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${paid ? "已付款" : "未付款"}</span>`;
+    }
+    // 收款判斷：以 PayUni 交易序號為準（只有 PayUni 送來 SUCCESS 通知才會寫入）
+    function superPayLine(o) {
+      const k = superPayKind(o);
+      if (shopIsPaid(o)) return o.payuni_trade_no
+        ? `<span class="text-emerald-700 font-bold">${k[0]}・PayUni 已收款</span> <span class="font-mono text-brand-500">交易序號 ${esc(o.payuni_trade_no)}</span>`
+        : `<span class="text-amber-700 font-bold">${k[0]}・已付款但無 PayUni 交易序號，請人工核對</span>`;
+      if (k[0] === "ATM 轉帳") return '<span class="text-sky-700 font-bold">等待 ATM 轉帳入帳</span>';
+      if (k[0] === "超商代碼") return '<span class="text-orange-700 font-bold">等待超商繳費</span>';
+      return '<span class="text-brand-500 font-bold">未付款（客人尚未完成 PayUni 付款）</span>';
+    }
+    function superTenantLine(o) {
+      if (!shopIsPaid(o) || superIsToolOrder(o)) return "";
+      const req = tenantReqs.find(r => r.order_id === o.order_id);
+      const t = tenantRows.find(x => x.plan_type === "tenant" && shopMatchContact(x, o));
+      if (t) return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">已開店：${esc(t.store_id)}</span>`;
+      if (req) return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">已付款・待開通（到商城用戶按手動建立）</span>';
+      return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">已付款・尚未建立商城</span>';
+    }
+    function renderTenantRequests() {
+      const rb = document.getElementById("tenant-requests-box");
+      if (!tenantReqs.length) { rb.classList.add("hidden"); return; }
+      rb.classList.remove("hidden");
+      document.getElementById("tenant-requests-list").innerHTML = tenantReqs.map(r => {
+        const o = superOrderForReq(r);
+        const paid = !!o && shopIsPaid(o);
+        const existing = tenantRows.some(x => x.store_id === r.store_slug);
+        let tag = ["等待付款", "bg-amber-100 text-amber-800"];
+        let tone = "border-amber-200 bg-white";
+        if (r.status === "failed") { tag = ["開通失敗", "bg-rose-100 text-rose-800"]; tone = "border-rose-300 bg-rose-50"; }
+        else if (paid) { tag = ["已付款・待開通", "bg-rose-100 text-rose-800"]; tone = "border-rose-300 bg-rose-50/60"; }
+        if (existing && r.status !== "failed") tag = ["店家已存在・可忽略", "bg-emerald-100 text-emerald-800"];
+        const canCreate = r.status === "failed" || (paid && !existing);
+        return `<div class="p-3 rounded-2xl border ${tone} flex items-start justify-between gap-2">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-brand-900">${esc(r.store_name || r.store_slug)}</span><span class="font-mono text-[11px] text-brand-500">${esc(r.store_slug)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${tag[1]}">${tag[0]}</span>
+              <span class="text-[10px] text-brand-500">${r.request_type === "renew" ? "續約" : "新開店"}・${esc(planName(r.plan))}</span></div>
+            <div class="text-[11px]">訂單：${superOrderTag(o)}${r.order_id && !o ? ` <span class="font-mono text-[10px] text-brand-500">（${esc(r.order_id)}）</span>` : ""}</div>
+            <div class="text-brand-700">${esc(r.owner_email)}${r.owner_phone ? "｜" + esc(r.owner_phone) : ""}${r.line_name ? "｜LINE：" + esc(r.line_name) : ""}</div>
+            ${r.note ? `<div class="text-[11px] text-rose-700">${esc(r.note)}</div>` : ""}
+            <div class="text-[10px] text-brand-400">${shopFmtDate(r.created_at)}</div>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            ${canCreate ? `<button type="button" onclick="requestCreateNow('${esc(r.id)}')" class="px-3 py-1 bg-[#8C7355] text-white rounded-lg font-bold">手動建立</button>` : ""}
+            <button type="button" onclick="requestDismiss('${esc(r.id)}')" class="px-3 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-700">忽略</button>
+          </div></div>`;
+      }).join("");
+    }
+
+    async function tenantEditField(storeId, field, label) {
+      const cur = (tenantRows.find(x => x.store_id === storeId) || {})[field] || "";
+      const { value, isConfirmed } = await Swal.fire({ title: `修改${label}`, input: "text", inputValue: cur, showCancelButton: true, confirmButtonText: "儲存", cancelButtonText: "取消" });
+      if (!isConfirmed) return;
+      if (await tenantPatch(storeId, { [field]: String(value || "").trim() || null })) { superToast_("已儲存"); loadTenants(); }
+    }
+    function renderTenantRoster(tenants) {
+      const kw = (document.getElementById("tenant-search-kw")?.value || "").trim().toLowerCase();
+      const list = tenants.filter(s => {
+        if (!kw) return true;
+        const o = superOrderForTenant(s);
+        return [s.store_name, s.store_id, s.owner_email, s.owner_phone, o && o.order_id].join(" ").toLowerCase().includes(kw);
+      });
+      const btnBrown = "px-3 py-1.5 bg-[#8C7355] hover:bg-[#7A6246] text-white rounded-xl font-bold text-xs transition";
+      const btnGreen = "px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs transition";
+      const btnRed = "px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs transition";
+      const btnOrange = "px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold text-[11px] transition";
+      const linkBtn = "text-[#8C7355] underline font-bold text-[11px] hover:text-[#5C4B3C]";
+      const rows = list.map(s => {
+        const d = tenantDaysLeft(s);
+        const st = TENANT_STATUS[s.plan_status] || [s.plan_status || "—", "bg-stone-100 text-stone-700"];
+        const exp = s.plan_mode === "buyout" ? "永久" : (s.expires_at ? new Date(s.expires_at).toLocaleDateString("zh-TW") : "—");
+        let dTag = "";
+        if (d !== null) dTag = d >= 0 ? `<span class="${d <= 7 ? "text-amber-700" : "text-brand-500"} font-bold">剩 ${d} 天</span>` : `<span class="text-rose-700 font-bold">已過期 ${-d} 天${d >= -3 ? "（寬限中）" : "・前台已關閉"}</span>`;
+        const id = esc(s.store_id), o = superOrderForTenant(s);
+        const expired = d !== null && d < 0;
+        const pendingPay = !!o && shopIsPaid(o) && s.plan_status === "pending";
+        const statusBtn = s.plan_status === "suspended"
+          ? `<button type="button" onclick="tenantSetStatus('${id}','active')" class="${btnGreen}">恢復營業</button>`
+          : `<button type="button" onclick="tenantSetStatus('${id}','suspended')" class="${btnRed}">停權</button>`;
+        const front = tenantFront(s.store_id), admin = tenantAdmin(s.store_id);
+        return `<div class="p-4 rounded-3xl space-y-3 shadow-xs mb-3 ${expired ? "bg-rose-50/40 border-2 border-rose-300" : pendingPay ? "bg-amber-50/40 border-2 border-amber-300" : "bg-brand-50/70 border border-brand-200"}">
+          <div class="flex justify-between items-start gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-brand-900 flex items-center gap-2 flex-wrap">
+                <span>${esc(s.store_name || s.store_id)}</span>
+                <button type="button" onclick="tenantEditField('${id}','store_name','店名')" class="text-brand-400 hover:text-brand-700"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${st[1]}">${st[0]}</span>
+                ${pendingPay ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">待核對開通</span>' : ""}
+              </div>
+              <div class="text-[11px] text-gray-400 font-mono mt-0.5 flex flex-wrap gap-x-2 gap-y-1 items-center">店號: ${id} ｜ 建立時間：${shopFmtDate(s.created_at)} ｜ ${superOrderTag(o)}</div>
+            </div>
+            <div class="text-right shrink-0"><span class="font-bold text-brand-600 font-mono">金額 ${o ? shopMoney(o.grand_total) : "—"}</span></div>
+          </div>
+
+          <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 flex items-center justify-between flex-wrap gap-2 text-xs">
+            <span class="font-bold text-brand-900">方案：${TENANT_PLAN_LABEL[s.plan_mode] || "—"}｜到期：<b>${exp}</b> ${dTag}</span>
+            <div class="flex gap-3">
+              ${s.plan_mode !== "buyout" ? `<button type="button" onclick="tenantExtend('${id}')" class="${linkBtn}">延長天數</button>` : ""}
+              ${s.plan_mode !== "buyout" ? `<button type="button" onclick="tenantToBuyout('${id}')" class="${linkBtn}">改為買斷</button>` : ""}
+            </div>
+          </div>
+
+          <div class="p-3 bg-white rounded-2xl border border-brand-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-brand-900">商城網址</span>
+              <button type="button" onclick="tenantCopyLinks('${id}')" class="px-2.5 py-1 bg-[#8C7355] hover:bg-[#7A6246] text-white rounded-lg font-bold text-[11px]">一鍵複製全部網址</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-brand-100">
+              <span class="truncate font-mono text-[10.5px] text-gray-500"><b class="font-sans text-brand-800">前台：</b>${front}</span>
+              <span class="flex gap-1.5 shrink-0 items-center"><a href="${front}" target="_blank" rel="noopener" class="${linkBtn}">開啟</a><button type="button" onclick="navigator.clipboard.writeText('${front}'); superToast_('已複製前台網址')" class="${btnGreen.replace('px-3 py-1.5', 'px-2.5 py-1').replace('text-xs', 'text-[11px]')}">複製</button></span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate font-mono text-[10.5px] text-amber-800"><b class="font-sans">↳ 後台：</b>${admin}</span>
+              <button type="button" onclick="navigator.clipboard.writeText('${admin}'); superToast_('已複製後台網址')" class="${btnOrange} shrink-0">複製後台</button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl border border-brand-100 bg-white grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div class="flex items-center gap-1 min-w-0"><span class="text-brand-500 shrink-0">手機：</span><b class="truncate">${esc(s.owner_phone || "未填")}</b> <button type="button" onclick="tenantEditField('${id}','owner_phone','手機')" class="${linkBtn} shrink-0">修改</button></div>
+            <div class="flex items-center gap-1 min-w-0"><span class="text-brand-500 shrink-0">信箱：</span><b class="truncate">${esc(s.owner_email || "未填")}</b> <button type="button" onclick="tenantEditField('${id}','owner_email','信箱')" class="${linkBtn} shrink-0">修改</button></div>
+            <div class="flex items-center gap-1 min-w-0"><span class="text-brand-500 shrink-0">備註：</span><span class="truncate">${esc(s.note || "無")}</span> <button type="button" onclick="tenantEditNote('${id}')" class="${linkBtn} shrink-0">修改</button></div>
+          </div>
+
+          <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-brand-100">
+            <button type="button" onclick="tenantResetPw('${esc(s.owner_email || "")}')" class="${btnBrown}">重設密碼</button>
+            <div class="flex gap-2">${statusBtn}</div>
+          </div>
+        </div>`;
+      }).join("");
+      document.getElementById("tenant-list").innerHTML = tenants.length
+        ? (list.length ? rows : '<div class="text-center py-6 text-brand-400">沒有符合的用戶</div>')
+        : '<div class="text-center py-6 text-brand-400">還沒有訂閱的店家。客戶在「商城訂購頁」付款後會自動出現在這裡。</div>';
+    }
+
     function planName(p) { return ({ subscription_month: "月訂閱", subscription_year: "年訂閱", buyout: "買斷" })[p] || p || ""; }
 
     async function createTenantPrompt(prefill) {
@@ -1331,7 +1496,10 @@
       Swal.fire({ title: "建立中...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const r = await tenantGas(Object.assign({ action: "superCreateTenant" }, value));
-        if (!r.success) return Swal.fire("建立失敗", esc(r.error || "未知錯誤"), "error");
+        if (!r.success) {
+          const hint = /總管權限/.test(r.error || "") ? "此登入帳號不在總管名單內。請到資料庫 platform_admins 確認這個信箱的使用者已加入。" : (r.error || "未知錯誤");
+          return Swal.fire({ icon: "error", title: "建立失敗", text: hint, confirmButtonColor: "#8C7355" });
+        }
         Swal.fire({ icon: "success", title: "已建立", html: `<div class="text-xs text-left space-y-1">${r.newAccount ? `<div>已建立登入帳號，臨時密碼：<b class="font-mono">${esc(r.tempPassword)}</b></div>` : "<div>此信箱已有帳號，沿用原密碼。</div>"}<div>${r.mailed ? "開通信已寄出。" : "（開通信未寄出，請自行通知客戶）"}</div></div>` });
         loadTenants();
       } catch (e) { Swal.fire("連線異常", "請確認總系統 GAS 已更新為 v6 並重新部署", "error"); }

@@ -541,6 +541,17 @@
       if (pageId === 'page-tenants') loadTenants();
     }
 
+    let cardPinMap = {};
+    function genPin_() { let p; do { p = String(Math.floor(1000 + Math.random() * 9000)); } while (p === '8888'); return p; }
+    async function loadCardPins_() {
+      const r = await sbFetch_('pro_cards?select=slug,admin_pin', 'GET');
+      cardPinMap = {};
+      if (r.ok && Array.isArray(r.data)) r.data.forEach(c => { cardPinMap[c.slug] = c.admin_pin; });
+    }
+    // 總管顯示的密碼：以品牌名片（客戶可能已自行修改）為準，沒有才用名冊
+    function pinShown_(s) { return cardPinMap[s.store_slug || s.id] || s.admin_pin || ''; }
+    function pinMismatch_(s) { const c = cardPinMap[s.store_slug || s.id]; return !!c && c !== s.admin_pin; }
+
     async function loadToolsStores() {
       if (!isMasterAuthenticated) return;
       await loadSuperOrders_();
@@ -555,6 +566,7 @@
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data)) allToolStores = data;
+          await loadCardPins_();
         }
       } catch (e) {}
 
@@ -697,8 +709,8 @@
             </div>
 
             <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 flex items-center justify-between text-xs">
-              <span class="font-bold text-amber-950">通用管理密碼 PIN：<code class="px-2 py-0.5 bg-white border border-amber-300 rounded font-mono font-black text-amber-800 text-sm">${s.admin_pin || '8888'}</code></span>
-              <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'admin_pin', '管理密碼', '${s.admin_pin || '8888'}')" class="text-blue-600 underline text-[11px] font-bold">修改密碼</button>
+              <span class="font-bold text-amber-950">通用管理密碼 PIN：<code class="px-2 py-0.5 bg-white border border-amber-300 rounded font-mono font-black text-amber-800 text-sm">${pinShown_(s) || '未設定'}${pinMismatch_(s) ? ' ⚠ 與品牌名片不一致，請按修改密碼統一' : ''}</code></span>
+              <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'admin_pin', '管理密碼', '${pinShown_(s)}')" class="text-blue-600 underline text-[11px] font-bold">修改密碼</button>
             </div>
 
             <div class="space-y-1.5">
@@ -747,52 +759,111 @@
           }
         }
       });
-      allText += `\n管理密碼 PIN 碼：${s.admin_pin || '8888'}\n（由店家自行於後台編輯管理內容）`;
+      allText += `\n管理密碼 PIN 碼：${pinShown_(s) || '未設定'}\n（由店家自行於後台編輯管理內容）`;
       await navigator.clipboard.writeText(allText);
       Swal.fire('已複製該客戶全部網址與密碼！', '', 'success');
     }
 
+    const INTRO_TOOL_IDS = ['intro_basic', 'intro_pro'];
+    function sameEmail_(a, b) { return !!a && !!b && String(a).trim().toLowerCase() === String(b).trim().toLowerCase(); }
+
+    async function sbFetch_(path, method, body, extraHeaders) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+        method,
+        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json", ...(extraHeaders || {}) },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const text = await res.text();
+      let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    // 品牌名片／分潤：已存在就只更新方案欄位（保留品牌內容、管理密碼與既有資料），不存在才建立
+    async function applyProCardPlan_(slug, row, isPro, expiresAt) {
+      const good = p => (p && String(p) !== '8888') ? String(p) : null;
+      const get = await sbFetch_(`pro_cards?slug=eq.${encodeURIComponent(slug)}&select=id,admin_pin,owner_email`, 'GET');
+      if (!get.ok) throw new Error('讀取品牌名片失敗 HTTP ' + get.status);
+      const exist = Array.isArray(get.data) && get.data[0];
+      if (exist) {
+        // 已存在：沿用客戶目前在品牌名片設定的密碼（即總管顯示的值）
+        const pin = good(exist.admin_pin) || good(row.admin_pin) || genPin_();
+        const patch = { plan_type: isPro ? 'pro' : 'basic', expires_at: expiresAt, is_active: true, admin_pin: pin };
+        if (!exist.owner_email && row.owner_email) patch.owner_email = row.owner_email;
+        const r = await sbFetch_(`pro_cards?id=eq.${exist.id}`, 'PATCH', patch, { "Prefer": "return=minimal" });
+        if (!r.ok) throw new Error('更新品牌名片失敗 HTTP ' + r.status);
+        return { pin };
+      }
+      const pin = good(row.admin_pin) || genPin_();
+      const r = await sbFetch_('pro_cards', 'POST', {
+        slug, plan_type: isPro ? 'pro' : 'basic', admin_pin: pin, brand_name: row.store_name,
+        owner_email: row.owner_email || '', expires_at: expiresAt, is_active: true
+      }, { "Prefer": "return=minimal" });
+      if (!r.ok) throw new Error('建立品牌名片失敗 HTTP ' + r.status);
+      return { pin };
+    }
+
+
     async function activateStoreById(id) {
       const s = allToolStores.find(item => item.id === id);
       if (!s) return;
+      const newTools = Array.isArray(s.purchased_tools) ? s.purchased_tools : [];
+      const hasIntro = newTools.some(t => INTRO_TOOL_IDS.includes(t));
+
+      // 升級判斷：同信箱已開通品牌名片／分潤，這次又買品牌相關工具 → 沿用原代碼、原資料，只合併工具
+      const base = hasIntro ? allToolStores.find(x => x.id !== s.id && x.plan_status === 'active' && sameEmail_(x.owner_email, s.owner_email) && (x.purchased_tools || []).some(t => INTRO_TOOL_IDS.includes(t))) : null;
+      const isUpgrade = !!base;
+      const unionTools = isUpgrade ? [...new Set([...(base.purchased_tools || []), ...newTools])] : newTools;
+      const isProAll = unionTools.includes('intro_pro');
+      const expiresAt = (hasIntro && isProAll) ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() : null;
 
       const confirm = await Swal.fire({
-        title: `確認開通【${s.store_name}】？`,
-        text: `確認收到款項 NT$ ${Number(s.total_paid || 0).toLocaleString()} 元並開通權限？`,
+        title: isUpgrade ? `確認升級【${base.store_name}】？` : `確認開通【${s.store_name}】？`,
+        html: isUpgrade
+          ? `沿用原網址與原資料（代碼：${base.store_slug || base.id}），不會重建。<br>工具合併為：${unionTools.join('、')}<br>實收 NT$ ${Number(s.total_paid || 0).toLocaleString()}`
+          : `確認收到款項 NT$ ${Number(s.total_paid || 0).toLocaleString()} 元並開通權限？`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: '確定開通'
+        confirmButtonText: isUpgrade ? '確定升級' : '確定開通'
       });
       if (!confirm.isConfirmed) return;
 
-      await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
-        method: "PATCH",
-        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ plan_status: 'active', is_active: true })
-      });
+      try {
+        if (isUpgrade) {
+          const total = (Number(base.total_paid) || 0) + (Number(s.total_paid) || 0);
+          const up = await sbFetch_(`tool_stores?id=eq.${base.id}`, 'PATCH',
+            { purchased_tools: unionTools, total_paid: total, plan_status: 'active', is_active: true }, { "Prefer": "return=minimal" });
+          if (!up.ok) throw new Error('更新原開通紀錄失敗 HTTP ' + up.status);
+          // 新申請單標記為已併入，並釋放代碼（store_slug 為唯一值）
+          const merged = await sbFetch_(`tool_stores?id=eq.${s.id}`, 'PATCH',
+            { plan_status: 'merged', is_active: false, store_slug: null }, { "Prefer": "return=minimal" });
+          if (!merged.ok) throw new Error('標記申請單失敗 HTTP ' + merged.status);
+          const card = await applyProCardPlan_(base.store_slug || base.id, base, isProAll, expiresAt);
+          if (card.pin && card.pin !== base.admin_pin) {
+            await sbFetch_(`tool_stores?id=eq.${base.id}`, 'PATCH', { admin_pin: card.pin }, { "Prefer": "return=minimal" });
+            base.admin_pin = card.pin;
+          }
+          Object.assign(base, { purchased_tools: unionTools, total_paid: total, plan_status: 'active', is_active: true });
+          s.plan_status = 'merged';
+          const r = await Swal.fire({ title: '已升級！', text: '是否立即寄發升級後的通知信？', icon: 'success', showCancelButton: true, confirmButtonText: '立即寄信' });
+          if (r.isConfirmed) sendWelcomeActivationEmail(base.id);
+          loadToolsStores();
+          return;
+        }
 
-      const tools = Array.isArray(s.purchased_tools) ? s.purchased_tools : [];
-      if (tools.includes('intro_basic') || tools.includes('intro_pro')) {
-        const isPro = tools.includes('intro_pro');
-        const expiresAt = isPro ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() : null;
-        await fetch(`${SUPABASE_URL}/rest/v1/pro_cards?on_conflict=slug`, {
-          method: "POST",
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-            "Content-Type": "application/json",
-            "Prefer": "resolution=merge-duplicates"
-          },
-          body: JSON.stringify({
-            slug: s.store_slug || s.id,
-            plan_type: isPro ? 'pro' : 'basic',
-            admin_pin: s.admin_pin || '8888',
-            brand_name: s.store_name,
-            owner_email: s.owner_email || '',
-            expires_at: expiresAt,
-            is_active: true
-          })
-        });
+        if (!s.admin_pin || s.admin_pin === '8888') s.admin_pin = genPin_();
+        const upd = await sbFetch_(`tool_stores?id=eq.${s.id}`, 'PATCH', { plan_status: 'active', is_active: true, admin_pin: s.admin_pin }, { "Prefer": "return=minimal" });
+        if (!upd.ok) throw new Error('更新開通紀錄失敗 HTTP ' + upd.status);
+        if (hasIntro) {
+          const card = await applyProCardPlan_(s.store_slug || s.id, s, isProAll, expiresAt);
+          if (card.pin && card.pin !== s.admin_pin) {
+            await sbFetch_(`tool_stores?id=eq.${s.id}`, 'PATCH', { admin_pin: card.pin }, { "Prefer": "return=minimal" });
+            s.admin_pin = card.pin;
+          }
+        }
+      } catch (e) {
+        Swal.fire('開通失敗', e.message, 'error');
+        loadToolsStores();
+        return;
       }
 
       Swal.fire({
@@ -806,6 +877,8 @@
         loadToolsStores();
       });
     }
+
+
 
     async function sendWelcomeActivationEmail(id) {
       const s = allToolStores.find(item => item.id === id);
@@ -832,7 +905,7 @@
           action: "sendToolStoreWelcomeEmail",
           toEmail: s.owner_email,
           storeName: s.store_name,
-          pin: s.admin_pin || '8888',
+          pin: s.admin_pin || '',
           purchasedToolsText: purchasedNames,
           frontendLinksHtml: frontendLinksHtml
         })
@@ -887,17 +960,27 @@
         input: 'text',
         inputValue: currentVal,
         showCancelButton: true,
-        confirmButtonText: '確定儲存'
+        confirmButtonText: '確定儲存',
+        inputValidator: fieldKey === 'admin_pin' ? (v) => {
+          const t = (v || '').trim();
+          if (!/^\d{4,8}$/.test(t)) return '請輸入 4–8 位數字';
+          if (t === '8888') return '8888 為預設密碼，請改用其他密碼';
+          return null;
+        } : undefined
       });
-      if (newVal !== undefined && newVal.trim() !== '') {
-        await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${id}`, {
-          method: "PATCH",
-          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ [fieldKey]: newVal.trim() })
-        });
-        loadToolsStores();
+      if (newVal === undefined || newVal.trim() === '') return;
+      const val = newVal.trim();
+      const s = allToolStores.find(x => x.id === id);
+      const r = await sbFetch_(`tool_stores?id=eq.${id}`, 'PATCH', { [fieldKey]: val }, { "Prefer": "return=minimal" });
+      if (!r.ok) return Swal.fire('儲存失敗', 'HTTP ' + r.status, 'error');
+      if (fieldKey === 'admin_pin' && s) {
+        // 同步到品牌名片，客戶之後用同一組密碼登入
+        const c = await sbFetch_(`pro_cards?slug=eq.${encodeURIComponent(s.store_slug || s.id)}`, 'PATCH', { admin_pin: val }, { "Prefer": "return=minimal" });
+        if (!c.ok) Swal.fire('名冊已更新，但品牌名片同步失敗', 'HTTP ' + c.status, 'warning');
       }
+      await loadToolsStores();
     }
+
 
     async function deleteStorePrompt(id) {
       const confirm = await Swal.fire({ title: '確定永久刪除？', icon: 'warning', showCancelButton: true, confirmButtonText: '刪除' });
@@ -1206,16 +1289,17 @@
       const store = allToolStores.find(s => String(s.id) === String(sid)); if (!store) return;
       const upd = await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${encodeURIComponent(store.id)}`, {
         method: "PATCH", headers: shopHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
-        body: JSON.stringify({ plan_status: "active", is_active: true, purchased_tools: toolIds, total_paid: Number(o.grand_total || 0) })
+        body: JSON.stringify({ plan_status: "active", is_active: true, purchased_tools: toolIds, total_paid: Number(o.grand_total || 0), admin_pin: (store.admin_pin && store.admin_pin !== "8888") ? store.admin_pin : (store.admin_pin = genPin_()) })
       });
       if (!upd.ok) return Swal.fire("開通失敗", `HTTP ${upd.status}，請稍後再試或檢查資料表權限`, "error");
       if (toolIds.includes("intro_basic") || toolIds.includes("intro_pro")) {
         const isPro = toolIds.includes("intro_pro");
-        await fetch(`${SUPABASE_URL}/rest/v1/pro_cards?on_conflict=slug`, {
-          method: "POST", headers: shopHeaders({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" }),
-          body: JSON.stringify({ slug: store.store_slug || store.id, plan_type: isPro ? "pro" : "basic", admin_pin: store.admin_pin || "8888", brand_name: store.store_name, owner_email: store.owner_email || "",
-            expires_at: isPro ? new Date(Date.now() + 30 * 864e5).toISOString() : null, is_active: true })
-        });
+        const exp = isPro ? new Date(Date.now() + 30 * 864e5).toISOString() : null;
+        const card = await applyProCardPlan_(store.store_slug || store.id, store, isPro, exp);
+        if (card.pin !== store.admin_pin) {
+          await sbFetch_(`tool_stores?id=eq.${store.id}`, 'PATCH', { admin_pin: card.pin }, { "Prefer": "return=minimal" });
+          store.admin_pin = card.pin;
+        }
       }
       await loadToolsStores();
       const ask = await Swal.fire({ icon: "success", title: "已開通", text: "是否立即寄發開通通知信給客戶？", showCancelButton: true, confirmButtonText: "立即寄信", cancelButtonText: "稍後" });
@@ -1247,7 +1331,7 @@
             <div class="flex items-center gap-1.5 flex-wrap"><span class="font-mono font-bold text-brand-900">${esc(o.order_id)}</span>
               <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${esc(o.payment_status || "")}</span>
               <span class="text-[10px] text-brand-500">${esc(o.order_status || "")}</span></div>
-            <div class="text-brand-700">${esc(o.customer_name)}｜${esc(o.customer_phone)}</div>
+            <div class="text-brand-700">${esc(o.customer_name)}｜${esc(o.customer_phone)}｜<span class="font-mono">${esc(o.customer_email || "未填信箱")}</span></div>
             <div class="text-[11px] text-brand-500 truncate">${names}</div>
             <div class="text-[11px] flex flex-wrap gap-1.5 items-center">${superPayLine(o)} ${superTenantLine(o)}</div>
           </div>

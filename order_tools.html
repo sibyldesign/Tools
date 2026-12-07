@@ -1426,7 +1426,7 @@
           total_paid: total,
           is_active: false,
           plan_status: 'pending',
-          admin_pin: '8888',
+          admin_pin: String(Math.floor(1000 + Math.random() * 9000)),
           admin_token: secureToken
         };
 
@@ -1456,7 +1456,7 @@
       }
 
       const GAS_API_URL = "https://script.google.com/macros/s/AKfycby44GCzrpN8ZpGSTNcVkI3IFMbyO7XhyE_Bf-cKMCTzDBbfYxDVaFD-pVcyc0vTykI-/exec";
-      // 商城總系統 GAS：若客人已先在商城付款，登記開通資料後會自動補開通
+      // 商城總系統 GAS：通知總管有新申請；若客人已先付款，會配對並通知總管待開通（不自動開通）
       const SHOP_MASTER_GAS_URL = "https://script.google.com/macros/s/AKfycbxnR6FWbp729CAom_b4L5K9zLecQkN5g8gVSiXEU3NT-1vY5cgimwSU4K8wiXu1UsM/exec";
       const SHOP_CHECKOUT_URL = "https://shop.heysibyl.com/"; // 可改成微工具專屬分類頁
       try {
@@ -1495,17 +1495,17 @@
       });
 
       Swal.fire({
-        title: '開通資料已登記！',
+        title: '開通資料已送出！',
         html: `
           <div class="text-left text-xs bg-brand-50 p-4 rounded-2xl border border-brand-200 space-y-3 leading-relaxed">
             <div class="p-3 bg-amber-50 border border-amber-300 rounded-xl text-amber-950 space-y-1">
-              <div class="font-bold text-rose-700"><i class="fa-solid fa-circle-exclamation"></i> 還差最後一步：到商城結帳</div>
+              <div class="font-bold text-rose-700"><i class="fa-solid fa-circle-exclamation"></i> 下一步：到商城付款</div>
               <div>請在商城選購：<b>${escapeHtml(itemsList)}</b></div>
               <div>結帳時請填 <b>${escapeHtml(email)}</b>（信箱）或 <b>${escapeHtml(phone)}</b>（手機），系統才能自動對應您的開通資料。</div>
             </div>
             <div class="p-3 bg-white rounded-xl border border-brand-200 text-[11px] text-brand-700 space-y-1">
-              <div>✅ 付款成功後<b>系統自動開通</b>，網址與管理密碼會寄到您的信箱（含半夜）。</div>
-              <div>✅ 已先寄出訂單確認信；超過 10 分鐘沒收到開通信，請到官方 LINE（@480kqjoj）告訴我們。</div>
+              <div>✅ 付款完成後我們會收到通知，<b>確認後為您開通</b>，網址與管理密碼會寄到您的信箱。</div>
+              <div>✅ 已先寄出訂單確認信；付款後若久未收到開通信，請到官方 LINE（@480kqjoj）告訴我們。</div>
             </div>
             <div class="text-center"><a href="${SHOP_CHECKOUT_URL}" target="_blank" rel="noopener" class="text-brand-600 underline font-bold">若沒有自動開啟，點這裡前往商城</a></div>
           </div>

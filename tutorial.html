@@ -99,9 +99,9 @@
     </section>
 
     <!-- 四大領域分類篩選列 -->
-    <div class="bg-white p-2 rounded-2xl border border-brand-200 shadow-xs grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs">
+    <div class="bg-white p-2 rounded-2xl border border-brand-200 shadow-xs grid grid-cols-2 sm:grid-cols-6 gap-1.5 text-xs">
       <button type="button" onclick="filterGuideCategory('all', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold bg-brand-500 text-white shadow-2xs transition">
-        全部工具 (11)
+        全部工具 (12)
       </button>
       <button type="button" onclick="filterGuideCategory('beauty', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold text-brand-700 hover:bg-brand-50 transition">
         美業 ＆ 寵美
@@ -114,6 +114,9 @@
       </button>
       <button type="button" onclick="filterGuideCategory('insurance', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold text-brand-700 hover:bg-brand-50 transition col-span-2 sm:col-span-1">
         壽險顧問名片
+      </button>
+      <button type="button" onclick="filterGuideCategory('shop', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold text-brand-700 hover:bg-brand-50 transition col-span-2 sm:col-span-1">
+        線上商城
       </button>
     </div>
 
@@ -131,7 +134,7 @@
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 顧客視角與店長管理切換：</b>網頁開啟時預設為顧客查詢畫面，點擊右上角「店長生圖管理」並輸入 PIN 碼（預設 8888）即可解鎖排程控制台。</p>
+          <p><b>1. 顧客視角與店長管理切換：</b>網頁開啟時預設為顧客查詢畫面，點擊右上角「店長生圖管理」並輸入 PIN 碼（開通信中的 4 碼管理密碼）即可解鎖排程控制台。</p>
           <p><b>2. 設定營業時間與公休：</b>調整切割間隔（15/30/60 分鐘）、設定每日起迄時段，並勾選固定公休日，系統將自動過濾無法預約的時間。</p>
           <p><b>3. 一鍵下載限動美圖與預約跳轉：</b>選擇日期區間與開放時段後，點選「一鍵下載 9:16 IG 限動美圖」即可直接發限動；客人點擊網址選好時段，系統會自動打包預約訊息跳轉至您的 LINE 對話框。</p>
         </div>
@@ -150,7 +153,7 @@
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
           <p><b>1. 舊客電話秒帶入：</b>輸入顧客手機號碼，若為曾消費過的顧客，系統將 0.5 秒自動帶入姓名與 LINE 暱稱；若顧客更換稱呼，送單時將自動更新覆寫。</p>
           <p><b>2. 點選開單與即時營收：</b>點擊現場施作項目與加購項目，下方即時顯示應收金額，點擊「確認收銀開單」即可寫入流水帳庫並更新今日實收與當月營業額。</p>
-          <p><b>3. 自訂服務項目：</b>進入管理面板（預設 PIN 8888）可隨時依現場營運狀況新增、修改或調整服務名稱與收費金額。</p>
+          <p><b>3. 自訂服務項目：</b>進入管理面板（開通信中的 4 碼管理密碼）可隨時依現場營運狀況新增、修改或調整服務名稱與收費金額。</p>
         </div>
       </details>
 
@@ -182,7 +185,7 @@
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
           <p><b>1. 免下載 APP 電話查詢：</b>顧客輸入手機號碼，立即展開專屬燙金數位存摺，同步檢視集點印章、儲值金餘額與包卡剩餘堂數。</p>
-          <p><b>2. 店長現場蓋章與核銷：</b>點擊管理按鈕輸入 PIN 碼（預設 8888），可直接進行「+1 點蓋章」（滿 10 點自動折抵開新卡）、「儲值／扣款」或「核銷包卡堂數（支援指定毛孩或專人專用）」。</p>
+          <p><b>2. 店長現場蓋章與核銷：</b>點擊管理按鈕輸入 PIN 碼（開通信中的 4 碼管理密碼），可直接進行「+1 點蓋章」（滿 10 點自動折抵開新卡）、「儲值／扣款」或「核銷包卡堂數（支援指定毛孩或專人專用）」。</p>
         </div>
       </details>
 
@@ -213,7 +216,7 @@
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 雙範本自由切換與自訂條款：</b>店長進入後台（預設 PIN 8888）可切換「美容美髮定型化契約」或「寵物美容服務契約」，並隨時修改條款內容與風險告知書，免排版免印刷。</p>
+          <p><b>1. 雙範本自由切換與自訂條款：</b>店長進入後台（開通信中的 4 碼管理密碼）可切換「美容美髮定型化契約」或「寵物美容服務契約」，並隨時修改條款內容與風險告知書，免排版免印刷。</p>
           <p><b>2. 手寫親筆簽名與正式存證信：</b>顧客填寫基本資料並滑動閱畢條款後，在虛線簽名框內以手指親筆正楷簽名送出，系統將自動把包含店名、完整條款、簽名圖與時間戳記的正式存證信寄發至顧客與店家信箱。</p>
         </div>
       </details>
@@ -229,7 +232,7 @@
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 店長自助後台編輯：</b>點擊前台右上角「店家管理」輸入管理密碼（預設 1234 或 8888）即可開啟全螢幕編輯抽屜，所有內容皆由店家自行隨時更新。</p>
+          <p><b>1. 店長自助後台編輯：</b>點擊前台右上角「店家管理」輸入管理密碼（開通信中的管理密碼）即可開啟全螢幕編輯抽屜，所有內容皆由店家自行隨時更新。</p>
           <p><b>2. 9 大分頁自由打造個人門面：</b>可切換 9 款莫蘭迪色系、上傳正方形頭像與多比例輪播圖、編輯 3 格數據成果牆、痛點檢核、前後蛻變對比、分層資料夾服務目錄，並可自訂全站所有區塊標題。</p>
           <p><b>3. 訪客一鍵預約跳轉 LINE：</b>訪客點選日曆上的有圓點日期或服務項目後，系統會跳出提示窗並自動複製打包好的預約資訊，點擊確認即可直接開啟您的 LINE 對話框貼上送出。</p>
         </div>
@@ -263,7 +266,7 @@
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 排定每月出攤地點與狀態：</b>點擊右上角進入後台（預設 PIN 8888），可設定每日擺攤的夜市／市集名稱、地址、營業時間，並隨時切換「正常出攤」、「雨天公休」或「今日完售」。</p>
+          <p><b>1. 排定每月出攤地點與狀態：</b>點擊右上角進入後台（開通信中的 4 碼管理密碼），可設定每日擺攤的夜市／市集名稱、地址、營業時間，並隨時切換「正常出攤」、「雨天公休」或「今日完售」。</p>
           <p><b>2. 熟客一鍵導航與限動出圖：</b>熟客點開前台月曆即可查看當週出攤地點並一鍵開啟 Google Maps 導航；後台亦支援一鍵產出 IG 限動出攤預告圖，方便快速轉發。</p>
         </div>
       </details>
@@ -296,12 +299,32 @@
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 跨區城市排班與雙軌預約：</b>點擊右上角「顧問管理」（預設 PIN 8888），可設定未來 60 天所在城市（如台北／新竹）與可約時段；前台支援「老朋友免填資料直跳 LINE 送出預約」與「新朋友登記聯絡資訊」雙軌分流。</p>
+          <p><b>1. 跨區城市排班與雙軌預約：</b>點擊右上角「顧問管理」（開通信中的 4 碼管理密碼），可設定未來 60 天所在城市（如台北／新竹）與可約時段；前台支援「老朋友免填資料直跳 LINE 送出預約」與「新朋友登記聯絡資訊」雙軌分流。</p>
           <p><b>2. 實體檔案庫 4 大保單專題：</b>前台內建「實支改制、家庭傳承節稅、理賠 SOP、各年齡投保指引」4 大分頁標籤，顧問可在後台「專題檔案庫」分頁自由修改標題與條列重點。</p>
           <p><b>3. 顧問專屬工具箱：</b>支援 9 款莫蘭迪色系切換、客戶一鍵下載 VCF 通訊錄名片，以及後台一鍵複製個人 LINE 行程宣傳文案。</p>
         </div>
       </details>
 
+
+      <!-- 12. 線上商城 -->
+      <details data-cat="shop" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
+        <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
+          <span class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-mono">商城-01</span>
+            <i class="fa-solid fa-store text-brand-500"></i>
+            <span>線上商城（開店申請、商品上架與訂單管理）</span>
+          </span>
+          <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
+        </summary>
+        <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
+          <p><b>1. 開店申請與開通：</b>到<a href="https://shop.heysibyl.com/order_shop.html" target="_blank" class="underline font-bold text-brand-600">開店申請頁</a>填寫店名、商店代碼、手機與信箱並送出。完成付款後，我們確認款項再為您開通，開通信會寄到您的信箱，內含後台網址與臨時密碼。</p>
+          <p><b>2. 登入後台並改密碼：</b>開通後登入商城後台，請先到右上角「密碼」換成自己的密碼。</p>
+          <p><b>3. 收款設定：</b>到後台「設定」填寫收款方式。若要讓客人線上刷卡，需先自行申請統一金流（PayUNi）商家帳號，再把商店代號與金鑰填入「設定」。</p>
+          <p><b>4. 商品上架：</b>在後台新增商品，填寫名稱、價格、分類、圖片與商品介紹。商品介紹中貼上的網址會自動變成可點擊的連結。</p>
+          <p><b>5. 折扣與活動：</b>可設定折扣碼、滿件免運與活動檔期；首頁橫幅與精選區塊也能自行替換內容。</p>
+          <p><b>6. 訂單與出貨：</b>所有訂單集中在後台，出貨時填入物流單號。客人可用手機號碼加查單碼，自行查詢訂單狀態。</p>
+        </div>
+      </details>
     </div>
 
     <!-- 常見問題 FAQ -->
@@ -321,7 +344,7 @@
         </div>
         <div>
           <b class="text-brand-900">Q3：管理 PIN 碼可以修改嗎？如果不小心忘記密碼怎麼辦？</b>
-          <p class="text-brand-400">所有工具開通預設 PIN 碼為 8888（品牌名片示範頁預設為 1234），在各工具管理面板中皆可直接修改為您習慣的密碼。若忘記密碼，可聯繫官方 LINE 客服（@480kqjoj）提供品牌名稱由專員協助重設。</p>
+          <p class="text-brand-400">工具開通後，管理密碼為開通信中附的 4 碼隨機密碼（品牌名片示範頁預設為 1234），登入後可在各工具的管理面板直接修改。若忘記密碼，可聯繫官方 LINE 客服（@480kqjoj）提供品牌名稱，由專員協助重設。</p>
         </div>
         <div>
           <b class="text-brand-900">Q4：先買「Sibyl 品牌名片（買斷版）」，未來想升級「課程預約分潤（進階版）」資料會保留嗎？</b>
@@ -363,7 +386,7 @@
     // 支援網址 ?cat=beauty / creator / stall / insurance 直接開啟對應教學分類
     window.addEventListener('DOMContentLoaded', () => {
       const cat = (new URLSearchParams(window.location.search).get('cat') || 'all').toLowerCase();
-      if (['beauty', 'creator', 'stall', 'insurance'].includes(cat)) {
+      if (['beauty', 'creator', 'stall', 'insurance', 'shop'].includes(cat)) {
         const targetBtn = Array.from(document.querySelectorAll('.guide-cat-btn')).find(b => b.getAttribute('onclick')?.includes(`'${cat}'`));
         filterGuideCategory(cat, targetBtn);
       }

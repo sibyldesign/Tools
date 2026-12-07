@@ -59,7 +59,8 @@
         <div class="text-[9.5px] text-brand-400 font-mono tracking-wider">SIBYL MASTER GATEWAY</div>
       </div>
       <div id="super-lock-error" class="text-xs text-rose-600 font-bold min-h-[1.25rem] leading-tight"></div>
-      <input type="password" id="super-key-input" onkeydown="if(event.key==='Enter') checkSuperKey()" class="w-full text-center text-2xl tracking-[0.3em] py-2.5 rounded-xl border border-brand-200 focus:ring-2 focus:ring-[#8C7355] outline-none font-mono font-bold bg-brand-50/50" placeholder="輸入金鑰" maxlength="12">
+      <input type="email" id="super-email-input" placeholder="管理員信箱" autocomplete="username" class="w-full text-sm py-2.5 px-3 rounded-xl border border-brand-200 focus:border-[#8C7355] outline-none">
+      <input type="password" id="super-key-input" placeholder="密碼" autocomplete="current-password" onkeydown="if(event.key==='Enter') checkSuperKey()" class="w-full text-sm py-2.5 px-3 rounded-xl border border-brand-200 focus:border-[#8C7355] outline-none">
       <button type="button" id="btn-super-submit" onclick="checkSuperKey()" class="w-full py-2.5 bg-[#8C7355] hover:bg-[#7A6246] text-white font-bold rounded-xl shadow-md transition text-xs flex items-center justify-center gap-1.5">
         <i class="fa-solid fa-lock text-[10px]"></i>
         <span>安全驗證登入</span>
@@ -108,7 +109,7 @@
             <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5">
               <i class="fa-solid fa-store text-[#8C7355]"></i> Sibyl 數位管家全系列授權名冊
             </span>
-            <p class="text-[10px] text-brand-400 mt-0.5">統一管理美業、品牌名片、課程預約、夜市出攤與顧問名片授權客戶</p>
+            <p class="text-[10px] text-brand-400 mt-0.5">統一管理美業、品牌名片、課程預約、夜市出攤與顧問名片授權客戶（商城訂單與自動開通請看「商城」分頁）</p>
           </div>
           <span class="font-mono text-emerald-700 font-bold" id="total-stores-badge">共 0 家店</span>
         </div>
@@ -154,6 +155,7 @@
               <option value="stall_go">[出攤-01] Sibyl 出攤排程 (go.html)</option>
               <option value="stall_cash">[出攤-02] Sibyl 出攤POS (cash.html)</option>
               <option value="ins_card">[壽險-01] Sibyl 顧問名片 (card.heysibyl.com)</option>
+              <option value="shop">[商城-01] Sibyl Select 商城平台（含所有訂閱店鋪）</option>
               <option value="ALL_TOOLS">全系列數位工具 (全線緊急全面大封鎖)</option>
             </select>
           </div>
@@ -221,12 +223,103 @@
       </div>
     </div>
 
+    <!-- [分頁 5] 商城管理（Sibyl Select） -->
+    <div id="page-shop" class="super-panel space-y-4 hidden">
+
+      <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-brand-100">
+          <div>
+            <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5"><i class="fa-solid fa-bag-shopping text-[#8C7355]"></i> 商城收款・訂單與開通</span>
+            <p class="text-[10px] text-brand-400 mt-0.5">各店訂單與收款狀態、微工具付款後自動開通狀態、試算表同步（訂閱商城的用戶請到「商城用戶」）</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="shop-store-select" onchange="switchShopStore(this.value)" class="px-2.5 py-1.5 bg-brand-50 rounded-xl border border-brand-200 font-bold text-brand-900 outline-none text-[11px]"></select>
+            <button type="button" onclick="loadShopConsole()" class="p-2 text-brand-500 hover:bg-brand-50 rounded-xl transition" title="重新整理"><i class="fa-solid fa-rotate-right text-xs"></i></button>
+            <a id="shop-front-link" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 bg-brand-50 text-brand-800 border border-brand-200 rounded-xl font-bold text-[11px]">開啟商城</a>
+            <a id="shop-admin-link" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold text-[11px]">商城後台</a>
+          </div>
+        </div>
+        <div id="shop-load-error" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-bold"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="shop-stats"></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
+        <div class="pb-2 border-b border-brand-100">
+          <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-[#8C7355]"></i> 微工具訂單・開通狀態</span>
+          <p class="text-[10px] text-brand-400 mt-0.5">已付款且含微工具的商城訂單。正常情況會自動開通；這裡只需處理「待客戶補填」或「需人工開通」</p>
+        </div>
+        <div id="shop-digital-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-brand-100">
+          <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5"><i class="fa-solid fa-receipt text-[#8C7355]"></i> 商城訂單</span>
+          <div class="flex flex-wrap gap-1.5" id="shop-filter-chips"></div>
+        </div>
+        <div class="relative w-full">
+          <input type="text" id="shop-search-kw" oninput="shopVisible=20;renderShopOrders()" placeholder="搜尋訂單編號 / 姓名 / 手機 / 信箱..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-brand-200 bg-brand-50/50 outline-none">
+          <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-brand-400 text-xs"></i>
+        </div>
+        <div id="shop-orders-list" class="space-y-2"></div>
+        <div id="shop-orders-more" class="text-center"></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
+        <div class="flex items-center justify-between pb-2 border-b border-brand-100">
+          <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5"><i class="fa-solid fa-gears text-[#8C7355]"></i> 系統狀態與同步</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-brand-50/70 border border-brand-200 flex items-center justify-between gap-2">
+          <div><div class="font-bold text-brand-900">總系統 GAS</div><div id="shop-gas-status" class="text-[11px] text-brand-500">檢查中...</div></div>
+          <button type="button" onclick="checkShopGas()" class="px-3 py-1.5 bg-white border border-brand-200 rounded-xl font-bold text-brand-800">重新檢查</button>
+        </div>
+        <div class="p-3 rounded-2xl bg-brand-50/70 border border-brand-200 flex items-center justify-between gap-2">
+          <div><div class="font-bold text-brand-900">商品 → 試算表 全部重新同步</div><div class="text-[11px] text-brand-500">試算表疑似漏同步時用；以商城資料為準覆寫試算表對應列</div></div>
+          <button type="button" id="btn-shop-resync" onclick="resyncShopProducts()" class="px-3 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold shrink-0">立即同步</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- [分頁 6] 商城用戶（訂閱商城的店家） -->
+    <div id="page-tenants" class="super-panel space-y-4 hidden">
+      <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-brand-100">
+          <div>
+            <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5"><i class="fa-solid fa-users-gear text-[#8C7355]"></i> 商城用戶管理</span>
+            <p class="text-[10px] text-brand-400 mt-0.5">訂閱或買斷商城的店家：方案、到期日、停權／恢復、重設密碼</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="loadTenants()" class="p-2 text-brand-500 hover:bg-brand-50 rounded-xl transition" title="重新整理"><i class="fa-solid fa-rotate-right text-xs"></i></button>
+            <button type="button" onclick="createTenantPrompt()" class="px-3 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold flex items-center gap-1"><i class="fa-solid fa-plus text-[10px]"></i> 新增店鋪</button>
+          </div>
+        </div>
+        <div id="tenant-error" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-bold"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="tenant-stats"></div>
+      </div>
+
+      <div id="tenant-requests-box" class="hidden bg-amber-50/60 p-5 rounded-3xl border border-amber-300 shadow-sm space-y-3 text-xs">
+        <div class="font-bold text-brand-900 text-sm flex items-center gap-1.5"><i class="fa-solid fa-inbox text-amber-700"></i> 待處理申請 <span class="text-[10px] font-normal text-brand-500">（客戶填了訂購單；付款後會自動開通。「失敗」需要你處理）</span></div>
+        <div id="tenant-requests-list" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
+        <div class="font-bold text-brand-900 text-sm flex items-center gap-1.5 pb-2 border-b border-brand-100"><i class="fa-solid fa-store text-[#8C7355]"></i> 訂閱店家</div>
+        <div id="tenant-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-2 text-xs">
+        <div class="font-bold text-brand-900 text-sm flex items-center gap-1.5 pb-2 border-b border-brand-100"><i class="fa-solid fa-layer-group text-[#8C7355]"></i> 自營與範本</div>
+        <div id="tenant-system-list" class="space-y-2"></div>
+      </div>
+    </div>
+
+    </div>
+
   </main>
 
   <!-- 底部固定導覽列 -->
   <div class="fixed bottom-0 left-0 right-0 z-40 flex justify-center bg-white/95 backdrop-blur-md border-t border-brand-200 shadow-xl pb-[env(safe-area-inset-bottom,12px)] px-2">
     <div class="max-w-4xl w-full flex items-center min-h-[64px]">
-      <nav class="flex-1 grid grid-cols-4 gap-1 items-center" id="super-bottom-nav">
+      <nav class="flex-1 grid grid-cols-6 gap-0.5 items-center" id="super-bottom-nav">
         <button class="super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition bg-brand-50 text-brand-500 font-bold" onclick="switchSuperTab('page-stores', this)">
           <i class="fa-solid fa-store text-base"></i><span class="text-[10px] mt-1">客戶名冊</span>
         </button>
@@ -238,6 +331,12 @@
         </button>
         <button class="super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-brand-400 font-medium" onclick="switchSuperTab('page-licenses', this)">
           <i class="fa-solid fa-key text-base"></i><span class="text-[10px] mt-1">序號產出</span>
+        </button>
+        <button class="super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-brand-400 font-medium" onclick="switchSuperTab('page-shop', this)">
+          <i class="fa-solid fa-bag-shopping text-base"></i><span class="text-[10px] mt-1">商城收款</span>
+        </button>
+        <button class="super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-brand-400 font-medium" onclick="switchSuperTab('page-tenants', this)">
+          <i class="fa-solid fa-users-gear text-base"></i><span class="text-[10px] mt-1">商城用戶</span>
         </button>
       </nav>
     </div>
@@ -269,7 +368,40 @@
     let toolMaintenanceState = {};
     let allToolFeedbacksList = [];
 
-    const SUPER_ALLOWED_KEYS = ["198722", "alyn9999"];
+    // ================= 登入（Supabase 管理員帳號）與請求驗證 =================
+    let SUPER_SESSION = null;   // { access_token, refresh_token, expires_at, email }
+    const RAW_FETCH = window.fetch.bind(window);
+    async function superAuth_(path, body, method, withToken) {
+      const h = { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+      if (withToken && SUPER_SESSION) h["Authorization"] = "Bearer " + SUPER_SESSION.access_token;
+      const r = await RAW_FETCH(`${SUPABASE_URL}/auth/v1/${path}`, { method: method || "POST", headers: h, body: JSON.stringify(body) });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      return { ok: r.ok, status: r.status, data: j };
+    }
+    function superSaveSession_(d) {
+      SUPER_SESSION = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || (Math.floor(Date.now() / 1000) + (d.expires_in || 3600)), email: (d.user && d.user.email) || (SUPER_SESSION && SUPER_SESSION.email) || "" };
+    }
+    async function superFreshToken_() {
+      if (!SUPER_SESSION) return null;
+      if (SUPER_SESSION.expires_at - 60 > Math.floor(Date.now() / 1000)) return SUPER_SESSION.access_token;
+      const r = await superAuth_("token?grant_type=refresh_token", { refresh_token: SUPER_SESSION.refresh_token });
+      if (r.ok && r.data.access_token) { superSaveSession_(r.data); return SUPER_SESSION.access_token; }
+      window.location.reload(); return null;
+    }
+    window.fetch = async function (input, init) {
+      init = init || {};
+      const url = (typeof input === "string") ? input : (input && input.url) || "";
+      if (SUPER_SESSION && url.indexOf(SUPABASE_URL + "/") === 0 && url.indexOf("/auth/v1/") < 0) {
+        const tok = await superFreshToken_();
+        const h = new Headers(init.headers || {});
+        h.set("Authorization", "Bearer " + (tok || SUPABASE_ANON_KEY));
+        if (!h.has("apikey")) h.set("apikey", SUPABASE_ANON_KEY);
+        init = Object.assign({}, init, { headers: h });
+      } else if (SUPER_SESSION && url === SHOP_MASTER_GAS && typeof init.body === "string") {
+        try { const o = JSON.parse(init.body); o.adminToken = await superFreshToken_(); init = Object.assign({}, init, { body: JSON.stringify(o) }); } catch (e) {}
+      }
+      return RAW_FETCH(input, init);
+    };
     let isMasterAuthenticated = false;
     let autoLogoutTimer = null;
 
@@ -293,17 +425,27 @@
       return false;
     }
 
-    function checkSuperKey() {
+    async function checkSuperKey() {
       const inputEl = document.getElementById('super-key-input');
+      const emailEl = document.getElementById('super-email-input');
       const errBox = document.getElementById('super-lock-error');
-      const inputVal = inputEl.value.trim();
+      if (checkLockoutStatus()) return;
+      const email = emailEl.value.trim(), pwd = inputEl.value;
+      if (!email || !pwd) { errBox.innerText = "請輸入管理員信箱與密碼"; return; }
+      const btn = document.getElementById('btn-super-submit'); if (btn) btn.disabled = true;
+      let ok = false;
+      try {
+        const r = await superAuth_("token?grant_type=password", { email, password: pwd });
+        if (r.ok && r.data.access_token) {
+          superSaveSession_(r.data);
+          const chk = await RAW_FETCH(`${SUPABASE_URL}/rest/v1/rpc/is_platform_admin`, { method: "POST", headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPER_SESSION.access_token, "Content-Type": "application/json" }, body: "{}" });
+          ok = chk.ok && (await chk.json()) === true;
+          if (!ok) { SUPER_SESSION = null; errBox.innerText = "這個帳號不是平台管理員"; }
+        }
+      } catch (e) { errBox.innerText = "連線異常，請稍後再試"; if (btn) btn.disabled = false; return; }
+      if (btn) btn.disabled = false;
 
-      if (!inputVal) {
-        errBox.innerText = "請輸入管理金鑰";
-        return;
-      }
-
-      if (SUPER_ALLOWED_KEYS.includes(inputVal)) {
+      if (ok) {
         localStorage.removeItem('super_fail_count');
         localStorage.removeItem('super_lockout_until');
         isMasterAuthenticated = true;
@@ -317,13 +459,14 @@
         loadToolMaintenanceStatus();
         loadToolFeedbacks();
       } else {
+        if (!errBox.innerText || /請輸入/.test(errBox.innerText)) errBox.innerText = "";
         let fails = Number(localStorage.getItem('super_fail_count') || 0) + 1;
         localStorage.setItem('super_fail_count', fails);
         if (fails >= 5) {
           localStorage.setItem('super_lockout_until', Date.now() + (15 * 60 * 1000));
           checkLockoutStatus();
         } else {
-          errBox.innerText = `金鑰錯誤！還剩 ${5 - fails} 次機會`;
+          errBox.innerText = (errBox.innerText ? errBox.innerText + "｜" : "") + `帳號或密碼錯誤！還剩 ${5 - fails} 次機會`;
           inputEl.value = '';
         }
       }
@@ -345,6 +488,7 @@
     }
 
     function lockConsoleNow() {
+      SUPER_SESSION = null;
       window.location.reload();
     }
 
@@ -358,6 +502,8 @@
       if (btn) btn.className = "super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition bg-brand-50 text-brand-500 font-bold";
       if (pageId === 'page-maintenance') loadToolMaintenanceStatus();
       if (pageId === 'page-feedbacks') loadToolFeedbacks();
+      if (pageId === 'page-shop') loadShopConsole();
+      if (pageId === 'page-tenants') loadTenants();
     }
 
     async function loadToolsStores() {
@@ -791,8 +937,8 @@
         }
       } catch (e) {}
 
-      grid.innerHTML = TOOLS_CATALOG.map(t => {
-        const isLocked = toolMaintenanceState[t.id] || toolMaintenanceState.ALL_TOOLS;
+      grid.innerHTML = TOOLS_CATALOG.concat([{ id: 'shop', name: '[商城-01] Sibyl Select 商城平台（含所有訂閱店鋪）', file: 'shop.heysibyl.com' }]).map(t => {
+        const isLocked = toolMaintenanceState[t.id] || (t.id !== 'shop' && toolMaintenanceState.ALL_TOOLS);
         return `
           <div class="p-3 rounded-2xl border ${isLocked ? 'bg-rose-50 border-rose-300' : 'bg-brand-50/70 border-brand-200'} space-y-1">
             <div class="flex justify-between items-center">
@@ -826,10 +972,12 @@
       const container = document.getElementById('tool-feedbacks-container');
       if (!container) return;
       try {
-        const [fRes, wRes] = await Promise.all([
+        const [fRes, wRes, tRes] = await Promise.all([
           fetch(`${SUPABASE_URL}/rest/v1/tool_feedbacks?order=created_at.desc&limit=50`, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } }),
-          fetch(`${SUPABASE_URL}/rest/v1/feature_wishes?order=created_at.desc&limit=50`, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } })
+          fetch(`${SUPABASE_URL}/rest/v1/feature_wishes?order=created_at.desc&limit=50`, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } }),
+          fetch(`${SUPABASE_URL}/rest/v1/tool_wishes?order=created_at.desc&limit=50`, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } })
         ]);
+        const tList = tRes.ok ? (await tRes.json()).map(w => ({ id: w.id, tool_name: w.tool_name || '商城', store_name: w.store_name || w.store_slug || '店家', content: w.content, created_at: w.created_at })) : [];
         const fList = fRes.ok ? await fRes.json() : [];
         const wList = wRes.ok ? (await wRes.json()).map(w => ({
           id: w.id,
@@ -839,7 +987,7 @@
           content: w.wish_content,
           created_at: w.created_at
         })) : [];
-        allToolFeedbacksList = [...fList, ...wList].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+        allToolFeedbacksList = [...fList, ...wList, ...tList].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
         document.getElementById('tool-feedback-count-badge').innerText = `共 ${allToolFeedbacksList.length} 則建議`;
         renderToolFeedbacks();
       } catch (e) {}
@@ -856,11 +1004,11 @@
       container.innerHTML = filtered.map(item => `
         <div class="p-4 bg-brand-50/70 rounded-2xl border border-brand-200 space-y-1.5">
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-[#8C7355] text-white text-[10px] font-bold">${item.tool_name || 'Sibyl 工具'}</span>
-            <span class="font-bold text-brand-900 text-xs">${item.store_name || '客戶'}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#8C7355] text-white text-[10px] font-bold">${esc(item.tool_name || 'Sibyl 工具')}</span>
+            <span class="font-bold text-brand-900 text-xs">${esc(item.store_name || '客戶')}</span>
             <span class="text-[10px] text-brand-400 font-mono">${(item.created_at || '').replace('T', ' ').substring(0, 16)}</span>
           </div>
-          <p class="text-brand-800 text-xs bg-white/70 p-2.5 rounded-xl border border-brand-100">${item.content || ''}</p>
+          <p class="text-brand-800 text-xs bg-white/70 p-2.5 rounded-xl border border-brand-100 whitespace-pre-wrap">${esc(item.content || '')}</p>
         </div>
       `).join('');
     }
@@ -874,6 +1022,396 @@
       }
       document.getElementById('disp-gen-key').innerText = key;
     }
+    // ====================== 商城管理 ======================
+    const SHOP_MASTER_GAS = "https://script.google.com/macros/s/AKfycbxnR6FWbp729CAom_b4L5K9zLecQkN5g8gVSiXEU3NT-1vY5cgimwSU4K8wiXu1UsM/exec";
+    const SHOP_FRONT_URL = "https://shop.heysibyl.com/";
+    const SHOP_ADMIN_URL = "https://shop.heysibyl.com/admin.html"; // 商城後台網址（各店用 ?s=代碼）
+    // 與總系統 GAS 的對照規則保持一致：貨號優先，其次用品名關鍵字
+    const SHOP_TOOL_SKU_MAP = {}; // 例："你的貨號": ["slot","quote"]
+    const SHOP_TOOL_KEYWORDS = {
+      slot: ["空檔生圖"], pos: ["極簡收銀"], quote: ["報價試算"], loyalty: ["會員存摺"], overview: ["排程總覽"], contract: ["數位契約"],
+      intro_basic: ["品牌名片"], intro_pro: ["課程預約分潤"], stall_go: ["出攤排程"], stall_cash: ["出攤POS", "出攤 POS"], ins_card: ["顧問名片"]
+    };
+    let shopOrders = [], shopStores = [], shopCurrentStore = "sibyl", shopFilter = "all", shopVisible = 20;
+
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function shopHeaders(extra) { return Object.assign({ "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }, extra || {}); }
+    async function shopGet(path) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: shopHeaders({ "Cache-Control": "no-cache" }) });
+        const text = await res.text();
+        let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        return { ok: res.ok, status: res.status, data, text };
+      } catch (e) { return { ok: false, status: 0, data: null, text: String(e) }; }
+    }
+    const shopMail = s => String(s || "").trim().toLowerCase();
+    const shopDigits = s => String(s || "").replace(/\D/g, "");
+    const shopIsPaid = o => /已付款/.test(o.payment_status || "");
+    function shopMatchContact(store, o) {
+      const em = shopMail(o.customer_email), ph = shopDigits(o.customer_phone);
+      return (em && shopMail(store.owner_email) === em) || (ph && shopDigits(store.owner_phone) === ph);
+    }
+    function shopToolIdsForItem(it) {
+      const sku = String(it.sku || "").trim();
+      if (SHOP_TOOL_SKU_MAP[sku]) return [].concat(SHOP_TOOL_SKU_MAP[sku]);
+      const name = String(it.prodName || "");
+      const match = text => Object.keys(SHOP_TOOL_KEYWORDS).filter(id => SHOP_TOOL_KEYWORDS[id].some(k => text.indexOf(k) !== -1));
+      let ids = match(name.split(/[｜|]/)[0]);
+      if (!ids.length) ids = match(name);
+      return ids;
+    }
+    function shopOrderToolIds(o) {
+      const set = {};
+      (Array.isArray(o.items) ? o.items : []).forEach(it => shopToolIdsForItem(it).forEach(id => set[id] = true));
+      return Object.keys(set);
+    }
+    const shopFmtDate = s => s ? new Date(s).toLocaleString("zh-TW", { hour12: false, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+    const shopMoney = n => "NT$ " + Number(n || 0).toLocaleString();
+
+    async function loadShopConsole() {
+      if (!isMasterAuthenticated) return;
+      const err = document.getElementById("shop-load-error");
+      err.classList.add("hidden");
+      document.getElementById("shop-front-link").href = SHOP_FRONT_URL + (shopCurrentStore === "sibyl" ? "" : "?s=" + encodeURIComponent(shopCurrentStore));
+      const adm = document.getElementById("shop-admin-link");
+      if (SHOP_ADMIN_URL) { adm.href = SHOP_ADMIN_URL + "?s=" + encodeURIComponent(shopCurrentStore); adm.classList.remove("hidden"); }
+      document.getElementById("shop-orders-list").innerHTML = '<div class="text-center py-6 text-brand-400">讀取中...</div>';
+
+      const sRes = await shopGet("shop_stores?select=store_id,store_name,admin_email,spreadsheet_id,plan_type");
+      shopStores = sRes.ok && Array.isArray(sRes.data) ? sRes.data : [];
+      if (!shopStores.some(s => s.store_id === shopCurrentStore)) shopStores.unshift({ store_id: shopCurrentStore, store_name: shopCurrentStore });
+      document.getElementById("shop-store-select").innerHTML = shopStores.map(s => `<option value="${esc(s.store_id)}" ${s.store_id === shopCurrentStore ? "selected" : ""}>${esc(s.store_name || s.store_id)}（${esc(s.store_id)}）</option>`).join("");
+
+      const oRes = await shopGet(`shop_orders?store_id=eq.${encodeURIComponent(shopCurrentStore)}&select=order_id,customer_name,customer_phone,customer_email,items,grand_total,payment_status,order_status,payment_method,created_at&order=created_at.desc&limit=300`);
+      if (!oRes.ok) {
+        shopOrders = [];
+        err.innerText = `讀取商城訂單失敗（HTTP ${oRes.status}）。若是 401/403，代表資料表權限（RLS）不允許這個金鑰讀取訂單。`;
+        err.classList.remove("hidden");
+      } else shopOrders = Array.isArray(oRes.data) ? oRes.data : [];
+
+      if (!allToolStores.length) await loadToolsStores();
+      renderShopAll();
+      checkShopGas();
+    }
+    function switchShopStore(id) { shopCurrentStore = id; shopVisible = 20; loadShopConsole(); }
+
+    function shopDigitalRows() {
+      return shopOrders.filter(o => shopIsPaid(o)).map(o => ({ o, tools: shopOrderToolIds(o) })).filter(x => x.tools.length).map(x => {
+        const active = allToolStores.find(s => s.plan_status === "active" && shopMatchContact(s, x.o) && x.tools.every(t => (s.purchased_tools || []).includes(t)));
+        const pending = allToolStores.filter(s => (s.plan_status === "pending" || s.is_active === false) && shopMatchContact(s, x.o));
+        let status = "waiting", label = "待客戶補填開通資料";
+        if (active) { status = "done"; label = "已開通"; }
+        else if (pending.length) { status = "review"; label = "有開通資料・需人工開通（可能金額待核對）"; }
+        return Object.assign(x, { status, label, store: active || pending[0] || null });
+      });
+    }
+
+    function renderShopAll() { renderShopStats(); renderShopDigital(); renderShopFilters(); renderShopOrders(); }
+
+    function renderShopStats() {
+      const now = new Date();
+      const sameDay = d => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      const sameMonth = d => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      let today = 0, monthPaid = 0, pendingPay = 0;
+      shopOrders.forEach(o => {
+        const d = new Date(o.created_at);
+        if (sameDay(d)) today++;
+        if (shopIsPaid(o) && sameMonth(d)) monthPaid += Number(o.grand_total || 0);
+        if (!shopIsPaid(o) && /待付款/.test(o.payment_status || "")) pendingPay++;
+      });
+      const todo = shopDigitalRows().filter(r => r.status !== "done").length;
+      const card = (label, val, tone) => `<div class="p-3 rounded-2xl border ${tone || "bg-brand-50/70 border-brand-200"}"><div class="text-[10px] text-brand-500 font-bold">${label}</div><div class="text-base font-black font-mono text-brand-900 mt-0.5">${val}</div></div>`;
+      document.getElementById("shop-stats").innerHTML =
+        card("今日訂單", today) + card("本月已收款", shopMoney(monthPaid)) + card("待付款", pendingPay) +
+        card("待處理微工具", todo, todo ? "bg-amber-50 border-amber-300" : "");
+    }
+
+    function renderShopDigital() {
+      const box = document.getElementById("shop-digital-list");
+      const rows = shopDigitalRows();
+      if (!rows.length) { box.innerHTML = '<div class="text-center py-6 text-brand-400">目前沒有已付款的微工具訂單</div>'; return; }
+      const badge = { done: "bg-emerald-100 text-emerald-800", review: "bg-rose-100 text-rose-800", waiting: "bg-amber-100 text-amber-800" };
+      box.innerHTML = rows.slice(0, 30).map(r => {
+        const names = r.tools.map(id => (TOOLS_CATALOG.find(t => t.id === id) || {}).name || id).join("、");
+        return `<div class="p-3.5 rounded-2xl border ${r.status === "done" ? "bg-brand-50/70 border-brand-200" : "bg-amber-50/50 border-amber-300"} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-mono font-bold text-brand-900">${esc(r.o.order_id)}</span><span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${badge[r.status]}">${esc(r.label)}</span></div>
+            <div class="text-brand-700">${esc(r.o.customer_name)}｜${esc(r.o.customer_phone)}｜${esc(r.o.customer_email)}</div>
+            <div class="text-[11px] text-brand-500">${esc(names)}｜${shopMoney(r.o.grand_total)}｜${shopFmtDate(r.o.created_at)}${r.store ? `｜對應：${esc(r.store.store_name)}（${esc(r.store.store_slug || "")}）` : ""}</div>
+          </div>
+          ${r.status === "done" ? "" : `<button type="button" onclick="manualActivateShopOrder('${esc(r.o.order_id)}')" class="px-3.5 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold shrink-0">手動開通</button>`}
+        </div>`;
+      }).join("");
+    }
+
+    async function manualActivateShopOrder(orderId) {
+      const o = shopOrders.find(x => x.order_id === orderId); if (!o) return;
+      const toolIds = shopOrderToolIds(o);
+      const pend = allToolStores.filter(s => s.plan_status === "pending" || s.is_active === false)
+        .sort((a, b) => (shopMatchContact(b, o) ? 1 : 0) - (shopMatchContact(a, o) ? 1 : 0));
+      if (!pend.length) {
+        return Swal.fire({ icon: "info", title: "目前沒有待開通的客戶資料", html: "請客戶到工具訂購頁填寫開通資料（信箱或手機與結帳相同），填完會自動開通；或用上方「客戶名冊」的「手動開通客戶」建立。" });
+      }
+      const opts = pend.map(s => `<option value="${esc(s.id)}">${shopMatchContact(s, o) ? "★ " : ""}${esc(s.store_name)}（${esc(s.store_slug || "")}）${esc(s.owner_phone || "")}</option>`).join("");
+      const { value: sid } = await Swal.fire({
+        title: `開通 ${esc(orderId)}`,
+        html: `<div class="text-left text-xs space-y-2"><div>工具：<b>${esc(toolIds.map(id => (TOOLS_CATALOG.find(t => t.id === id) || {}).name || id).join("、"))}</b>｜實付 ${shopMoney(o.grand_total)}</div>
+          <div>選擇要開通的客戶資料（★ 代表信箱或手機與訂單相符）：</div><select id="shop-pick-store" class="swal2-select" style="width:100%;margin:6px 0 0;font-size:13px">${opts}</select></div>`,
+        showCancelButton: true, confirmButtonText: "確認收款並開通",
+        preConfirm: () => document.getElementById("shop-pick-store").value
+      });
+      if (!sid) return;
+      const store = allToolStores.find(s => String(s.id) === String(sid)); if (!store) return;
+      const upd = await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${encodeURIComponent(store.id)}`, {
+        method: "PATCH", headers: shopHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+        body: JSON.stringify({ plan_status: "active", is_active: true, purchased_tools: toolIds, total_paid: Number(o.grand_total || 0) })
+      });
+      if (!upd.ok) return Swal.fire("開通失敗", `HTTP ${upd.status}，請稍後再試或檢查資料表權限`, "error");
+      if (toolIds.includes("intro_basic") || toolIds.includes("intro_pro")) {
+        const isPro = toolIds.includes("intro_pro");
+        await fetch(`${SUPABASE_URL}/rest/v1/pro_cards?on_conflict=slug`, {
+          method: "POST", headers: shopHeaders({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify({ slug: store.store_slug || store.id, plan_type: isPro ? "pro" : "basic", admin_pin: store.admin_pin || "8888", brand_name: store.store_name, owner_email: store.owner_email || "",
+            expires_at: isPro ? new Date(Date.now() + 30 * 864e5).toISOString() : null, is_active: true })
+        });
+      }
+      await loadToolsStores();
+      const ask = await Swal.fire({ icon: "success", title: "已開通", text: "是否立即寄發開通通知信給客戶？", showCancelButton: true, confirmButtonText: "立即寄信", cancelButtonText: "稍後" });
+      if (ask.isConfirmed) await sendWelcomeActivationEmail(store.id);
+      renderShopAll();
+    }
+
+    function renderShopFilters() {
+      const chips = [["all", "全部"], ["pending", "待付款"], ["paid", "已付款"], ["digital", "含微工具"]];
+      document.getElementById("shop-filter-chips").innerHTML = chips.map(([k, l]) =>
+        `<button type="button" onclick="shopFilter='${k}';shopVisible=20;renderShopFilters();renderShopOrders()" class="px-3 py-1 rounded-full text-[11px] font-bold border ${shopFilter === k ? "bg-[#8C7355] text-white border-[#8C7355]" : "bg-white text-brand-800 border-brand-200"}">${l}</button>`).join("");
+    }
+    function renderShopOrders() {
+      const kw = (document.getElementById("shop-search-kw").value || "").trim().toLowerCase();
+      let list = shopOrders.filter(o => {
+        if (shopFilter === "pending" && shopIsPaid(o)) return false;
+        if (shopFilter === "paid" && !shopIsPaid(o)) return false;
+        if (shopFilter === "digital" && !shopOrderToolIds(o).length) return false;
+        if (!kw) return true;
+        return [o.order_id, o.customer_name, o.customer_phone, o.customer_email].join(" ").toLowerCase().includes(kw);
+      });
+      const box = document.getElementById("shop-orders-list");
+      if (!list.length) { box.innerHTML = '<div class="text-center py-6 text-brand-400">沒有符合的訂單</div>'; document.getElementById("shop-orders-more").innerHTML = ""; return; }
+      box.innerHTML = list.slice(0, shopVisible).map(o => {
+        const names = (Array.isArray(o.items) ? o.items : []).slice(0, 2).map(i => esc(i.prodName)).join("、") + ((o.items || []).length > 2 ? ` 等 ${(o.items || []).length} 項` : "");
+        const paid = shopIsPaid(o);
+        return `<div class="p-3 rounded-2xl border border-brand-200 bg-brand-50/50 flex items-start justify-between gap-2">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-mono font-bold text-brand-900">${esc(o.order_id)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${esc(o.payment_status || "")}</span>
+              <span class="text-[10px] text-brand-500">${esc(o.order_status || "")}</span></div>
+            <div class="text-brand-700">${esc(o.customer_name)}｜${esc(o.customer_phone)}</div>
+            <div class="text-[11px] text-brand-500 truncate">${names}</div>
+          </div>
+          <div class="text-right shrink-0"><div class="font-mono font-bold text-brand-700">${shopMoney(o.grand_total)}</div><div class="text-[10px] text-brand-400">${shopFmtDate(o.created_at)}</div></div>
+        </div>`;
+      }).join("");
+      document.getElementById("shop-orders-more").innerHTML = list.length > shopVisible
+        ? `<button type="button" onclick="shopVisible+=20;renderShopOrders()" class="px-4 py-1.5 bg-white border border-brand-200 rounded-xl font-bold text-brand-800">再顯示 20 筆（共 ${list.length}）</button>` : "";
+    }
+
+    // ====================== 商城用戶（訂閱店家）======================
+    let tenantRows = [], tenantReqs = [];
+    const TENANT_PLAN_LABEL = { subscription: "訂閱制", buyout: "買斷" };
+    const TENANT_STATUS = { active: ["使用中", "bg-emerald-100 text-emerald-800"], pending: ["待開通", "bg-amber-100 text-amber-800"], suspended: ["已停權", "bg-rose-100 text-rose-800"], cancelled: ["已終止", "bg-stone-200 text-stone-700"] };
+    const tenantGas = body => fetch(SHOP_MASTER_GAS, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }).then(r => r.json());
+    const tenantFront = id => SHOP_FRONT_URL + (id === "sibyl" ? "" : "?s=" + encodeURIComponent(id));
+    const tenantAdmin = id => SHOP_ADMIN_URL + "?s=" + encodeURIComponent(id);
+    const tenantDaysLeft = s => s.expires_at ? Math.ceil((new Date(s.expires_at) - Date.now()) / 86400000) : null;
+
+    async function loadTenants() {
+      if (!isMasterAuthenticated) return;
+      const err = document.getElementById("tenant-error"); err.classList.add("hidden");
+      document.getElementById("tenant-list").innerHTML = '<div class="text-center py-6 text-brand-400">讀取中...</div>';
+      const [sRes, rRes] = await Promise.all([
+        shopGet("shop_stores?select=store_id,store_name,plan_type,plan_mode,plan_status,expires_at,owner_email,owner_phone,note,activated_at,created_at,is_locked&order=created_at.desc&limit=500"),
+        shopGet("shop_tenant_requests?status=in.(pending,failed)&order=created_at.desc&limit=50")
+      ]);
+      if (!sRes.ok) {
+        err.innerText = `讀取商城用戶失敗（HTTP ${sRes.status}）。請確認已執行「多用戶 A」SQL，且這個帳號已加入平台管理員。`;
+        err.classList.remove("hidden");
+        tenantRows = [];
+      } else tenantRows = Array.isArray(sRes.data) ? sRes.data : [];
+      tenantReqs = rRes.ok && Array.isArray(rRes.data) ? rRes.data : [];
+      renderTenants();
+    }
+
+    function renderTenants() {
+      const tenants = tenantRows.filter(s => s.plan_type === "tenant");
+      const sys = tenantRows.filter(s => s.plan_type !== "tenant");
+      const act = tenants.filter(s => s.plan_status === "active");
+      const soon = act.filter(s => { const d = tenantDaysLeft(s); return d !== null && d <= 7 && d >= -3; });
+      const expired = tenants.filter(s => { const d = tenantDaysLeft(s); return d !== null && d < -3; });
+      const card = (label, val, tone) => `<div class="p-3 rounded-2xl border ${tone || "bg-brand-50/70 border-brand-200"}"><div class="text-[10px] text-brand-500 font-bold">${label}</div><div class="text-base font-black font-mono text-brand-900 mt-0.5">${val}</div></div>`;
+      document.getElementById("tenant-stats").innerHTML =
+        card("店家總數", tenants.length) + card("使用中", act.length) +
+        card("7 天內到期", soon.length, soon.length ? "bg-amber-50 border-amber-300" : "") + card("已過期", expired.length, expired.length ? "bg-rose-50 border-rose-300" : "");
+
+      const rb = document.getElementById("tenant-requests-box");
+      if (tenantReqs.length) {
+        rb.classList.remove("hidden");
+        document.getElementById("tenant-requests-list").innerHTML = tenantReqs.map(r => `<div class="p-3 rounded-2xl border ${r.status === "failed" ? "border-rose-300 bg-rose-50" : "border-amber-200 bg-white"} flex items-start justify-between gap-2">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-brand-900">${esc(r.store_name || r.store_slug)}</span><span class="font-mono text-[11px] text-brand-500">${esc(r.store_slug)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${r.status === "failed" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}">${r.status === "failed" ? "開通失敗" : "等待付款"}</span>
+              <span class="text-[10px] text-brand-500">${r.request_type === "renew" ? "續約" : "新開店"}・${esc(planName(r.plan))}</span></div>
+            <div class="text-brand-700">${esc(r.owner_email)}${r.owner_phone ? "｜" + esc(r.owner_phone) : ""}${r.line_name ? "｜LINE：" + esc(r.line_name) : ""}</div>
+            ${r.note ? `<div class="text-[11px] text-rose-700">${esc(r.note)}</div>` : ""}
+            <div class="text-[10px] text-brand-400">${shopFmtDate(r.created_at)}</div>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            ${r.status === "failed" ? `<button type="button" onclick="requestCreateNow('${esc(r.id)}')" class="px-3 py-1 bg-[#8C7355] text-white rounded-lg font-bold">手動建立</button>` : ""}
+            <button type="button" onclick="requestDismiss('${esc(r.id)}')" class="px-3 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-700">忽略</button>
+          </div></div>`).join("");
+      } else rb.classList.add("hidden");
+
+      document.getElementById("tenant-list").innerHTML = tenants.length ? tenants.map(s => {
+        const d = tenantDaysLeft(s);
+        const st = TENANT_STATUS[s.plan_status] || [s.plan_status || "—", "bg-stone-100 text-stone-700"];
+        let exp = s.plan_mode === "buyout" ? "永久" : (s.expires_at ? new Date(s.expires_at).toLocaleDateString("zh-TW") : "—");
+        let dTag = "";
+        if (d !== null) dTag = d >= 0 ? `<span class="${d <= 7 ? "text-amber-700" : "text-brand-500"} font-bold">剩 ${d} 天</span>` : `<span class="text-rose-700 font-bold">已過期 ${-d} 天${d >= -3 ? "（寬限中）" : "・前台已關閉"}</span>`;
+        const id = esc(s.store_id);
+        return `<div class="p-3.5 rounded-2xl border ${d !== null && d < 0 ? "border-rose-300 bg-rose-50/40" : "border-brand-200 bg-brand-50/50"} space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-brand-900">${esc(s.store_name || s.store_id)}</span><span class="font-mono text-[11px] text-brand-500">${id}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${st[1]}">${st[0]}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white border border-brand-200 text-brand-700">${TENANT_PLAN_LABEL[s.plan_mode] || "—"}</span></div>
+              <div class="text-brand-700 mt-0.5">${esc(s.owner_email || "")}${s.owner_phone ? "｜" + esc(s.owner_phone) : ""}</div>
+              <div class="text-[11px] text-brand-500">到期：<b>${exp}</b> ${dTag}</div>
+              ${s.note ? `<div class="text-[11px] text-brand-400 mt-0.5">備註：${esc(s.note)}</div>` : ""}
+            </div>
+            <div class="flex flex-col gap-1 shrink-0 text-right text-[11px]">
+              <a href="${tenantFront(s.store_id)}" target="_blank" rel="noopener" class="text-blue-600 underline font-bold">前台</a>
+              <a href="${tenantAdmin(s.store_id)}" target="_blank" rel="noopener" class="text-blue-600 underline font-bold">後台</a>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-brand-100">
+            ${s.plan_mode !== "buyout" ? `<button type="button" onclick="tenantExtend('${id}')" class="px-2.5 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-800">延長天數</button>` : ""}
+            ${s.plan_mode !== "buyout" ? `<button type="button" onclick="tenantToBuyout('${id}')" class="px-2.5 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-800">改為買斷</button>` : ""}
+            ${s.plan_status === "suspended" ? `<button type="button" onclick="tenantSetStatus('${id}','active')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-bold">恢復營業</button>` : `<button type="button" onclick="tenantSetStatus('${id}','suspended')" class="px-2.5 py-1 bg-white border border-rose-300 text-rose-700 rounded-lg font-bold">停權</button>`}
+            <button type="button" onclick="tenantResetPw('${esc(s.owner_email || "")}')" class="px-2.5 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-800">重設密碼</button>
+            <button type="button" onclick="tenantEditNote('${id}')" class="px-2.5 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-800">備註</button>
+            <button type="button" onclick="tenantCopyLinks('${id}')" class="px-2.5 py-1 bg-white border border-brand-200 rounded-lg font-bold text-brand-800">複製網址</button>
+          </div></div>`;
+      }).join("") : '<div class="text-center py-6 text-brand-400">還沒有訂閱的店家。客戶在「商城訂購頁」付款後會自動出現在這裡。</div>';
+
+      document.getElementById("tenant-system-list").innerHTML = sys.map(s => `<div class="p-3 rounded-2xl border border-brand-200 bg-brand-50/50 flex items-center justify-between gap-2">
+        <div><span class="font-bold text-brand-900">${esc(s.store_name || s.store_id)}</span> <span class="font-mono text-[11px] text-brand-500">${esc(s.store_id)}</span>
+          <span class="ml-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${s.plan_type === "template" ? "bg-sky-100 text-sky-800" : "bg-[#8C7355] text-white"}">${s.plan_type === "template" ? "範本（新店複製來源）" : "自營"}</span></div>
+        <div class="flex gap-3 text-[11px] font-bold"><a href="${tenantFront(s.store_id)}" target="_blank" rel="noopener" class="text-blue-600 underline">前台</a><a href="${tenantAdmin(s.store_id)}" target="_blank" rel="noopener" class="text-blue-600 underline">後台</a></div></div>`).join("") || '<div class="text-brand-400">—</div>';
+    }
+    function planName(p) { return ({ subscription_month: "月訂閱", subscription_year: "年訂閱", buyout: "買斷" })[p] || p || ""; }
+
+    async function createTenantPrompt(prefill) {
+      prefill = prefill || {};
+      const { value } = await Swal.fire({
+        title: "新增商城店鋪",
+        html: `<div class="text-left text-xs space-y-2 p-1">
+          <div><label class="font-bold">店鋪代碼 *（英數小寫與橫線，之後不能改）</label><input id="nt-slug" class="swal2-input text-xs font-mono" placeholder="例: abc-shop" value="${esc(prefill.slug || "")}"></div>
+          <div><label class="font-bold">店鋪名稱 *</label><input id="nt-name" class="swal2-input text-xs" value="${esc(prefill.name || "")}"></div>
+          <div><label class="font-bold">店長信箱 *（用來登入後台）</label><input id="nt-mail" class="swal2-input text-xs" value="${esc(prefill.email || "")}"></div>
+          <div><label class="font-bold">方案</label><select id="nt-plan" class="swal2-select text-xs" style="width:100%;margin:6px 0 0"><option value="subscription_month" ${prefill.plan === "subscription_month" ? "selected" : ""}>月訂閱（30 天）</option><option value="subscription_year" ${prefill.plan === "subscription_year" ? "selected" : ""}>年訂閱（365 天）</option><option value="buyout" ${prefill.plan === "buyout" ? "selected" : ""}>買斷（無到期）</option></select></div>
+          <div><label class="font-bold">自訂天數（試用或補償，可留空）</label><input id="nt-days" type="number" class="swal2-input text-xs" placeholder="例: 14"></div>
+          <div><label class="font-bold">備註</label><input id="nt-note" class="swal2-input text-xs" placeholder="例: 試用 / 朋友價"></div></div>`,
+        showCancelButton: true, confirmButtonText: "建立並寄開通信",
+        preConfirm: () => {
+          const g = id => document.getElementById(id).value.trim();
+          if (!/^[a-z0-9][a-z0-9-]{2,29}$/.test(g("nt-slug")) || !g("nt-name") || g("nt-mail").indexOf("@") < 0) { Swal.showValidationMessage("請填正確的店鋪代碼、名稱與信箱"); return false; }
+          return { slug: g("nt-slug"), storeName: g("nt-name"), email: g("nt-mail"), plan: g("nt-plan"), days: Number(g("nt-days")) || 0, note: g("nt-note") };
+        }
+      });
+      if (!value) return;
+      Swal.fire({ title: "建立中...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const r = await tenantGas(Object.assign({ action: "superCreateTenant" }, value));
+        if (!r.success) return Swal.fire("建立失敗", esc(r.error || "未知錯誤"), "error");
+        Swal.fire({ icon: "success", title: "已建立", html: `<div class="text-xs text-left space-y-1">${r.newAccount ? `<div>已建立登入帳號，臨時密碼：<b class="font-mono">${esc(r.tempPassword)}</b></div>` : "<div>此信箱已有帳號，沿用原密碼。</div>"}<div>${r.mailed ? "開通信已寄出。" : "（開通信未寄出，請自行通知客戶）"}</div></div>` });
+        loadTenants();
+      } catch (e) { Swal.fire("連線異常", "請確認總系統 GAS 已更新為 v6 並重新部署", "error"); }
+    }
+    function requestCreateNow(id) {
+      const r = tenantReqs.find(x => x.id === id); if (!r) return;
+      createTenantPrompt({ slug: r.store_slug, name: r.store_name, email: r.owner_email, plan: r.plan });
+    }
+    async function requestDismiss(id) {
+      const ok = await Swal.fire({ title: "忽略這筆申請？", text: "只會標記為已處理，不會刪除資料。", showCancelButton: true, confirmButtonText: "忽略" });
+      if (!ok.isConfirmed) return;
+      await fetch(`${SUPABASE_URL}/rest/v1/shop_tenant_requests?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: shopHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }), body: JSON.stringify({ status: "cancelled", processed_at: new Date().toISOString() }) });
+      loadTenants();
+    }
+    async function tenantPatch(storeId, body) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/shop_stores?store_id=eq.${encodeURIComponent(storeId)}`, { method: "PATCH", headers: shopHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }), body: JSON.stringify(body) });
+      if (!res.ok) { Swal.fire("儲存失敗", `HTTP ${res.status}`, "error"); return false; }
+      return true;
+    }
+    async function tenantExtend(storeId) {
+      const s = tenantRows.find(x => x.store_id === storeId); if (!s) return;
+      const { value } = await Swal.fire({ title: "延長／縮短天數", text: "輸入要增加的天數（可填負數）。從目前到期日往後算；已過期者從今天算。", input: "number", inputValue: 30, showCancelButton: true, confirmButtonText: "套用" });
+      if (value === undefined || value === "") return;
+      const n = Number(value); if (!n) return;
+      const base = Math.max(Date.now(), s.expires_at ? new Date(s.expires_at).getTime() : Date.now());
+      const body = { expires_at: new Date((n > 0 ? base : (s.expires_at ? new Date(s.expires_at).getTime() : Date.now())) + n * 864e5).toISOString() };
+      if (n > 0 && s.plan_status !== "cancelled") body.plan_status = "active";
+      if (await tenantPatch(storeId, body)) loadTenants();
+    }
+    async function tenantToBuyout(storeId) {
+      const ok = await Swal.fire({ title: "改為買斷？", text: "會清除到期日，之後不再提醒續約。", icon: "question", showCancelButton: true, confirmButtonText: "改為買斷" });
+      if (!ok.isConfirmed) return;
+      if (await tenantPatch(storeId, { plan_mode: "buyout", expires_at: null, plan_status: "active" })) loadTenants();
+    }
+    async function tenantSetStatus(storeId, status) {
+      const ok = await Swal.fire({ title: status === "suspended" ? "確定停權？" : "恢復營業？", text: status === "suspended" ? "前台會立刻顯示「暫停營業」，客人無法瀏覽與下單；資料會保留。" : "前台恢復正常營業。", showCancelButton: true, confirmButtonText: "確定" });
+      if (!ok.isConfirmed) return;
+      if (await tenantPatch(storeId, { plan_status: status })) loadTenants();
+    }
+    async function tenantResetPw(email) {
+      if (!email) return Swal.fire("沒有店長信箱", "", "info");
+      const ok = await Swal.fire({ title: "重設後台密碼？", text: `會產生新的臨時密碼並寄到 ${email}，舊密碼立即失效。`, showCancelButton: true, confirmButtonText: "重設並寄信" });
+      if (!ok.isConfirmed) return;
+      try {
+        const r = await tenantGas({ action: "superResetPassword", email });
+        Swal.fire(r.success ? "已重設" : "失敗", r.success ? (r.mailed ? "臨時密碼已寄出。" : "已重設，但信件未寄出，請改用其他方式通知。") : esc(r.error || ""), r.success ? "success" : "error");
+      } catch (e) { Swal.fire("連線異常", "", "error"); }
+    }
+    async function tenantEditNote(storeId) {
+      const s = tenantRows.find(x => x.store_id === storeId) || {};
+      const { value } = await Swal.fire({ title: "備註", input: "text", inputValue: s.note || "", showCancelButton: true, confirmButtonText: "儲存" });
+      if (value === undefined) return;
+      if (await tenantPatch(storeId, { note: value.trim() })) loadTenants();
+    }
+    function tenantCopyLinks(storeId) {
+      const txt = `商城網址：${tenantFront(storeId)}\n管理後台：${tenantAdmin(storeId)}`;
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => Swal.fire({ toast: true, position: "top", icon: "success", title: "已複製", showConfirmButton: false, timer: 1200 }), () => Swal.fire({ title: "網址", html: `<pre class="text-xs text-left whitespace-pre-wrap">${esc(txt)}</pre>` }));
+    }
+    async function checkShopGas() {
+      const el = document.getElementById("shop-gas-status"); if (!el) return;
+      el.innerText = "檢查中...";
+      try {
+        const r = await fetch(SHOP_MASTER_GAS, { method: "GET" });
+        const j = await r.json();
+        el.innerHTML = `<span class="text-emerald-700 font-bold">● 連線正常</span>｜${esc(j.engine || "")}`;
+      } catch (e) { el.innerHTML = '<span class="text-rose-700 font-bold">● 無法連線</span>｜請確認 GAS 已部署為「任何人可存取」的網頁應用程式'; }
+    }
+    async function resyncShopProducts() {
+      const ok = await Swal.fire({ title: "確定全部重新同步？", text: "會以商城資料覆寫試算表中對應貨號的列（試算表獨有的欄位不受影響）。", icon: "question", showCancelButton: true, confirmButtonText: "開始同步" });
+      if (!ok.isConfirmed) return;
+      const btn = document.getElementById("btn-shop-resync"); btn.disabled = true; btn.innerText = "同步中...";
+      try {
+        const r = await fetch(SHOP_MASTER_GAS, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "resyncAllProducts", storeId: shopCurrentStore }) });
+        const j = await r.json();
+        if (j.success) Swal.fire("同步完成", `共 ${j.total} 款：更新 ${j.updated}、新增 ${j.added}、未變動 ${j.unchanged}`, "success");
+        else Swal.fire("同步失敗", esc(j.error || "未知錯誤"), "error");
+      } catch (e) { Swal.fire("連線異常", "請稍後再試，或確認總系統 GAS 已更新為 v5 並重新部署", "error"); }
+      btn.disabled = false; btn.innerText = "立即同步";
+    }
+
   </script>
 </body>
 </html>

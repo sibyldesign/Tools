@@ -347,7 +347,7 @@
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <p class="text-xs text-stone-500 mb-3">請輸入管理密碼（預設密碼：8888）</p>
+            <p class="text-xs text-stone-500 mb-3">請輸入開通信件或總管提供的管理密碼</p>
             <input type="password" id="pinInput" placeholder="輸入管理密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm mb-3 focus:outline-none focus:border-stone-500">
             <p id="pinError" class="text-xs text-rose-500 mb-3 hidden">密碼錯誤，請重新輸入</p>
             <button onclick="verifyPin()" class="w-full py-2.5 rounded-xl bg-stone-800 text-white text-xs font-medium hover:bg-stone-700">
@@ -680,7 +680,7 @@
         };
 
         let state = {
-            adminPin: '8888',
+            adminPin: '',
             themeColor: 'oat_brown',
             avatarUrl: '',
             brandName: '沐光療癒與品牌空間',
@@ -751,6 +751,7 @@
         };
 
         let activeFolderTabId = 'ft-1';
+        let pinLoaded = false;
         let currentSlide = 0;
         let viewYear = new Date().getFullYear();
         let viewMonth = new Date().getMonth();
@@ -767,13 +768,18 @@
             if (localSaved) {
                 try {
                     const parsed = JSON.parse(localSaved);
+                    delete parsed.adminPin; // 管理密碼一律以資料庫為準，不讀瀏覽器暫存
                     state = { ...state, ...parsed, titles: { ...state.titles, ...(parsed.titles || {}) } };
                 } catch (e) {}
             }
+            delete state.adminPin;
+            pinLoaded = false;
 
             if (supabaseClient) {
-                const { data } = await supabaseClient.from('pro_cards').select('*').eq('slug', CARD_SLUG).single();
+                const { data, error } = await supabaseClient.from('pro_cards').select('*').eq('slug', CARD_SLUG).single();
+                if (error) console.warn('讀取品牌名片失敗：', error.message);
                 if (data) {
+                    pinLoaded = true;
                     state.themeColor = data.theme_color || state.themeColor;
                     state.avatarUrl = data.avatar_url || '';
                     state.brandName = data.brand_name || state.brandName;
@@ -783,7 +789,7 @@
                     if (data.carousel_items?.length) state.carouselItems = data.carousel_items;
                     if (data.social_links?.length) state.socialLinks = data.social_links;
                     if (data.sales_modules) Object.assign(state, data.sales_modules);
-                    state.adminPin = data.admin_pin || '8888';
+                    state.adminPin = data.admin_pin || '';
                 }
             }
 
@@ -1148,6 +1154,11 @@
         }
 
         function verifyPin() {
+            if (!pinLoaded || !state.adminPin) {
+                document.getElementById('pinError').textContent = '無法讀取管理密碼，請確認網址的 id 是否正確後重新整理';
+                document.getElementById('pinError').classList.remove('hidden');
+                return;
+            }
             if (document.getElementById('pinInput').value.trim() === state.adminPin) {
                 closeModal('authModal');
                 openAdminDrawer();
@@ -1435,7 +1446,11 @@
             state.tagline = document.getElementById('editTagline').value.trim();
             state.bio = document.getElementById('editBio').value.trim();
             state.lineUrl = document.getElementById('editLineUrl').value.trim();
-            state.adminPin = document.getElementById('editAdminPin').value.trim() || '8888';
+            const pinVal = document.getElementById('editAdminPin').value.trim();
+            if (pinVal && !/^\d{4,8}$/.test(pinVal)) return alert('管理密碼請輸入 4–8 位數字');
+            if (pinVal === '8888') return alert('8888 為預設密碼，請改用其他密碼');
+            state.adminPin = pinVal || state.adminPin;
+            if (!state.adminPin) return alert('無法讀取目前的管理密碼，請重新整理後再儲存');
 
             // 儲存全站自訂標題
             state.titles = {
@@ -1467,10 +1482,11 @@
 
             state.enableFolder = document.getElementById('enableFolder').checked;
 
-            localStorage.setItem(`sibyl_intro_${CARD_SLUG}`, JSON.stringify(state));
+            const { adminPin, ...stateNoPin } = state;
+            localStorage.setItem(`sibyl_intro_${CARD_SLUG}`, JSON.stringify(stateNoPin));
 
             if (supabaseClient) {
-                await supabaseClient.from('pro_cards').update({
+                const { error: saveErr } = await supabaseClient.from('pro_cards').update({
                     theme_color: state.themeColor,
                     avatar_url: state.avatarUrl,
                     brand_name: state.brandName,
@@ -1498,6 +1514,11 @@
                     },
                     updated_at: new Date().toISOString()
                 }).eq('slug', CARD_SLUG);
+                if (saveErr) {
+                    alert('儲存失敗，資料未寫入資料庫：' + saveErr.message);
+                    return;
+                }
+                pinLoaded = true;
             }
 
             renderFrontAll();

@@ -391,7 +391,7 @@
             : null;
 
         const urlParams = new URLSearchParams(window.location.search);
-        const CARD_SLUG = urlParams.get('id') || 'demo';
+        const CARD_SLUG = urlParams.get('s') || urlParams.get('id') || 'demo';
         const REF_PARAM = urlParams.get('ref');
 
         const THEMES = {
@@ -409,9 +409,9 @@
         let cardData = {
             id: 'demo-card-id',
             theme_color: 'oat_brown',
-            brand_name: 'Silvia 靈性與品牌成長學院',
-            tagline: '希塔療癒認證培訓 · 個人品牌變現指導',
-            bio: '陪你清理內在限制性信念，建立穩定且高質感的個人事業。\n下方可切換資料夾瀏覽單堂體驗與系列培訓課程，並自由勾選多堂場次報名。',
+            brand_name: '範例品牌學院',
+            tagline: '個人品牌變現指導 · 線上預約報名',
+            bio: '分享課程內容與線上預約方式，讓你更快找到適合自己的學習節奏。\n下方可切換資料夾瀏覽單堂體驗與系列培訓課程，並自由勾選多堂場次報名。',
             carousel_ratio: '4:5',
             carousel_items: [
                 { url: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80' },
@@ -483,7 +483,7 @@
         let courses = [
             { id: 'c-1', tab_id: 'tab-1', title: '一對一深度信念挖掘療癒', subtitle: '60 分鐘｜線上 Zoom 或工作室', description: '針對感情、金錢或事業卡關進行一對一深度梳理與能量調整。', booking_mode: 'slot', price: 2800, badge_text: '本月熱門' },
             { id: 'c-2', tab_id: 'tab-2', title: '金錢靈氣豐盛調頻單堂課', subtitle: '2.5 小時｜小班制限額 6 名', description: '清理金錢匱乏信念，建立健康的財富接收管道，含講義與點化。', booking_mode: 'session', price: 3600, badge_text: '僅剩 2 席' },
-            { id: 'c-3', tab_id: 'tab-3', title: '希塔療癒基礎 DNA 三日培訓', subtitle: '共 3 堂連報｜頒發官方國際證書', description: '零基礎也能學會的潛意識對話技術，須勾選完整三日場次。', booking_mode: 'session', price: 14800, badge_text: '早鳥優惠中' }
+            { id: 'c-3', tab_id: 'tab-3', title: '基礎體驗三日培訓', subtitle: '共 3 堂連報｜頒發官方國際證書', description: '零基礎也能學會的潛意識對話技術，須勾選完整三日場次。', booking_mode: 'session', price: 14800, badge_text: '早鳥優惠中' }
         ];
 
         const d1 = new Date(); d1.setDate(d1.getDate() + 3);
@@ -1023,14 +1023,23 @@
             alert('匯款帳號已複製到剪貼簿');
         }
 
+        let bookingSubmitting = false;
         async function submitBookingOrder() {
+            if (bookingSubmitting) return;
+            bookingSubmitting = true;
+            try { await submitBookingOrderCore(); } finally { bookingSubmitting = false; }
+        }
+
+        async function submitBookingOrderCore() {
             const name = document.getElementById('custName').value.trim();
-            const phone = document.getElementById('custPhone').value.trim();
+            const phone = document.getElementById('custPhone').value.replace(/[\s-]/g, '');
             const line = document.getElementById('custLine').value.trim();
             const note = document.getElementById('custNote').value.trim();
             const last5 = document.getElementById('custLast5').value.trim();
 
             if (!name || !phone || !line) return alert('請完整填寫姓名、手機與 LINE 名稱');
+            if (!/^09\d{8}$/.test(phone)) return alert('請填寫正確的 10 碼手機號碼（例如 0912345678）');
+            if (last5 && !/^\d{5}$/.test(last5)) return alert('匯款後五碼請填 5 位數字，或留空');
 
             let refCode = null;
             try {
@@ -1058,7 +1067,11 @@
             };
 
             if (supabaseClient) {
-                await supabaseClient.from('pro_bookings').insert([orderPayload]);
+                const { error: bookErr } = await supabaseClient.from('pro_bookings').insert([orderPayload]);
+                if (bookErr) {
+                    alert('報名送出失敗，請稍後再試或直接聯繫老師。\n（' + bookErr.message + '）');
+                    return;
+                }
             }
 
             const itemsDetail = orderPayload.selected_items.map(i => `${i.course_title} (${i.date} ${i.time})`).join('\n・');
@@ -1095,14 +1108,18 @@
         }
 
         async function searchMyOrders() {
-            const phone = document.getElementById('lookupPhone').value.trim();
+            const phone = document.getElementById('lookupPhone').value.replace(/[\s-]/g, '');
             if (!phone) return;
             const resBox = document.getElementById('lookupResults');
             if (!supabaseClient) {
                 resBox.innerHTML = `<p class="text-xs text-stone-500">演示模式：串接 Supabase 後即可即時查詢與補填後五碼。</p>`;
                 return;
             }
-            const { data } = await supabaseClient.from('pro_bookings').select('*').eq('card_id', cardData.id).eq('customer_phone', phone).order('created_at', { ascending: false });
+            const { data, error } = await supabaseClient.from('pro_bookings').select('*').eq('card_id', cardData.id).eq('customer_phone', phone).order('created_at', { ascending: false });
+            if (error) {
+                resBox.innerHTML = `<p class="text-xs text-red-500">查詢失敗，請稍後再試。</p>`;
+                return;
+            }
             if (!data?.length) {
                 resBox.innerHTML = `<p class="text-xs text-stone-500">查無此手機號碼的報名紀錄。</p>`;
                 return;
@@ -1111,12 +1128,12 @@
                 <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs space-y-1.5">
                     <div class="flex justify-between font-bold">
                         <span>單號：${o.booking_no}</span>
-                        <span>${o.payment_status === 'verified' ? '已確認收款' : o.payment_status === 'reported' ? '已回報待核對' : '待匯款'}</span>
+                        <span>${o.payment_status === 'verified' ? '已確認收款' : o.payment_status === 'reported' ? '已回報待核對' : o.payment_status === 'free' ? '免費' : '待匯款'}</span>
                     </div>
                     <p class="text-stone-600">總計 ${o.total_sessions} 堂 ｜ NT$ ${o.total_amount}</p>
                     ${o.payment_status === 'unpaid' ? `
                         <div class="flex gap-1.5 pt-1">
-                            <input type="text" id="rep_${o.id}" maxlength="5" placeholder="輸入後五碼" class="flex-1 px-2 py-1 rounded border text-xs">
+                            <input type="text" id="rep_${o.id}" maxlength="5" inputmode="numeric" placeholder="輸入後五碼" class="flex-1 px-2 py-1 rounded border text-xs">
                             <button onclick="reportLast5('${o.id}')" class="px-2.5 py-1 rounded theme-btn-primary text-[11px]">送出</button>
                         </div>
                     ` : ''}
@@ -1126,8 +1143,9 @@
 
         async function reportLast5(orderId) {
             const val = document.getElementById(`rep_${orderId}`).value.trim();
-            if (val.length !== 5) return alert('請輸入 5 碼數字');
-            await supabaseClient.from('pro_bookings').update({ remittance_last5: val, payment_status: 'reported' }).eq('id', orderId);
+            if (!/^\d{5}$/.test(val)) return alert('請輸入 5 碼數字');
+            const { data, error } = await supabaseClient.from('pro_bookings').update({ remittance_last5: val, payment_status: 'reported' }).eq('id', orderId).select();
+            if (error || !data?.length) return alert('回報失敗，請稍後再試' + (error ? '（' + error.message + '）' : ''));
             alert('後五碼已回報給老師，請靜候核對通知');
             searchMyOrders();
         }

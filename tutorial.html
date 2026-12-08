@@ -101,7 +101,7 @@
     <!-- 四大領域分類篩選列 -->
     <div class="bg-white p-2 rounded-2xl border border-brand-200 shadow-xs grid grid-cols-2 sm:grid-cols-6 gap-1.5 text-xs">
       <button type="button" onclick="filterGuideCategory('all', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold bg-brand-500 text-white shadow-2xs transition">
-        全部工具 (12)
+        全部工具 (13)
       </button>
       <button type="button" onclick="filterGuideCategory('beauty', this)" class="guide-cat-btn py-2 px-3 rounded-xl font-bold text-brand-700 hover:bg-brand-50 transition">
         美業 ＆ 寵美
@@ -129,14 +129,21 @@
           <span class="flex items-center gap-2">
             <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-mono">美業-01</span>
             <i class="fa-solid fa-camera-retro text-amber-600"></i>
-            <span>Sibyl 空檔生圖（IG 限動排班與預約前台）</span>
+            <span>Sibyl 空檔生圖（月曆空檔頁與 IG 限動圖）</span>
           </span>
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 顧客視角與店長管理切換：</b>網頁開啟時預設為顧客查詢畫面，點擊右上角「店長生圖管理」並輸入 PIN 碼（開通信中的 4 碼管理密碼）即可解鎖排程控制台。</p>
-          <p><b>2. 設定營業時間與公休：</b>調整切割間隔（15/30/60 分鐘）、設定每日起迄時段，並勾選固定公休日，系統將自動過濾無法預約的時間。</p>
-          <p><b>3. 一鍵下載限動美圖與預約跳轉：</b>選擇日期區間與開放時段後，點選「一鍵下載 9:16 IG 限動美圖」即可直接發限動；客人點擊網址選好時段，系統會自動打包預約訊息跳轉至您的 LINE 對話框。</p>
+          <p><b>1. 客人看到的畫面：</b>開啟網址就是您的月曆式空檔頁（右上角可切換「月曆／週列」）。客人點日期看時段，點時段後預約文字會自動複製並開啟您的官方 LINE。</p>
+          <p><b>2. 進入後台：</b>點右上角「店長管理」，輸入開通信中的管理密碼。勾選「記住這台裝置」後，店內平板或自己的手機下次不用再輸入；用公用電腦請不要勾。</p>
+          <p><b>3. 設定營業時間與公休：</b>在「門市設定」設定營業起迄時間、時段間隔（15／30／60 分鐘）、每週固定公休日（可複選）與指定日期店休。</p>
+          <p><b>4. 選擇空檔產生方式：</b>在「空檔釋出．限動圖」選擇「營業時段全開」（只需手動關掉不接的時段）或「手動挑選」（只開放您勾選的時段）。</p>
+          <p><b>5. 在空檔月曆微調：</b>點月曆上的日期，下方即可點時段開放／關閉，也能「全部開放」「全部關閉」「標記整日額滿」，或填寫「當日公告」。設定好一天後，可按「套用至整段區間」複製到其他日期。</p>
+          <p><b>6. ★ 特殊項目標註：</b>某些時段只接特定項目（例如撥筋）時，勾選「標註模式」，先點上方標籤（可按「＋自訂」新增），再點時段即可。前台與限動圖會顯示「★ 限撥筋」。</p>
+          <p><b>7. 前台門面：</b>在「門市設定」最上方可上傳 LOGO（可選大小、是否顯示）、設定前台店名、店名位置（置中／靠左）、小字介紹，以及 IG、LINE、官網按鈕。右側有即時預覽，完成後按「儲存前台門面」。</p>
+          <p><b>8. 色系與限動圖：</b>在限動預覽旁的 9 款色系中點選，前台頁面與限動圖會同步換色。選好日期區間後按「一鍵生成 9:16 IG 限動美圖」下載。想要更有風格的畫面，可把存好的圖丟進 AI 美圖工具重新設計，發布前請再核對一次日期與時間。</p>
+          <p><b>9. 記得儲存：</b>調整完時段請按「儲存並即時更新前台空檔」，客人重新整理頁面就會看到最新空檔。</p>
+          <p class="text-amber-800"><b>小提醒：</b>從 LINE 對話框直接點開網址時，LINE 內建瀏覽器會擋下圖片下載，請點右下角「⋮」選擇「以 Safari／Chrome 開啟」再下載。</p>
         </div>
       </details>
 
@@ -189,19 +196,27 @@
         </div>
       </details>
 
-      <!-- 05. Sibyl 排程防撞 -->
+      <!-- 05. Sibyl 排程總覽 -->
       <details data-cat="beauty" class="guide-card bg-white rounded-3xl border border-brand-200 p-5 shadow-xs group">
         <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
           <span class="flex items-center gap-2">
             <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-mono">美業-05</span>
             <i class="fa-solid fa-table-cells text-brand-500"></i>
-            <span>Sibyl 排程防撞（全日排程與席位總覽）</span>
+            <span>Sibyl 排程總覽（全日排程與席位防撞畫布）</span>
           </span>
           <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
         </summary>
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
-          <p><b>1. 多專員分欄與雙檢視切換：</b>上方日期橫排可快速切換查看，支援「滑動檢視」與「全店同屏」模式掌握所有專員空檔。</p>
-          <p><b>2. 智慧插單與設備容量防撞：</b>點擊任何專員的空白時段格子即可快速排單；支援燙染等待期雙單並排插單顯示，並可鎖定沖水椅、美容床或美甲桌數量上限，徹底避免設備撞期。</p>
+          <p><b>1. 打開就是排程畫布：</b>網址開啟後直接是滿版的全店排程畫布。上方可切換日期，或用右側日期選擇器跳到任何一天；今天會有紅色線標示目前時間。</p>
+          <p><b>2. 滑動檢視／全屏一覽：</b>「全屏一覽」會把全部專員與整天時段塞進一個畫面，適合電腦與平板；「滑動檢視」每位專員欄位較寬，適合手機左右滑動。切換過一次，下次開啟會記住。</p>
+          <p><b>3. 點空白格插單：</b>點任一專員的空白時段即可插單。姓名、手機、LINE 稱呼任填一項，輸入後會自動比對舊客並帶入資料。服務清單只會列出該專員會做的項目，也可選「現場臨時其他項目」手動填寫，費用與時長都能修改。</p>
+          <p><b>4. 專員排休：</b>插單視窗切到「專員登記排休」，選擇休息長度（可選「整天休假」）與事由，該時段會以灰色斜線封鎖。</p>
+          <p><b>5. 點色塊修改或刪除：</b>點任一預約色塊可直接改姓名、電話、專員、項目、日期、時間、時長與金額；按「刪除預約」即釋出該時段。</p>
+          <p><b>6. 防撞提醒：</b>專屬項目（Group B）時段重疊，或沖水椅、美甲桌等設備超過容量時，系統會先跳出提醒，確認後仍可強制排入，畫布會自動左右並排不遮擋。燙染等待期這類可穿插項目（Group A）可直接重疊。</p>
+          <p><b>7. A4 列印：</b>按「列印」選擇日期區間，一天一頁 A4 直式，方便貼在櫃台。</p>
+          <p><b>8. 管理後台：</b>顧客庫、插單紀錄、服務與設備、門市設定不常用，按右上角「店長管理」輸入密碼後才會出現。用完按「鎖定後台」回到畫布。</p>
+          <p><b>9. 服務與設備：</b>在「服務與設備」分頁新增服務時，可設定時長、價格、Group A／B、佔用設備，並勾選「可施作專員」。設備可設定全店容量上限。</p>
+          <p><b>10. 專員與營業設定：</b>在「門市設定」可新增專員、上傳大頭照、調整欄位順序，或暫時隱藏請長假的專員；也能設定營業時間、時段間隔與公休日。</p>
         </div>
       </details>
 
@@ -218,6 +233,28 @@
         <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
           <p><b>1. 雙範本自由切換與自訂條款：</b>店長進入後台（開通信中的 4 碼管理密碼）可切換「美容美髮定型化契約」或「寵物美容服務契約」，並隨時修改條款內容與風險告知書，免排版免印刷。</p>
           <p><b>2. 手寫親筆簽名與正式存證信：</b>顧客填寫基本資料並滑動閱畢條款後，在虛線簽名框內以手指親筆正楷簽名送出，系統將自動把包含店名、完整條款、簽名圖與時間戳記的正式存證信寄發至顧客與店家信箱。</p>
+        </div>
+      </details>
+
+      <!-- 美業-07. Sibyl 即時空檔＋排程 -->
+      <details data-cat="beauty" class="guide-card bg-white rounded-3xl border-2 border-brand-400 p-5 shadow-xs group">
+        <summary class="font-bold text-sm text-brand-900 cursor-pointer flex justify-between items-center list-none">
+          <span class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md bg-brand-500 text-white text-[10px] font-mono">美業-07</span>
+            <i class="fa-solid fa-calendar-check text-brand-500"></i>
+            <span>Sibyl 即時空檔＋排程（排程畫布 × 自動扣檔預約頁）</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9.5px]">NEW</span>
+          </span>
+          <i class="fa-solid fa-chevron-down text-brand-400 group-open:rotate-180 transition text-xs"></i>
+        </summary>
+        <div class="pt-3 border-t border-brand-100 mt-3 text-xs text-brand-700 space-y-2 leading-relaxed">
+          <p class="p-2.5 bg-brand-50 rounded-xl border border-brand-200"><b>一句話說明：</b>這是「空檔生圖」加上「排程總覽」，而且兩邊會連動。您在店內畫布排入一筆預約，客人看到的空檔就自動少一格；刪除預約，空檔馬上釋出，不用再改圖。上面兩支工具的操作在這裡都適用。</p>
+          <p><b>1. 前台與後台：</b>開啟網址是客人看的月曆空檔頁；點右上角「店長管理」輸入密碼後，可使用「排程畫布、空檔釋出．限動圖、顧客庫、插單紀錄、服務與設備、門市設定」六個分頁。按「前台預覽」回到客人畫面。</p>
+          <p><b>2. 自動扣檔怎麼算：</b>只要有任一位專員在該時段之後「連續空」達到設定長度（預設 60 分鐘，可在「空檔釋出」調整），前台就會開放這個時段。專屬項目（Group B）與排休會扣除空檔；燙染等待期這類可穿插項目（Group A）不扣。</p>
+          <p><b>3. 當日最晚提前：</b>可設定當天要提前多久才能預約（例如 1 小時前），也可設定「不開放當日」，避免客人臨時約到來不及準備的時段。</p>
+          <p><b>4. 讓客人指定專員：</b>在「空檔釋出」勾選「讓顧客指定專員」，前台會出現專員按鈕，每個時段也會用小圓點標示哪幾位老師有空；客人指定後，LINE 預約訊息會自動帶入專員名字。</p>
+          <p><b>5. 手動關閉不想接的時段：</b>想保留吃飯或休息時間，在空檔月曆點該時段關閉即可；被預約佔滿的時段會顯示灰色「已約滿」，不需要手動處理。</p>
+          <p><b>6. 每天的使用流程：</b>接到 LINE 預約 → 在「排程畫布」點空白格排入 → 前台空檔自動扣除。想發限動時，到「空檔釋出．限動圖」按一鍵生成，圖上就是當下真正剩下的時段。</p>
         </div>
       </details>
 
@@ -347,7 +384,19 @@
           <p class="text-brand-400">工具開通後，管理密碼為開通信中附的 4 碼隨機密碼（品牌名片示範頁預設為 1234），登入後可在各工具的管理面板直接修改。若忘記密碼，可聯繫官方 LINE 客服（@480kqjoj）提供品牌名稱，由專員協助重設。</p>
         </div>
         <div>
-          <b class="text-brand-900">Q4：先買「Sibyl 品牌名片（買斷版）」，未來想升級「課程預約分潤（進階版）」資料會保留嗎？</b>
+          <b class="text-brand-900">Q4：每次都要輸入管理密碼好麻煩，可以記住嗎？</b>
+          <p class="text-brand-400">可以。輸入密碼時勾選「記住這台裝置」，該手機或平板下次開啟會直接進入後台。建議只在店內平板或自己的手機勾選；在別人的裝置上使用完，請按「鎖定後台」或「前台預覽」登出。</p>
+        </div>
+        <div>
+          <b class="text-brand-900">Q5：多台手機同時排程，資料會不會互相蓋掉？</b>
+          <p class="text-brand-400">不會。排程總覽與即時空檔＋排程每次存檔都會先讀取雲端最新資料再合併，兩台同時插單都會保留；若網路不穩導致同步失敗，畫面會提示，資料會先保留在本機，網路恢復後重新整理再操作即可。</p>
+        </div>
+        <div>
+          <b class="text-brand-900">Q6：空檔生圖、排程總覽、即時空檔＋排程，差別在哪？</b>
+          <p class="text-brand-400">空檔生圖：自己勾選要開放的時段，給客人看月曆空檔與限動圖。排程總覽：店內多位專員共用排程畫布，管理插單、休假與設備，不對外開放。即時空檔＋排程：兩者合一並自動連動，畫布排了預約，客人看到的空檔就自動扣掉。</p>
+        </div>
+        <div>
+          <b class="text-brand-900">Q7：先買「Sibyl 品牌名片（買斷版）」，未來想升級「課程預約分潤（進階版）」資料會保留嗎？</b>
           <p class="text-brand-400">會的！兩者共用同一套雲端主檔結構，升級開通進階版後，原本的品牌頭像、色系、輪播圖與簡介都會完整保留接續。</p>
         </div>
       </div>

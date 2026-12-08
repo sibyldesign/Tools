@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sibyl 空檔生圖</title>
+  <title>Sibyl 即時空檔＋排程</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -627,7 +627,7 @@
     //   overview = 排程總覽獨立版（只有店內畫布，需 PIN）
     //   slot     = 空檔生圖獨立版（手動釋出空檔 + 限動圖，不讀預約）
     // =========================================================
-    const TOOL_MODE = 'slot';
+    const TOOL_MODE = 'suite';
     const MODE_CONFIG = {
       suite:    { title: 'Sibyl 即時空檔＋排程',    sub: '即時剩餘空檔 · 線上預約', feedback: '07. Sibyl 即時空檔＋排程', client: true,  deduct: true,  slotKey: 'slotSettings',       legacyWrite: true,  firstTab: 'canvas', storageKey: 'suite' },
       overview: { title: 'Sibyl 排程總覽',         sub: '全日排程席位防撞畫布',     feedback: '05. 全日排程席位防撞', client: false, canvasPublic: true, deduct: true,  slotKey: 'slotSettings',       legacyWrite: false, firstTab: 'canvas', storageKey: 'overview' },

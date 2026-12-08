@@ -150,6 +150,7 @@
               <option value="loyalty">[美業-04] Sibyl VIP會員存摺 (loyalty.html)</option>
               <option value="overview">[美業-05] Sibyl 排程總覽 (overview.html)</option>
               <option value="contract">[美業-06] Sibyl 數位契約 (contract.html)</option>
+              <option value="schedule_slot">[美業-07] Sibyl 即時空檔＋排程 (schedule_slot.html)</option>
               <option value="intro_basic">[品牌-01] Sibyl 品牌名片 (intro.html)</option>
               <option value="intro_pro">[品牌-02] Sibyl 課程預約分潤 (intro_pro.html)</option>
               <option value="stall_go">[出攤-01] Sibyl 出攤排程 (go.html)</option>
@@ -356,6 +357,7 @@
       { id: "loyalty", name: "[美業-04] Sibyl VIP會員存摺", file: "loyalty.html" },
       { id: "overview", name: "[美業-05] Sibyl 排程總覽", file: "overview.html" },
       { id: "contract", name: "[美業-06] Sibyl 數位契約", file: "contract.html" },
+      { id: "schedule_slot", name: "[美業-07] Sibyl 即時空檔＋排程", file: "schedule_slot.html" },
       { id: "intro_basic", name: "[品牌-01] Sibyl 品牌名片", file: "intro.html" },
       { id: "intro_pro", name: "[品牌-02] Sibyl 課程預約分潤", file: "intro_pro.html", adminFile: "intro_pro.html", adminParam: "&admin=1" },
       { id: "stall_go", name: "[出攤-01] Sibyl 出攤排程", file: "go.html" },
@@ -542,7 +544,8 @@
     }
 
     let cardPinMap = {};
-    function genPin_() { let p; do { p = String(Math.floor(1000 + Math.random() * 9000)); } while (p === '8888'); return p; }
+    // 預設管理密碼一律為 8888；業主改過的密碼會以品牌名片為準顯示在這裡
+    function genPin_() { return '8888'; }
     async function loadCardPins_() {
       const r = await sbFetch_('pro_cards?select=slug,admin_pin,expires_at,subscription_log', 'GET');
       cardPinMap = {};
@@ -787,7 +790,7 @@
             </div>
 
             <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 flex items-center justify-between text-xs">
-              <span class="font-bold text-amber-950">通用管理密碼 PIN：<code class="px-2 py-0.5 bg-white border border-amber-300 rounded font-mono font-black text-amber-800 text-sm">${s.plan_status === 'pending' ? '確認收款並一鍵開通後才生效' : ((pinShown_(s) || '未設定') + (pinMismatch_(s) ? ' ⚠ 與品牌名片不一致，請按修改密碼統一' : ''))}</code></span>
+              <span class="font-bold text-amber-950">通用管理密碼 PIN：<code class="px-2 py-0.5 bg-white border border-amber-300 rounded font-mono font-black text-amber-800 text-sm">${s.plan_status === 'pending' ? '開通後預設為 8888' : ((pinShown_(s) || '未設定') + (pinMismatch_(s) ? ' ⚠ 與品牌名片不一致，請按修改密碼統一' : ''))}</code></span>
               <div class="text-[11px] text-stone-600 w-full">訂閱到期：<b>${expiryText_(s)}</b>｜${renewStatus_(s)}
                 <button type="button" onclick="setSubscriptionExpiry_('${s.id}', 'set')" class="ml-2 text-blue-600 underline font-bold">設定到期日</button>
                 <button type="button" onclick="setSubscriptionExpiry_('${s.id}', 'extend')" class="ml-2 text-blue-600 underline font-bold">續期一個月</button></div>
@@ -861,7 +864,7 @@
 
     // 品牌名片／分潤：已存在就只更新方案欄位（保留品牌內容、管理密碼與既有資料），不存在才建立
     async function applyProCardPlan_(slug, row, isPro, expiresAt) {
-      const good = p => (p && String(p) !== '8888') ? String(p) : null;
+      const good = p => (p ? String(p) : null);
       const get = await sbFetch_(`pro_cards?slug=eq.${encodeURIComponent(slug)}&select=id,admin_pin,owner_email`, 'GET');
       if (!get.ok) throw new Error('讀取品牌名片失敗 HTTP ' + get.status);
       const exist = Array.isArray(get.data) && get.data[0];
@@ -941,7 +944,7 @@
           return;
         }
 
-        if (!s.admin_pin || s.admin_pin === '8888') s.admin_pin = genPin_();
+        s.admin_pin = genPin_(); // 待開通時的臨時密碼從未交給客人，開通時統一設為預設 8888
         const upd = await sbFetch_(`tool_stores?id=eq.${s.id}`, 'PATCH', { plan_status: 'active', is_active: true, admin_pin: s.admin_pin }, { "Prefer": "return=minimal" });
         if (!upd.ok) throw new Error('更新開通紀錄失敗 HTTP ' + upd.status);
         if (hasIntro) {
@@ -1055,7 +1058,6 @@
         inputValidator: fieldKey === 'admin_pin' ? (v) => {
           const t = (v || '').trim();
           if (!/^\d{4,8}$/.test(t)) return '請輸入 4–8 位數字';
-          if (t === '8888') return '8888 為預設密碼，請改用其他密碼';
           return null;
         } : undefined
       });
@@ -1095,7 +1097,7 @@
             <div><label class="font-bold">電子信箱 *：</label><input id="modal-email" class="swal2-input text-xs" placeholder="owner@gmail.com"></div>
             <div><label class="font-bold">實收金額 (NT$)：</label><input id="modal-paid" type="number" class="swal2-input text-xs font-mono" value="680"></div>
             <div class="pt-1"><label class="font-bold">開通的工具（至少勾一個）*：</label>
-              <div class="grid grid-cols-2 gap-x-3 mt-1 p-2 rounded-xl border border-[#EBE5DF] bg-white"><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="slot"> 空檔生圖</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="pos"> 極簡收銀</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="quote"> 報價試算</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="loyalty"> VIP會員存摺</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="overview"> 排程總覽</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="contract"> 數位契約</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="intro_basic"> 品牌名片</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="intro_pro"> 課程預約分潤</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="stall_go"> 出攤排程</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="stall_cash"> 出攤POS</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="ins_card"> 顧問名片</label></div></div>
+              <div class="grid grid-cols-2 gap-x-3 mt-1 p-2 rounded-xl border border-[#EBE5DF] bg-white"><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="slot"> 空檔生圖</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="pos"> 極簡收銀</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="quote"> 報價試算</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="loyalty"> VIP會員存摺</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="overview"> 排程總覽</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="contract"> 數位契約</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="schedule_slot"> 即時空檔＋排程</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="intro_basic"> 品牌名片</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="intro_pro"> 課程預約分潤</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="stall_go"> 出攤排程</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="stall_cash"> 出攤POS</label><label class="flex items-center gap-2 py-1"><input type="checkbox" class="modal-tool" value="ins_card"> 顧問名片</label></div></div>
           </div>
         `,
         showCancelButton: true,
@@ -1244,7 +1246,7 @@
     // 與總系統 GAS 的對照規則保持一致：貨號優先，其次用品名關鍵字
     const SHOP_TOOL_SKU_MAP = {}; // 例："你的貨號": ["slot","quote"]
     const SHOP_TOOL_KEYWORDS = {
-      slot: ["空檔生圖"], pos: ["極簡收銀"], quote: ["報價試算"], loyalty: ["會員存摺"], overview: ["排程總覽"], contract: ["數位契約"],
+      slot: ["空檔生圖"], pos: ["極簡收銀"], quote: ["報價試算"], loyalty: ["會員存摺"], overview: ["排程總覽"], contract: ["數位契約"], schedule_slot: ["即時空檔"],
       intro_basic: ["品牌名片"], intro_pro: ["課程預約分潤"], stall_go: ["出攤排程"], stall_cash: ["出攤POS", "出攤 POS"], ins_card: ["顧問名片"]
     };
     let shopOrders = [], shopStores = [], shopCurrentStore = "sibyl", shopFilter = "all", shopVisible = 20;
@@ -1380,7 +1382,7 @@
       const store = allToolStores.find(s => String(s.id) === String(sid)); if (!store) return;
       const upd = await fetch(`${SUPABASE_URL}/rest/v1/tool_stores?id=eq.${encodeURIComponent(store.id)}`, {
         method: "PATCH", headers: shopHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
-        body: JSON.stringify({ plan_status: "active", is_active: true, purchased_tools: toolIds, total_paid: Number(o.grand_total || 0), admin_pin: (store.admin_pin && store.admin_pin !== "8888") ? store.admin_pin : (store.admin_pin = genPin_()) })
+        body: JSON.stringify({ plan_status: "active", is_active: true, purchased_tools: toolIds, total_paid: Number(o.grand_total || 0), admin_pin: (store.admin_pin = genPin_()) })
       });
       if (!upd.ok) return Swal.fire("開通失敗", `HTTP ${upd.status}，請稍後再試或檢查資料表權限`, "error");
       if (toolIds.includes("intro_basic") || toolIds.includes("intro_pro")) {

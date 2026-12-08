@@ -795,6 +795,8 @@
                     if (data.carousel_items?.length) state.carouselItems = data.carousel_items;
                     if (data.social_links?.length) state.socialLinks = data.social_links;
                     if (data.sales_modules) Object.assign(state, data.sales_modules);
+                    // 場次以資料庫為準：沒有存過場次就是沒有，不顯示內建示範日期
+                    if (!Array.isArray(data.sales_modules?.schedules)) state.schedules = [];
                     state.adminPin = data.admin_pin || '';
                 }
             }
@@ -1503,6 +1505,7 @@
                     social_links: state.socialLinks,
                     admin_pin: state.adminPin,
                     sales_modules: {
+                        schedules: state.schedules,
                         titles: state.titles,
                         enableStats: state.enableStats,
                         stats: state.stats,

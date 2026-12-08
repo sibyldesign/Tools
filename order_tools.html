@@ -1464,6 +1464,15 @@
       return token;
     }
 
+    async function checkToolPaidSafe_(email, phone) {
+      try {
+        const r = await fetch("https://script.google.com/macros/s/AKfycbxnR6FWbp729CAom_b4L5K9zLecQkN5g8gVSiXEU3NT-1vY5cgimwSU4K8wiXu1UsM/exec", { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "checkToolPaid", email: email, phone: phone }) });
+        const j = await r.json();
+        if (j && j.success) return j;
+      } catch (e) {}
+      return { paid: false };
+    }
+
     async function submitToolsOrder() {
       const keys = Object.keys(cart);
       if (keys.length === 0) return Swal.fire('請先挑選您想選購的 Sibyl 數位工具', '', 'warning');
@@ -1590,10 +1599,12 @@
         if (el) el.value = '';
       });
 
+      const paidInfo = await checkToolPaidSafe_(email, phone);
+      const paidNotice = paidInfo.paid ? `<div class="text-left text-xs p-3 mb-2 bg-rose-50 border border-rose-300 rounded-xl text-rose-900 space-y-1"><div class="font-bold">⚠️ 此信箱或手機已有付款紀錄（${paidInfo.count} 筆，共 NT$ ${Number(paidInfo.total).toLocaleString()}）</div><div>請勿重複付款。若要加購其他工具，請先到官方 LINE（@480kqjoj）告知，我們會人工核對。</div></div>` : '';
       Swal.fire({
         title: '開通資料已送出！',
         html: `
-          <div class="text-left text-xs bg-brand-50 p-4 rounded-2xl border border-brand-200 space-y-3 leading-relaxed">
+          ${paidNotice}<div class="text-left text-xs bg-brand-50 p-4 rounded-2xl border border-brand-200 space-y-3 leading-relaxed">
             <div class="p-3 bg-amber-50 border border-amber-300 rounded-xl text-amber-950 space-y-1">
               <div class="font-bold text-rose-700"><i class="fa-solid fa-circle-exclamation"></i> 下一步：到商城付款</div>
               <div>請在商城選購：<b>${escapeHtml(itemsList)}</b></div>

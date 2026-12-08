@@ -95,7 +95,7 @@
         }
         .folder-tab.inactive:hover { transform: translateY(1px); opacity: 1; }
 
-        /* 月曆格子懸停與點擊3D 微互動 */
+        /* 月曆格子懸停與點擊 3D 微互動 */
         .cal-day-btn { transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
         .cal-day-available:hover {
             transform: translateY(-3px) scale(1.06);
@@ -128,7 +128,10 @@
             from { transform: translateY(100%); opacity: 0.5; }
             to { transform: translateY(0); opacity: 1; }
         }
-    </style>
+    
+input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
+
+</style>
 </head>
 <body class="min-h-screen flex flex-col items-center relative">
 
@@ -439,37 +442,37 @@
             <!-- TAB 2: 全站所有區塊大標題自訂 -->
             <div id="tab-titles" class="admin-tab-content hidden space-y-4">
                 <div class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
-                    <h4 class="text-xs font-bold text-stone-700">自訂前台各區塊標題與按鈕文字</h4>
+                    <h4 class="text-xs font-bold text-stone-700">前台各區塊的標題文字</h4><p class="text-[11px] text-stone-500 leading-relaxed">這一頁是修改「客人打開您的頁面時，每個區塊最上面的標題」。留空就使用預設文字。改完請按右上角「儲存並更新前台」。</p>
                     <div>
-                        <label class="block text-[11px] text-stone-500 mb-1">頂部狀態膠囊文字</label>
+                        <label class="block text-[11px] text-stone-500 mb-1">頂部小標籤（頁面最上方的小字）</label>
                         <input type="text" id="titleTopBadge" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-stone-500 mb-1">輪播圖區塊標題</label>
+                        <label class="block text-[11px] text-stone-500 mb-1">作品輪播區標題（課程照片輪播上方）</label>
                         <input type="text" id="titleCarousel" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-stone-500 mb-1">痛點檢核區塊標題</label>
+                        <label class="block text-[11px] text-stone-500 mb-1">困擾檢核區標題（列出客人常見困擾那一區）</label>
                         <input type="text" id="titlePain" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-stone-500 mb-1">Before & After 區塊標題</label>
+                        <label class="block text-[11px] text-stone-500 mb-1">前後對比區標題（服務前後的成果）</label>
                         <input type="text" id="titleBa" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-stone-500 mb-1">資料夾課程與服務目錄標題</label>
+                        <label class="block text-[11px] text-stone-500 mb-1">課程與服務項目區標題（客人可勾選的清單）</label>
                         <input type="text" id="titleFolder" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-stone-500 mb-1">空檔日曆區塊標題</label>
+                        <label class="block text-[11px] text-stone-500 mb-1">預約日曆區標題（可預約日期那一區）</label>
                         <input type="text" id="titleCalendar" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-stone-500 mb-1">預約私訊按鈕文字</label>
+                        <label class="block text-[11px] text-stone-500 mb-1">預約按鈕文字（選好時段後出現的按鈕）</label>
                         <input type="text" id="titleBookBtn" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-stone-500 mb-1">常見問題區塊標題</label>
+                        <label class="block text-[11px] text-stone-500 mb-1">常見問題區標題</label>
                         <input type="text" id="titleFaq" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
                     </div>
                 </div>
@@ -480,7 +483,7 @@
                 <!-- 3格數據成果牆 -->
                 <div class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h4 class="text-xs font-bold text-stone-700">1. 數據成果牆（3 格）</h4>
+                        <h4 class="text-xs font-bold text-stone-700">數據成果區（3 格數字）</h4>
                         <label class="flex items-center gap-1.5 text-xs"><input type="checkbox" id="enableStats"> 顯示此區塊</label>
                     </div>
                     <div id="adminStatsInputs" class="space-y-2"></div>
@@ -489,7 +492,7 @@
                 <!-- 痛點共鳴檢核 -->
                 <div class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h4 class="text-xs font-bold text-stone-700">2. 痛點共鳴檢核清單（每行一項）</h4>
+                        <h4 class="text-xs font-bold text-stone-700">困擾檢核清單（每行一項）</h4>
                         <label class="flex items-center gap-1.5 text-xs"><input type="checkbox" id="enablePain"> 顯示此區塊</label>
                     </div>
                     <textarea id="editPainText" rows="4" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs" placeholder="每行輸入一個痛點描述..."></textarea>
@@ -498,7 +501,7 @@
                 <!-- Before & After 轉變 -->
                 <div class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h4 class="text-xs font-bold text-stone-700">3. 服務前後真實蛻變對比</h4>
+                        <h4 class="text-xs font-bold text-stone-700">前後對比區</h4>
                         <label class="flex items-center gap-1.5 text-xs"><input type="checkbox" id="enableBa"> 顯示此區塊</label>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
@@ -518,7 +521,7 @@
             <div id="tab-folder" class="admin-tab-content hidden space-y-4">
                 <div class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h4 class="text-xs font-bold text-stone-700">1. 資料夾上方凸起標籤管理</h4>
+                        <h4 class="text-xs font-bold text-stone-700">課程分類標籤</h4>
                         <label class="flex items-center gap-1.5 text-xs"><input type="checkbox" id="enableFolder"> 顯示資料夾區</label>
                     </div>
                     <div class="flex gap-2">
@@ -529,7 +532,7 @@
                 </div>
 
                 <div class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
-                    <h4 class="text-xs font-bold text-stone-700">2. 新增服務或課程介紹卡片</h4>
+                    <h4 class="text-xs font-bold text-stone-700">新增服務或課程卡片</h4>
                     <select id="newItemTabSelect" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white"></select>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="newItemTitle" placeholder="項目名稱" class="px-3 py-2 rounded-xl border border-stone-200 text-xs">
@@ -597,12 +600,12 @@
             <div id="tab-schedule" class="admin-tab-content hidden space-y-4">
                 <div class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
                     <h4 class="text-xs font-bold text-stone-700">新增可預約日期與空檔</h4>
-                    <input type="date" id="newSlotDate" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+                    <div><label class="block text-[11px] text-stone-500 mb-1">上課日期（點選月曆）</label><input type="hidden" id="newSlotDate"><div id="newSlotDate_host" class="p-3 rounded-xl border border-stone-200 bg-white"></div></div>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="time" id="newSlotStart" value="10:00" class="px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white">
-                        <input type="time" id="newSlotEnd" value="12:00" class="px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+                        <div><label class="block text-[11px] text-stone-500 mb-1">開始時間</label><select id="newSlotStart" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white"><option value="00:00">00:00</option><option value="00:30">00:30</option><option value="01:00">01:00</option><option value="01:30">01:30</option><option value="02:00">02:00</option><option value="02:30">02:30</option><option value="03:00">03:00</option><option value="03:30">03:30</option><option value="04:00">04:00</option><option value="04:30">04:30</option><option value="05:00">05:00</option><option value="05:30">05:30</option><option value="06:00">06:00</option><option value="06:30">06:30</option><option value="07:00">07:00</option><option value="07:30">07:30</option><option value="08:00">08:00</option><option value="08:30">08:30</option><option value="09:00">09:00</option><option value="09:30">09:30</option><option value="10:00" selected>10:00</option><option value="10:30">10:30</option><option value="11:00">11:00</option><option value="11:30">11:30</option><option value="12:00">12:00</option><option value="12:30">12:30</option><option value="13:00">13:00</option><option value="13:30">13:30</option><option value="14:00">14:00</option><option value="14:30">14:30</option><option value="15:00">15:00</option><option value="15:30">15:30</option><option value="16:00">16:00</option><option value="16:30">16:30</option><option value="17:00">17:00</option><option value="17:30">17:30</option><option value="18:00">18:00</option><option value="18:30">18:30</option><option value="19:00">19:00</option><option value="19:30">19:30</option><option value="20:00">20:00</option><option value="20:30">20:30</option><option value="21:00">21:00</option><option value="21:30">21:30</option><option value="22:00">22:00</option><option value="22:30">22:30</option><option value="23:00">23:00</option><option value="23:30">23:30</option></select></div>
+                        <div><label class="block text-[11px] text-stone-500 mb-1">結束時間</label><select id="newSlotEnd" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white"><option value="00:00">00:00</option><option value="00:30">00:30</option><option value="01:00">01:00</option><option value="01:30">01:30</option><option value="02:00">02:00</option><option value="02:30">02:30</option><option value="03:00">03:00</option><option value="03:30">03:30</option><option value="04:00">04:00</option><option value="04:30">04:30</option><option value="05:00">05:00</option><option value="05:30">05:30</option><option value="06:00">06:00</option><option value="06:30">06:30</option><option value="07:00">07:00</option><option value="07:30">07:30</option><option value="08:00">08:00</option><option value="08:30">08:30</option><option value="09:00">09:00</option><option value="09:30">09:30</option><option value="10:00">10:00</option><option value="10:30">10:30</option><option value="11:00">11:00</option><option value="11:30">11:30</option><option value="12:00" selected>12:00</option><option value="12:30">12:30</option><option value="13:00">13:00</option><option value="13:30">13:30</option><option value="14:00">14:00</option><option value="14:30">14:30</option><option value="15:00">15:00</option><option value="15:30">15:30</option><option value="16:00">16:00</option><option value="16:30">16:30</option><option value="17:00">17:00</option><option value="17:30">17:30</option><option value="18:00">18:00</option><option value="18:30">18:30</option><option value="19:00">19:00</option><option value="19:30">19:30</option><option value="20:00">20:00</option><option value="20:30">20:30</option><option value="21:00">21:00</option><option value="21:30">21:30</option><option value="22:00">22:00</option><option value="22:30">22:30</option><option value="23:00">23:00</option><option value="23:30">23:30</option></select></div>
                     </div>
-                    <input type="text" id="newSlotNote" placeholder="備註標籤（如：一對一諮詢空檔）" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
+                    <div><label class="block text-[11px] text-stone-500 mb-1">備註（前台顯示在時段旁，例：一對一諮詢空檔）</label><input type="text" id="newSlotNote" placeholder="可留空" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs"></div>
                     <button onclick="addScheduleSlot()" class="w-full py-2 rounded-xl bg-stone-800 text-white text-xs font-medium">加入此時段</button>
                 </div>
                 <div id="adminScheduleList" class="space-y-2"></div>
@@ -686,13 +689,13 @@
         };
 
         let state = {
-            adminPin: '',
+            adminPin: '8888',
             themeColor: 'oat_brown',
             avatarUrl: '',
             brandName: '沐光療癒與品牌空間',
             tagline: '一對一深度諮詢 · 客製化療癒與工作坊',
             bio: '陪伴每位來到這裡的妳，清理內在雜訊、找回生活與事業的清晰節奏。\n下方可切換資料夾瀏覽服務項目，或點選日曆查看本月可約空檔。',
-            lineUrl: 'https://line.me',
+            lineUrl: '',
             // 可自訂的全站標題文字
             titles: {
                 topBadge: '開放預約與檔期查詢',
@@ -797,7 +800,11 @@
                     if (data.sales_modules) Object.assign(state, data.sales_modules);
                     // 場次以資料庫為準：沒有存過場次就是沒有，不顯示內建示範日期
                     if (!Array.isArray(data.sales_modules?.schedules)) state.schedules = [];
-                    state.adminPin = data.admin_pin || '';
+                    state.adminPin = data.admin_pin || '8888';
+                } else {
+                    // 範本頁（尚無開通資料）預設密碼 8888
+                    pinLoaded = true;
+                    state.adminPin = '8888';
                 }
             }
 
@@ -1456,7 +1463,6 @@
             state.lineUrl = document.getElementById('editLineUrl').value.trim();
             const pinVal = document.getElementById('editAdminPin').value.trim();
             if (pinVal && !/^\d{4,8}$/.test(pinVal)) return alert('管理密碼請輸入 4–8 位數字');
-            if (pinVal === '8888') return alert('8888 為預設密碼，請改用其他密碼');
             state.adminPin = pinVal || state.adminPin;
             if (!state.adminPin) return alert('無法讀取目前的管理密碼，請重新整理後再儲存');
 
@@ -1535,6 +1541,86 @@
         }
 
         initApp();
-    </script>
+    
+// 「前往私訊確認預約」：先複製預約內容（同步執行，避免彈出視窗被擋），再開啟 LINE
+function fallbackCopy_(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+}
+function triggerLineBooking(msg) {
+  const old = document.getElementById('lineGuideModal');
+  if (old) old.remove();
+  const url = (state.lineUrl || '').trim();
+  const wrap = document.createElement('div');
+  wrap.id = 'lineGuideModal';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(41,37,36,.45);display:flex;align-items:center;justify-content:center;padding:20px;';
+  wrap.innerHTML = '<div style="background:#fff;border-radius:24px;max-width:420px;width:100%;padding:22px;font-size:13px;color:#292524;line-height:1.6;box-shadow:0 20px 40px rgba(0,0,0,.18);">'
+    + '<h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">前往官方 LINE 確認預約</h3>'
+    + '<p style="color:#78716c;font-size:12px;margin-bottom:12px;">請先複製下方預約內容，再前往官方 LINE 貼上送出。</p>'
+    + '<textarea readonly id="lineGuideText" style="width:100%;height:150px;border:1px solid #e7e5e4;border-radius:14px;padding:10px;font-size:12px;"></textarea>'
+    + '<button id="lineGuideCopy" style="margin-top:10px;width:100%;padding:10px;border-radius:14px;border:1px solid #d6d3d1;background:#fff;font-weight:600;">複製預約內容</button>'
+    + '<a id="lineGuideGo" target="_blank" rel="noopener" style="display:block;margin-top:8px;text-align:center;padding:10px;border-radius:14px;background:#8C7355;color:#fff;font-weight:700;text-decoration:none;">前往官方 LINE</a>'
+    + (url ? '' : '<p style="color:#b45309;font-size:12px;margin-top:10px;">老師尚未設定官方 LINE 網址，請複製內容後，透過其他方式聯繫老師。</p>')
+    + '<button id="lineGuideClose" style="margin-top:10px;width:100%;padding:8px;color:#78716c;font-size:12px;">關閉</button>'
+    + '</div>';
+  document.body.appendChild(wrap);
+  const txt = wrap.querySelector('#lineGuideText');
+  txt.value = msg;
+  const go = wrap.querySelector('#lineGuideGo');
+  if (url) go.href = url; else { go.removeAttribute('href'); go.style.opacity = '.4'; go.style.pointerEvents = 'none'; }
+  wrap.querySelector('#lineGuideCopy').onclick = (e) => { fallbackCopy_(msg); e.target.textContent = '已複製，可以前往 LINE 了'; };
+  go.onclick = () => { fallbackCopy_(msg); };
+  wrap.querySelector('#lineGuideClose').onclick = () => wrap.remove();
+  wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
+}
+
+// ===== 共用：月曆選日（取代瀏覽器原生日期彈出視窗）=====
+const DP = {};
+function dpTodayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function dpMount(inputId) {
+  const now = new Date();
+  DP[inputId] = { y: now.getFullYear(), m: now.getMonth(), v: '' };
+  dpRender(inputId);
+}
+function dpRender(inputId) {
+  const st = DP[inputId];
+  const host = document.getElementById(inputId + '_host');
+  if (!st || !host) return;
+  const first = new Date(st.y, st.m, 1).getDay();
+  const days = new Date(st.y, st.m + 1, 0).getDate();
+  const today = dpTodayStr();
+  let h = '<div class="flex items-center justify-between mb-2">'
+    + `<button type="button" onclick="dpMove('${inputId}',-1)" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-stone-600">‹</button>`
+    + `<span class="text-xs font-bold text-stone-800">${st.y} 年 ${st.m + 1} 月</span>`
+    + `<button type="button" onclick="dpMove('${inputId}',1)" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-stone-600">›</button></div>`;
+  h += '<div class="grid grid-cols-7 gap-1 text-center text-[11px] text-stone-400 mb-1">' + ['日','一','二','三','四','五','六'].map(x => `<span>${x}</span>`).join('') + '</div>';
+  h += '<div class="grid grid-cols-7 gap-1">';
+  for (let i = 0; i < first; i++) h += '<span></span>';
+  for (let d = 1; d <= days; d++) {
+    const ds = `${st.y}-${String(st.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const sel = ds === st.v, past = ds < today;
+    const cls = sel ? 'bg-stone-800 text-white font-bold' : past ? 'text-stone-300 cursor-not-allowed' : 'text-stone-700 hover:bg-stone-100';
+    h += `<button type="button" ${past ? 'disabled' : ''} onclick="dpPick('${inputId}','${ds}')" class="h-9 rounded-xl text-xs ${cls}">${d}</button>`;
+  }
+  h += '</div><p class="mt-2 text-[11px] text-stone-500">已選日期：<b class="text-stone-800">' + (st.v || '尚未選擇') + '</b></p>';
+  host.innerHTML = h;
+}
+function dpMove(inputId, delta) {
+  const st = DP[inputId];
+  st.m += delta;
+  if (st.m < 0) { st.m = 11; st.y--; }
+  if (st.m > 11) { st.m = 0; st.y++; }
+  dpRender(inputId);
+}
+function dpPick(inputId, ds) {
+  DP[inputId].v = ds;
+  document.getElementById(inputId).value = ds;
+  dpRender(inputId);
+}
+document.addEventListener('DOMContentLoaded', () => { dpMount('newSlotDate'); dpMount('__none__'); });
+</script>
 </body>
 </html>

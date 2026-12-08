@@ -678,6 +678,7 @@
                   <div class="text-gray-600">手機：<b>${s.owner_phone || '未填'}</b> ｜ 信箱：<b>${s.owner_email || '未填'}</b> ｜ LINE：<b>${s.owner_line_name || '未填'}</b></div>
                   <div class="text-[11px]"><b>專屬代碼：</b><span class="font-mono text-brand-700 font-bold">${s.store_slug || '未設定'}</span> ｜ ${superOrderTag(superOrderForTool(s))}</div>
                   <div class="text-brand-700 font-bold">選購項目：${tools} ｜ 應收金額：<span class="font-mono text-sm text-rose-700">NT$ ${Number(s.total_paid || 0).toLocaleString()}</span></div>
+                  ${(() => { const po = Array.isArray(s.paid_orders) ? s.paid_orders : []; if (!po.length) return '<div class="text-[11px] text-gray-500">尚無已付款訂單（應收為表單金額）</div>'; const seen = {}; const dup = new Set(); po.forEach(p => (p.tools || []).forEach(t => { if (seen[t]) dup.add(t); seen[t] = 1; })); const nm = k => TOOLS_CATALOG.find(t => t.id === k)?.name || k; return `<div class="text-[11px] space-y-0.5 bg-white/60 rounded-lg p-2 border border-amber-200">${po.map(p => `<div>• 訂單 <span class="font-mono">${p.order_id}</span>｜NT$ ${Number(p.amount || 0).toLocaleString()}｜${(p.tools || []).map(nm).join('、')}</div>`).join('')}${dup.size ? `<div class="text-rose-700 font-bold">⚠️ 疑似重複付款：${[...dup].map(nm).join('、')} 同時出現在多筆訂單，請到金流核對後再開通</div>` : ''}</div>`; })()}
                 </div>
                 <button type="button" onclick="activateStoreById('${s.id}')" class="px-4 py-2 bg-[#8C7355] hover:bg-[#7A6246] text-white text-xs font-bold rounded-xl transition shadow-xs shrink-0">
                   確認收款並一鍵開通

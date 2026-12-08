@@ -357,7 +357,7 @@
       { id: "overview", name: "[美業-05] Sibyl 排程總覽", file: "overview.html" },
       { id: "contract", name: "[美業-06] Sibyl 數位契約", file: "contract.html" },
       { id: "intro_basic", name: "[品牌-01] Sibyl 品牌名片", file: "intro.html" },
-      { id: "intro_pro", name: "[品牌-02] Sibyl 課程預約分潤", file: "intro_pro.html", adminFile: "intro_admin.html" },
+      { id: "intro_pro", name: "[品牌-02] Sibyl 課程預約分潤", file: "intro_pro.html", adminFile: "intro_pro.html", adminParam: "&admin=1" },
       { id: "stall_go", name: "[出攤-01] Sibyl 出攤排程", file: "go.html" },
       { id: "stall_cash", name: "[出攤-02] Sibyl 出攤POS", file: "cash.html" },
       { id: "ins_card", name: "[壽險-01] Sibyl 顧問名片", customUrl: "https://card.heysibyl.com/" }
@@ -544,9 +544,72 @@
     let cardPinMap = {};
     function genPin_() { let p; do { p = String(Math.floor(1000 + Math.random() * 9000)); } while (p === '8888'); return p; }
     async function loadCardPins_() {
-      const r = await sbFetch_('pro_cards?select=slug,admin_pin', 'GET');
+      const r = await sbFetch_('pro_cards?select=slug,admin_pin,expires_at,subscription_log', 'GET');
       cardPinMap = {};
-      if (r.ok && Array.isArray(r.data)) r.data.forEach(c => { cardPinMap[c.slug] = c.admin_pin; });
+      cardExpMap = {};
+      cardLogMap = {};
+      if (r.ok && Array.isArray(r.data)) r.data.forEach(c => { cardPinMap[c.slug] = c.admin_pin; cardExpMap[c.slug] = c.expires_at; cardLogMap[c.slug] = Array.isArray(c.subscription_log) ? c.subscription_log : []; });
+    }
+    let cardExpMap = {};
+    let cardLogMap = {};
+    // 本期是否已續：最近一筆續期紀錄，落在目前到期日前 31 天內（或之後）
+    function renewStatus_(s) {
+      const slug = s.store_slug || s.id;
+      const e = cardExpMap[slug];
+      const logs = (cardLogMap[slug] || []).filter(x => x.action === 'renew' || x.action === 'payuni_renew');
+      if (!e) return '未設定到期日';
+      const last = logs.slice().sort((a, b) => (a.at < b.at ? 1 : -1))[0];
+      const cycleStart = new Date(e).getTime() - 31 * 864e5;
+      if (last && new Date(last.at).getTime() >= cycleStart) return `本期已續（${new Date(last.at).toLocaleDateString('zh-TW')}，NT$ ${last.amount || 0}）`;
+      return '本期尚未續期';
+    }
+    async function appendLog_(slug, entry) {
+      const cur = cardLogMap[slug] || [];
+      const next = [...cur, entry];
+      const r = await sbFetch_(`pro_cards?slug=eq.${encodeURIComponent(slug)}`, 'PATCH', { subscription_log: next }, { "Prefer": "return=minimal" });
+      if (!r.ok) throw new Error('寫入續期紀錄失敗 HTTP ' + r.status);
+      cardLogMap[slug] = next;
+    }
+    function expiryText_(s) {
+      const e = cardExpMap[s.store_slug || s.id];
+      if (!e) return '未設定';
+      const d = new Date(e);
+      const left = Math.ceil((d - Date.now()) / 86400000);
+      return d.toLocaleDateString('zh-TW') + (left >= 0 ? `（剩 ${left} 天）` : `（已到期 ${-left} 天，已鎖定）`);
+    }
+    // 到期日當天 00:00（台灣時間）即鎖定；續期一個月會記錄「已續期」與金額
+    async function setSubscriptionExpiry_(id, mode) {
+      const s = allToolStores.find(x => x.id === id);
+      if (!s) return;
+      const slug = s.store_slug || s.id;
+      let base = cardExpMap[slug] ? new Date(cardExpMap[slug]) : new Date();
+      try {
+        if (mode === 'extend') {
+          const { value: amt, isConfirmed } = await Swal.fire({ title: '記錄續費', text: '本次收到的金額（NT$）', input: 'number', inputValue: 350, showCancelButton: true, confirmButtonText: '確認續期' });
+          if (!isConfirmed) return;
+          if (base < new Date()) base = new Date();
+          base.setMonth(base.getMonth() + 1);
+          await patchExpiry_(slug, base.toISOString(), null);
+          await appendLog_(slug, { action: 'renew', at: new Date().toISOString(), amount: Number(amt) || 0, expires_after: base.toISOString(), by: '總管' });
+          await Swal.fire('完成', '已續期一個月並記錄', 'success');
+          return loadToolsStores();
+        }
+        const { value: ymd, isConfirmed } = await Swal.fire({ title: '設定到期日', text: '到期日當天即鎖定（台灣時間 00:00）', input: 'text', inputValue: new Date(base.getTime() + 8 * 3600000).toISOString().slice(0, 10), inputPlaceholder: 'YYYY-MM-DD', showCancelButton: true, confirmButtonText: '儲存',
+          inputValidator: v => /^\d{4}-\d{2}-\d{2}$/.test((v || '').trim()) ? null : '請輸入 YYYY-MM-DD' });
+        if (!isConfirmed) return;
+        const iso = new Date(ymd.trim() + 'T00:00:00+08:00').toISOString();
+        await patchExpiry_(slug, iso, null);
+        await appendLog_(slug, { action: 'set_expiry', at: new Date().toISOString(), expires_after: iso, by: '總管' });
+        await Swal.fire('完成', '到期日已更新', 'success');
+        await loadToolsStores();
+      } catch (e) {
+        Swal.fire('操作失敗', e.message, 'error');
+      }
+    }
+    async function patchExpiry_(slug, iso, msg) {
+      const r = await sbFetch_(`pro_cards?slug=eq.${encodeURIComponent(slug)}`, 'PATCH', { expires_at: iso, is_active: true }, { "Prefer": "return=minimal" });
+      if (!r.ok) throw new Error('更新到期日失敗 HTTP ' + r.status);
+      cardExpMap[slug] = iso;
     }
     // 總管顯示的密碼：以品牌名片（客戶可能已自行修改）為準，沒有才用名冊
     function pinShown_(s) { return cardPinMap[s.store_slug || s.id] || s.admin_pin || ''; }
@@ -593,7 +656,7 @@
     function renderPendingOrdersZone() {
       const container = document.getElementById('pending-orders-container');
       if (!container) return;
-      const pendings = allToolStores.filter(s => s.plan_status === 'pending' || s.is_active === false);
+      const pendings = allToolStores.filter(s => s.plan_status === 'pending');
       if (pendings.length === 0) { container.innerHTML = ''; return; }
 
       container.innerHTML = `
@@ -616,11 +679,24 @@
                 <button type="button" onclick="activateStoreById('${s.id}')" class="px-4 py-2 bg-[#8C7355] hover:bg-[#7A6246] text-white text-xs font-bold rounded-xl transition shadow-xs shrink-0">
                   確認收款並一鍵開通
                 </button>
+                <button type="button" onclick="markStoreAbandoned('${s.id}')" class="px-3 py-2 bg-white border border-amber-300 text-amber-800 text-xs font-bold rounded-xl shrink-0">
+                  標記棄單（未付款）
+                </button>
               </div>`;
             }).join('')}
           </div>
         </div>
       `;
+    }
+
+    async function markStoreAbandoned(id) {
+      const s = allToolStores.find(x => x.id === id);
+      if (!s) return;
+      const ok = await Swal.fire({ title: '標記為棄單？', text: `「${s.store_name}」將移出待開通清單，資料保留。若之後客人付款，可在名冊重新開通。`, icon: 'question', showCancelButton: true, confirmButtonText: '標記棄單' });
+      if (!ok.isConfirmed) return;
+      const r = await sbFetch_(`tool_stores?id=eq.${id}`, 'PATCH', { plan_status: 'abandoned', is_active: false }, { "Prefer": "return=minimal" });
+      if (!r.ok) return Swal.fire('標記失敗', 'HTTP ' + r.status, 'error');
+      loadToolsStores();
     }
 
     function getToolFrontendUrl(toolObj, storeKey) {
@@ -652,7 +728,7 @@
       renderToolsPagination(totalPages);
 
       container.innerHTML = pagedStores.map(s => {
-        const isPending = (s.plan_status === 'pending' || s.is_active === false);
+        const isPending = s.plan_status === 'pending';
         const isLocked = (s.plan_status === 'locked');
         const tools = Array.isArray(s.purchased_tools) ? s.purchased_tools : [];
         const dateStr = s.created_at ? s.created_at.replace('T', ' ').substring(0, 16) : '未知';
@@ -663,7 +739,7 @@
           const toolObj = TOOLS_CATALOG.find(tc => tc.id === tKey);
           if (!toolObj) return '';
           const toolUrl = getToolFrontendUrl(toolObj, storeKey);
-          const adminUrl = toolObj.adminFile ? `https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}` : '';
+          const adminUrl = toolObj.adminFile ? `https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}${toolObj.adminParam || ''}` : '';
 
           return `
             <div class="p-2 bg-white rounded-xl border border-brand-200 text-[11px] mb-1.5 space-y-1">
@@ -691,6 +767,8 @@
         let statusBadge = '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-md">營運中</span>';
         if (isPending) statusBadge = '<span class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-md">待核對開通</span>';
         else if (isLocked) statusBadge = '<span class="px-2 py-0.5 bg-rose-100 text-rose-800 text-[10px] font-bold rounded-md">已鎖定</span>';
+        else if (s.plan_status === 'merged') statusBadge = '<span class="px-2 py-0.5 bg-stone-200 text-stone-700 text-[10px] font-bold rounded-md">已併入原店家</span>';
+        else if (s.plan_status === 'abandoned') statusBadge = '<span class="px-2 py-0.5 bg-stone-200 text-stone-700 text-[10px] font-bold rounded-md">已棄單</span>';
 
         return `
           <div class="p-4 ${isPending ? 'bg-amber-50/40 border-2 border-amber-300' : 'bg-brand-50/70 border border-brand-200'} rounded-3xl space-y-3 shadow-xs mb-3">
@@ -709,7 +787,10 @@
             </div>
 
             <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 flex items-center justify-between text-xs">
-              <span class="font-bold text-amber-950">通用管理密碼 PIN：<code class="px-2 py-0.5 bg-white border border-amber-300 rounded font-mono font-black text-amber-800 text-sm">${pinShown_(s) || '未設定'}${pinMismatch_(s) ? ' ⚠ 與品牌名片不一致，請按修改密碼統一' : ''}</code></span>
+              <span class="font-bold text-amber-950">通用管理密碼 PIN：<code class="px-2 py-0.5 bg-white border border-amber-300 rounded font-mono font-black text-amber-800 text-sm">${s.plan_status === 'pending' ? '確認收款並一鍵開通後才生效' : ((pinShown_(s) || '未設定') + (pinMismatch_(s) ? ' ⚠ 與品牌名片不一致，請按修改密碼統一' : ''))}</code></span>
+              <div class="text-[11px] text-stone-600 w-full">訂閱到期：<b>${expiryText_(s)}</b>｜${renewStatus_(s)}
+                <button type="button" onclick="setSubscriptionExpiry_('${s.id}', 'set')" class="ml-2 text-blue-600 underline font-bold">設定到期日</button>
+                <button type="button" onclick="setSubscriptionExpiry_('${s.id}', 'extend')" class="ml-2 text-blue-600 underline font-bold">續期一個月</button></div>
               <button type="button" onclick="editStoreFieldPrompt('${s.id}', 'admin_pin', '管理密碼', '${pinShown_(s)}')" class="text-blue-600 underline text-[11px] font-bold">修改密碼</button>
             </div>
 
@@ -732,7 +813,7 @@
               <div>
                 ${isPending
                   ? `<button type="button" onclick="activateStoreById('${s.id}')" class="px-3.5 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold text-xs">一鍵開通並寄信</button>`
-                  : `<button type="button" onclick="sendWelcomeActivationEmail('${s.id}')" class="px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-bold text-xs">補發開通信件</button>`}
+                  : (s.plan_status === 'merged' || s.plan_status === 'abandoned') ? '' : `<button type="button" onclick="sendWelcomeActivationEmail('${s.id}')" class="px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl font-bold text-xs">補發開通信件</button>`}
               </div>
               <div class="flex gap-1.5">
                 <button type="button" onclick="openModulesConfigModal('${s.id}')" class="px-3 py-1.5 bg-[#8C7355] text-white rounded-xl font-bold text-xs">模組配置</button>
@@ -755,7 +836,7 @@
         if (toolObj) {
           allText += `• ${toolObj.name}：\n  ${getToolFrontendUrl(toolObj, storeKey)}\n`;
           if (toolObj.adminFile) {
-            allText += `  管理後台：https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}\n`;
+            allText += `  管理後台：https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}${toolObj.adminParam || ''}\n`;
           }
         }
       });
@@ -803,6 +884,16 @@
     }
 
 
+    // 品牌分潤（月訂閱）到期日：首期扣款日 = 訂單建立當日，所以以訂單建立日起算一個月。
+    // 若訂單已超過一個月才開通，改從開通當日起算 30 天，避免開通即鎖定。
+    function proExpiryFrom_(row) {
+      const now = new Date();
+      const anchor = row && row.created_at ? new Date(row.created_at) : now;
+      const d = new Date(anchor);
+      d.setMonth(d.getMonth() + 1);
+      return (d > now ? d : new Date(now.getTime() + 30 * 864e5)).toISOString();
+    }
+
     async function activateStoreById(id) {
       const s = allToolStores.find(item => item.id === id);
       if (!s) return;
@@ -814,7 +905,7 @@
       const isUpgrade = !!base;
       const unionTools = isUpgrade ? [...new Set([...(base.purchased_tools || []), ...newTools])] : newTools;
       const isProAll = unionTools.includes('intro_pro');
-      const expiresAt = (hasIntro && isProAll) ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() : null;
+      const expiresAt = (hasIntro && isProAll) ? proExpiryFrom_(s) : null;
 
       const confirm = await Swal.fire({
         title: isUpgrade ? `確認升級【${base.store_name}】？` : `確認開通【${s.store_name}】？`,
@@ -892,7 +983,7 @@
         const url = getToolFrontendUrl(toolObj, storeKey);
         let line = `<div style="margin-bottom:5px;"><b>• ${toolObj.name}：</b><a href="${url}">${url}</a></div>`;
         if (toolObj.adminFile) {
-          line += `<div style="margin-bottom:8px;padding-left:12px;">↳ <b>獨立管理後台：</b><a href="https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}">https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}</a></div>`;
+          line += `<div style="margin-bottom:8px;padding-left:12px;">↳ <b>獨立管理後台：</b><a href="https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}${toolObj.adminParam || ''}">https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}${toolObj.adminParam || ''}</a></div>`;
         }
         return line;
       }).join('');
@@ -1223,7 +1314,7 @@
     function shopDigitalRows() {
       return shopOrders.filter(o => shopIsPaid(o)).map(o => ({ o, tools: shopOrderToolIds(o) })).filter(x => x.tools.length).map(x => {
         const active = allToolStores.find(s => s.plan_status === "active" && shopMatchContact(s, x.o) && x.tools.every(t => (s.purchased_tools || []).includes(t)));
-        const pending = allToolStores.filter(s => (s.plan_status === "pending" || s.is_active === false) && shopMatchContact(s, x.o));
+        const pending = allToolStores.filter(s => s.plan_status === "pending" && shopMatchContact(s, x.o));
         let status = "waiting", label = "待客戶補填開通資料";
         if (active) { status = "done"; label = "已開通"; }
         else if (pending.length) { status = "review"; label = "有開通資料・需人工開通（可能金額待核對）"; }
@@ -1272,7 +1363,7 @@
     async function manualActivateShopOrder(orderId) {
       const o = shopOrders.find(x => x.order_id === orderId); if (!o) return;
       const toolIds = shopOrderToolIds(o);
-      const pend = allToolStores.filter(s => s.plan_status === "pending" || s.is_active === false)
+      const pend = allToolStores.filter(s => s.plan_status === "pending")
         .sort((a, b) => (shopMatchContact(b, o) ? 1 : 0) - (shopMatchContact(a, o) ? 1 : 0));
       if (!pend.length) {
         return Swal.fire({ icon: "info", title: "目前沒有待開通的客戶資料", html: "請客戶到工具訂購頁填寫開通資料（信箱或手機與結帳相同），填完會自動開通；或用上方「客戶名冊」的「手動開通客戶」建立。" });
@@ -1294,7 +1385,7 @@
       if (!upd.ok) return Swal.fire("開通失敗", `HTTP ${upd.status}，請稍後再試或檢查資料表權限`, "error");
       if (toolIds.includes("intro_basic") || toolIds.includes("intro_pro")) {
         const isPro = toolIds.includes("intro_pro");
-        const exp = isPro ? new Date(Date.now() + 30 * 864e5).toISOString() : null;
+        const exp = isPro ? proExpiryFrom_(store) : null;
         const card = await applyProCardPlan_(store.store_slug || store.id, store, isPro, exp);
         if (card.pin !== store.admin_pin) {
           await sbFetch_(`tool_stores?id=eq.${store.id}`, 'PATCH', { admin_pin: card.pin }, { "Prefer": "return=minimal" });

@@ -438,11 +438,46 @@
             renderCoursesAdmin();
             renderSchedulesAdmin();
             renderSubscriptionPanel();
+            if (isCardLocked(currentCard)) {
+                const ov = document.createElement('div');
+                ov.id = 'lockOverlay';
+                ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center;padding:24px;';
+                ov.innerHTML = `<div style="max-width:380px;text-align:center;font-size:14px;line-height:1.7;color:#292524;">
+                    <p style="font-size:18px;font-weight:700;margin-bottom:8px;">訂閱已到期，功能已暫停</p>
+                    <p>續訂後即可解鎖。每月 NT$ ${PRO_MONTHLY_PRICE}，綁定後自動扣款。</p>
+                    <a href="${PAYUNI_SUBSCRIBE_URL}" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;padding:10px 18px;border-radius:12px;background:#292524;color:#fff;font-weight:700;text-decoration:none;">前往續訂（統一金流）</a>
+                    </div>`;
+                document.body.appendChild(ov);
+            }
             lucide.createIcons();
         }
 
         // 月訂閱扣款連結：統一金流（PAYUNi）每月扣款綁定網址，取得後填入這裡
-        const PAYUNI_SUBSCRIBE_URL = '';
+        const PAYUNI_SUBSCRIBE_URL = 'https://api.payuni.com.tw/api/period/U072882813/Tb2KSkz8LD3';
+        const FRONT_URL = 'https://tools.heysibyl.com/intro_pro.html';
+        function isCardLocked(card) {
+            if (!card || card.plan_type !== 'pro') return false;
+            if (card.is_active === false) return true;
+            return !!card.expires_at && new Date(card.expires_at) < new Date();
+        }
+        function fmtTime(iso) {
+            if (!iso) return '—';
+            return new Date(iso).toLocaleString('zh-TW', { hour12: false });
+        }
+        // 複製並依實際結果提示（不會在失敗時還顯示已複製）
+        async function copyToClipboard_(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                alert('專屬推廣連結已複製');
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                const ok = document.execCommand('copy');
+                ta.remove();
+                alert(ok ? '專屬推廣連結已複製' : '無法自動複製，請手動複製：\n' + text);
+            }
+        }
         const PRO_MONTHLY_PRICE = 350;
         function renderSubscriptionPanel() {
             const info = document.getElementById('subInfo');
@@ -494,6 +529,7 @@
                             <span class="font-mono font-bold text-stone-800">${o.booking_no} ｜ ${o.customer_name} (${o.customer_phone})</span>
                             ${statusBadge}
                         </div>
+                        <p class="text-stone-600">下單時間：${fmtTime(o.created_at)}</p>
                         <p class="text-stone-600">LINE 名稱：${o.customer_line} ${o.ref_code ? `｜ <span class="text-amber-700 font-semibold">推薦碼：${o.ref_code}</span>` : ''}</p>
                         <p class="text-stone-600">報名場次：${itemsText}</p>
                         <div class="flex items-center justify-between pt-2 border-t border-stone-100">
@@ -541,7 +577,7 @@
         // 2. 舊學員分潤看板渲染
         function renderAffiliates() {
             const tbody = document.getElementById('affiliatesTableBody');
-            const baseUrl = window.location.href.replace('admin.html', 'index.html').split('?')[0];
+            const baseUrl = FRONT_URL;
 
             tbody.innerHTML = affiliates.map(aff => {
                 const matchedOrders = orders.filter(o => o.ref_code === aff.ref_code && o.payment_status === 'verified');
@@ -552,13 +588,13 @@
                     ? matchedOrders.length * aff.commission_value
                     : 0;
                 const purchasedItems = matchedOrders.flatMap(o => (o.selected_items || []).map(i => i.course_title)).join(', ') || '尚無已核銷訂單';
-                const shareUrl = `${baseUrl}?id=${currentCard.slug}&ref=${aff.ref_code}`;
+                const shareUrl = `${baseUrl}?s=${encodeURIComponent(currentCard.slug)}&ref=${encodeURIComponent(aff.ref_code)}`;
 
                 return `
                     <tr>
                         <td class="py-3 font-bold">${aff.partner_name}<br><span class="text-[11px] font-normal text-stone-400">代碼：${aff.ref_code}</span></td>
                         <td class="py-3">
-                            <button onclick="navigator.clipboard.writeText('${shareUrl}'); alert('專屬推廣連結已複製')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-[11px] font-medium">
+                            <button data-copy="${shareUrl}" onclick="copyToClipboard_(this.dataset.copy)" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-[11px] font-medium">
                                 複製推廣連結
                             </button>
                         </td>

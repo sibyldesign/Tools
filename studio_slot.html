@@ -60,6 +60,16 @@
     /* 排程總覽獨立版：前台直接是排程畫布，其餘分頁需 PIN */
     body:not(.canvas-public) .pub-canvas-only { display: none !important; }
     body.canvas-public .hide-when-public { display: none !important; }
+    /* 排程總覽前台：畫布盡量滿版 */
+    body.canvas-public #admin-view { max-width: none; padding: 8px 10px 0; }
+    body.canvas-public #admin-view > * + * { margin-top: 8px; }
+    body.canvas-public #pane-canvas > section:first-child { padding: 8px 12px; border-radius: 1rem; }
+    body.canvas-public #pane-canvas > section:first-child > div + div { margin-top: 6px; padding-top: 6px; }
+    body.canvas-public .canvas-legend { display: none !important; }
+    body.canvas-public #gantt-root { border-radius: 1rem; }
+    body.canvas-public > footer { display: none; }
+    body.canvas-public { padding-bottom: 8px; }
+    body.canvas-public > header { padding-top: 6px; padding-bottom: 6px; }
   </style>
 </head>
 <body class="bg-brand-50 text-brand-900 antialiased min-h-screen pb-24 selection:bg-brand-200 select-none">
@@ -189,7 +199,7 @@
           </div>
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full" id="staff-filter-bar"></div>
         </div>
-        <div class="hidden lg:flex items-center gap-3 text-[10.5px] text-brand-500">
+        <div class="canvas-legend hidden lg:flex items-center gap-3 text-[10.5px] text-brand-500">
           <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-400"></span> Group A：靜置期可穿插<span data-only="suite">，不扣空檔</span></span>
           <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-[#8C7355]"></span> Group B：全程專屬<span data-only="suite">，會扣除前台空檔</span><span data-only="overview">，禁止重疊</span></span>
           <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-stone-300"></span> 專員休假 / 封鎖</span>
@@ -340,6 +350,11 @@
             <span class="text-[10px] text-brand-400">前台頁面與限動圖共用，點了立即預覽</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="theme-picker"></div>
+          <div class="p-3 mt-1 bg-amber-50/70 rounded-xl border border-amber-200 text-[10.5px] text-amber-900 leading-relaxed">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-600 mr-1"></i><b>想換成更有風格的畫面？</b>
+            建議先按「一鍵生成 9:16 IG 限動美圖」存圖，再把圖片丟進 AI 美圖工具（例如 ChatGPT、Gemini、Canva AI），描述想要的風格（如「法式花藝」「韓系奶油」「聖誕節」）請它重新設計。
+            <span class="text-amber-700">記得請 AI 保留日期與時段文字，發布前再核對一次時間是否正確。</span>
+          </div>
         </div>
         <div class="flex justify-center p-3 bg-stone-100 rounded-2xl overflow-hidden order-1 lg:order-2">
           <div id="story-export-node" class="story-canvas p-6 flex flex-col rounded-3xl shadow-xl select-none">
@@ -659,6 +674,8 @@
     let bookingsDb = [];
     let customerDb = {};
     let deletedBookingIds = [];
+    let cloudLoaded = false;   // 雲端門市是否已成功載入（未載入前不允許寫回，避免覆蓋）
+    let bookingsVersion = 0;   // 預約異動版本，用來快取日期索引
 
     // UI 狀態
     let ganttDate = todayStr();
@@ -766,9 +783,19 @@
     // =========================================================
     function isBlockingBooking(b) { return b.isOff === true || b.type !== 'Group_A'; }
 
+    // 依日期建立預約索引（大量資料時避免每格都掃全部預約）
+    let _idxCache = { ver: -1, len: -1, ref: null, map: null };
+    function bookingsOn(date) {
+      if (_idxCache.ver !== bookingsVersion || _idxCache.len !== bookingsDb.length || _idxCache.ref !== bookingsDb) {
+        const map = {};
+        bookingsDb.forEach(b => { (map[b.date] = map[b.date] || []).push(b); });
+        _idxCache = { ver: bookingsVersion, len: bookingsDb.length, ref: bookingsDb, map };
+      }
+      return _idxCache.map[date] || [];
+    }
     function staffBusy(staffId, date, startMin, endMin, excludeId) {
-      return bookingsDb.some(b => {
-        if (b.date !== date || b.staffId !== staffId || b.id === excludeId) return false;
+      return bookingsOn(date).some(b => {
+        if (b.staffId !== staffId || b.id === excludeId) return false;
         if (!isBlockingBooking(b)) return false;
         const bs = toMin(b.startTime);
         const be = bs + Number(b.durMins || 0);
@@ -872,12 +899,15 @@
         } catch (e) {}
       }
       try {
-        bookingsDb = JSON.parse(localStorage.getItem(LS('bookings')) || localStorage.getItem('overview_bookings_data') || '[]');
-        customerDb = JSON.parse(localStorage.getItem(LS('customers')) || localStorage.getItem('overview_customers_db') || '{}');
+        const legacyB = URL_STORE_PARAM ? null : localStorage.getItem('overview_bookings_data');
+        const legacyC = URL_STORE_PARAM ? null : localStorage.getItem('overview_customers_db');
+        bookingsDb = JSON.parse(localStorage.getItem(LS('bookings')) || legacyB || '[]');
+        customerDb = JSON.parse(localStorage.getItem(LS('customers')) || legacyC || '{}');
         deletedBookingIds = JSON.parse(localStorage.getItem(LS('deleted')) || '[]');
       } catch (e) { bookingsDb = []; customerDb = {}; deletedBookingIds = []; }
 
-      if (TOOL_MODE !== 'slot' && !localStorage.getItem(LS('bookings')) && !localStorage.getItem('overview_bookings_data')) {
+      // 示範資料只在「沒有帶店家代碼」的展示模式出現，絕不寫進正式店家
+      if (!URL_STORE_PARAM && TOOL_MODE !== 'slot' && !localStorage.getItem(LS('bookings')) && !localStorage.getItem('overview_bookings_data')) {
         const d = todayStr();
         bookingsDb = [
           { id: "b-demo1", date: d, staffId: "S01", startTime: "13:00", durMins: 60, custName: "林小美", custPhone: "0912345678", custLine: "May", serviceName: "美睫嫁接 120根", price: 1200, type: "Group_B", resource: "none", createdAt: nowLabel(), updatedAt: Date.now() },
@@ -930,8 +960,11 @@
     }
 
     // 本機示範資料：三個版本分開存放，互不干擾
-    function LS(k) { return `ss_${MODE.storageKey}_${k}`; }
+    // 本機快取依「版本 + 店家代碼」分開，同一台手機開兩家店也不會混到
+    const URL_STORE_PARAM = (() => { const q = new URLSearchParams(location.search); return (q.get('s') || q.get('store') || q.get('store_id') || '').trim(); })();
+    function LS(k) { return `ss_${MODE.storageKey}_${URL_STORE_PARAM || 'demo'}_${k}`; }
     function persistLocal() {
+      bookingsVersion++;
       try {
         localStorage.setItem(LS('config'), JSON.stringify({ staffList, serviceCatalog, storeResources, scheduleConfig, [MODE.slotKey]: slotSettings }));
         localStorage.setItem(LS('bookings'), JSON.stringify(bookingsDb));
@@ -960,16 +993,24 @@
     }
 
     async function fetchCloudSlotConfig() {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/tool_settings?store_id=eq.${currentStore.id}&select=*`, { headers: SB_HEADERS });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/tool_settings?store_id=eq.${currentStore.id}&select=*`, { headers: Object.assign({ "Cache-Control": "no-cache" }, SB_HEADERS) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);   // 讀取失敗 ≠ 沒有資料
       const data = await res.json();
-      return (Array.isArray(data) && data[0]) ? data[0] : null;
+      if (!Array.isArray(data)) throw new Error('雲端回傳格式異常');
+      return data[0] || null;
     }
 
     async function loadCloudSettings() {
       if (!isCloudStore()) return;
       try {
         const row = await fetchCloudSlotConfig();
-        if (!row) return;
+        if (!row) {
+          // 全新店家：雲端還沒有資料，從空白開始（不帶入任何示範或其他店的本機資料）
+          bookingsDb = []; customerDb = {}; deletedBookingIds = [];
+          cloudLoaded = true;
+          persistLocal();
+          return;
+        }
         const sc = row.slot_config || {};
         const ov = sc.overview_config;
         if (ov) applyConfigObject(ov);
@@ -980,15 +1021,18 @@
           if (TOOL_MODE === 'slot' && Object.values(slotSettings.manualSchedule || {}).some(a => a && a.length)) slotSettings.mode = 'manual';
         }
         normalizeSlotSettings();
-        if (ov && Array.isArray(ov.bookingsDb)) bookingsDb = ov.bookingsDb;
-        if (ov && ov.customerDb) customerDb = ov.customerDb;
-        if (ov && Array.isArray(ov.deletedBookingIds)) deletedBookingIds = ov.deletedBookingIds;
+        // 雲端是唯一真實資料：沒有就是空的（不沿用本機快取或示範資料）
+        bookingsDb = (ov && Array.isArray(ov.bookingsDb)) ? ov.bookingsDb : [];
+        customerDb = (ov && ov.customerDb && typeof ov.customerDb === 'object') ? ov.customerDb : {};
+        deletedBookingIds = (ov && Array.isArray(ov.deletedBookingIds)) ? ov.deletedBookingIds : [];
+        cloudLoaded = true;
         if (row.store_pin) currentStore.admin_pin = row.store_pin;
         normalizeBookings();
         rebuildCustomersFromBookings();
         persistLocal();
       } catch (e) {
         console.error("載入排程設定失敗:", e);
+        setTimeout(() => Swal.fire({ toast: true, position: 'top', icon: 'warning', title: '暫時連不上雲端，目前顯示的可能不是最新資料', timer: 3500, showConfirmButton: false }), 600);
       }
     }
 
@@ -1019,54 +1063,78 @@
      * 統一的雲端儲存：讀取 → 合併多裝置預約（以 id 合併 + 刪除墓碑）→ 寫回
      * 也同步寫入舊版欄位，原本的空檔生圖連結不會壞掉
      */
-    async function saveAllToCloud({ silent = true } = {}) {
+    let saveChain = Promise.resolve();
+    /** 對外入口：同一頁的存檔排隊執行，避免連續操作時互相覆蓋 */
+    function saveAllToCloud(opts = {}) {
+      const run = saveChain.then(() => doSaveAllToCloud(opts));
+      saveChain = run.catch(() => {});
+      return run;
+    }
+
+    /**
+     * 雲端儲存：讀取最新 → 合併多裝置預約（以 id 合併 + 刪除墓碑）→ 寫回 → 再讀一次確認
+     * 確認時發現被別台同時寫入蓋掉，會自動重新合併再寫（最多 3 次）
+     * 讀不到雲端資料時直接中止，絕不用本機資料覆蓋雲端
+     */
+    async function doSaveAllToCloud({ silent = true } = {}) {
       persistLocal();
       if (!isCloudStore()) return true;
       try {
-        let existing = {};
-        try {
-          const row = await fetchCloudSlotConfig();
-          if (row && row.slot_config) existing = row.slot_config;
-        } catch (e) { console.warn("讀取既有設定失敗，直接寫入", e); }
+        if (!cloudLoaded) throw new Error('尚未成功載入雲端資料，為避免覆蓋已暫停同步，請重新整理頁面');
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          let row;
+          try { row = await fetchCloudSlotConfig(); }
+          catch (e) { throw new Error('無法讀取雲端最新資料，已暫停同步（資料仍保留在本機）'); }
+          const existing = (row && row.slot_config) ? row.slot_config : {};
 
-        const remoteOv = existing.overview_config || {};
-        deletedBookingIds = [...new Set([...(remoteOv.deletedBookingIds || []), ...deletedBookingIds])].slice(-1000);
-        bookingsDb = mergeBookingLists(remoteOv.bookingsDb, bookingsDb, deletedBookingIds);
-        customerDb = Object.assign({}, remoteOv.customerDb || {}, customerDb);
+          const remoteOv = existing.overview_config || {};
+          deletedBookingIds = [...new Set([...(remoteOv.deletedBookingIds || []), ...deletedBookingIds])].slice(-2000);
+          bookingsDb = mergeBookingLists(remoteOv.bookingsDb, bookingsDb, deletedBookingIds);
+          customerDb = Object.assign({}, remoteOv.customerDb || {}, customerDb);
+          bookingsVersion++;
 
-        existing.overview_config = Object.assign({}, remoteOv, {
-          staffList, serviceCatalog, storeResources, scheduleConfig,
-          [MODE.slotKey]: slotSettings,
-          bookingsDb, customerDb, deletedBookingIds
-        });
-        // 舊版空檔生圖相容欄位（排程總覽獨立版不動這些欄位）
-        if (MODE.legacyWrite) {
-          existing.startTime = scheduleConfig.startTime;
-          existing.endTime = scheduleConfig.endTime;
-          existing.interval = scheduleConfig.interval;
-          existing.weeklyOff = (scheduleConfig.weeklyOff || []).length ? scheduleConfig.weeklyOff[0] : -1;
-          existing.lineUrl = slotSettings.lineUrl;
-          existing.theme = slotSettings.theme;
-          existing.schedule = buildLegacySchedule();
+          existing.overview_config = Object.assign({}, remoteOv, {
+            staffList, serviceCatalog, storeResources, scheduleConfig,
+            [MODE.slotKey]: slotSettings,
+            bookingsDb, customerDb, deletedBookingIds
+          });
+          // 舊版空檔生圖相容欄位（排程總覽獨立版不動這些欄位）
+          if (MODE.legacyWrite) {
+            existing.startTime = scheduleConfig.startTime;
+            existing.endTime = scheduleConfig.endTime;
+            existing.interval = scheduleConfig.interval;
+            existing.weeklyOff = (scheduleConfig.weeklyOff || []).length ? scheduleConfig.weeklyOff[0] : -1;
+            existing.lineUrl = slotSettings.lineUrl;
+            existing.theme = slotSettings.theme;
+            existing.schedule = buildLegacySchedule();
+          }
+
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/tool_settings?on_conflict=store_id`, {
+            method: "POST",
+            headers: Object.assign({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, SB_HEADERS),
+            body: JSON.stringify({
+              store_id: currentStore.id,
+              slot_config: existing,
+              store_pin: currentStore.admin_pin,
+              updated_at: new Date().toISOString()
+            })
+          });
+          if (!res.ok) throw new Error(await res.text());
+
+          // 寫入後確認：本機的預約都在、刪掉的都不在 → 成功
+          const check = await fetchCloudSlotConfig().catch(() => null);
+          const cloudList = (check && check.slot_config && check.slot_config.overview_config && check.slot_config.overview_config.bookingsDb) || [];
+          const cloudIds = new Set(cloudList.map(b => b.id));
+          const delSet = new Set(deletedBookingIds);
+          const ok = !check || (bookingsDb.every(b => cloudIds.has(b.id)) && cloudList.every(b => !delSet.has(b.id)));
+          if (ok) { persistLocal(); return true; }
+          console.warn(`偵測到其他裝置同時寫入，第 ${attempt} 次重新合併`);
         }
-
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/tool_settings?on_conflict=store_id`, {
-          method: "POST",
-          headers: Object.assign({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" }, SB_HEADERS),
-          body: JSON.stringify({
-            store_id: currentStore.id,
-            slot_config: existing,
-            store_pin: currentStore.admin_pin,
-            updated_at: new Date().toISOString()
-          })
-        });
-        if (!res.ok) throw new Error(await res.text());
-        persistLocal();
-        return true;
+        throw new Error('多台裝置同時存檔，請稍後再按一次儲存');
       } catch (e) {
         console.error("雲端同步異常:", e);
         if (!silent) Swal.fire('雲端同步失敗', e.message || '請檢查網路連線', 'error');
-        else Swal.fire({ toast: true, position: 'top', icon: 'warning', title: '已存在本機，雲端同步失敗', timer: 2200, showConfirmButton: false });
+        else Swal.fire({ toast: true, position: 'top', icon: 'warning', title: e.message && e.message.length < 40 ? e.message : '已存在本機，雲端同步失敗', timer: 2600, showConfirmButton: false });
         return false;
       }
     }
@@ -1080,6 +1148,12 @@
     // =========================================================
     // 4. 初始化
     // =========================================================
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (document.body.classList.contains('is-admin') && currentAdminTab === 'canvas') renderGanttCanvas(); }, 150);
+    });
+
     window.addEventListener('DOMContentLoaded', async () => {
       applyModeVisibility();
       loadLocalData();
@@ -1122,8 +1196,11 @@
         document.body.classList.add('is-admin', 'canvas-public');
         $('client-view').classList.add('hidden');
         $('lock-view').classList.add('hidden');
-        $('header-inner').style.maxWidth = '72rem';
+        $('header-inner').style.maxWidth = 'none';
         currentAdminTab = 'canvas';
+        // 預設：電腦／平板全屏一覽（整天一眼看完），手機滑動檢視；店長切過會記住
+        let saved = null; try { saved = localStorage.getItem(LS('zoom')); } catch (e) {}
+        zoomMode = saved || (window.innerWidth >= 768 ? 'fit' : 'scroll');
         switchAdminTab('canvas');
       } else {
         $('client-view').classList.add('hidden');
@@ -1582,6 +1659,7 @@
 
     function setZoomMode(mode) {
       zoomMode = mode;
+      try { localStorage.setItem(LS('zoom'), mode); } catch (e) {}
       if (mode === 'fit') activeFilterStaffId = 'ALL';
       renderStaffFilterBar();
       renderGanttCanvas();
@@ -1640,7 +1718,14 @@
       const tlStart = Math.floor(minStart / 60) * 60;
       const tlEnd = Math.ceil(maxEnd / 60) * 60;
       const rows = Math.ceil((tlEnd - tlStart) / interval);
-      const slotH = slotHeightPx(interval, isFit);
+      let slotH = slotHeightPx(interval, isFit);
+      if (document.body.classList.contains('canvas-public')) {
+        // 滿版：依可用螢幕高度自動算每格高度，整天剛好塞滿畫面
+        const top = root.getBoundingClientRect().top + window.scrollY - window.scrollY;
+        const avail = window.innerHeight - Math.max(0, top) - 48 - 10 - (isOffDay(ganttDate) ? 34 : 0);
+        const fitH = Math.floor(avail / rows);
+        slotH = isFit ? Math.max(16, Math.min(56, fitH)) : Math.max(slotH, Math.min(56, fitH));
+      }
       const pxPerMin = slotH / interval;
       const bodyH = rows * slotH;
       const colStyle = isFit ? 'flex:1 1 0%;min-width:0;' : 'flex:1 0 160px;min-width:160px;';
@@ -1754,7 +1839,7 @@
       const groupA = b.type === 'Group_A';
       const style = `${pos}z-index:${20 + it.track};background-color:${c.bg};color:${c.text};border:1px solid ${c.border};opacity:.9;${groupA ? 'border-left:3px dashed rgba(255,255,255,.85);' : ''}`;
       let inner;
-      if (h < 30 || isFit) {
+      if (h < 30 || (isFit && h < 44)) {  // 全屏且格子夠高時改用完整卡片排版
         inner = `<div class="flex items-center gap-1 h-full px-1.5 leading-none whitespace-nowrap overflow-hidden">
           <span class="font-mono text-[8.5px] font-bold opacity-90 shrink-0">${b.startTime}</span>
           <span class="font-black text-[9.5px] truncate min-w-0">${esc(b.custName)}</span>

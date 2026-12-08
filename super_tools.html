@@ -742,7 +742,7 @@
           const toolObj = TOOLS_CATALOG.find(tc => tc.id === tKey);
           if (!toolObj) return '';
           const toolUrl = getToolFrontendUrl(toolObj, storeKey);
-          const adminUrl = toolObj.adminFile ? `https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}${toolObj.adminParam || ''}` : '';
+          const adminUrl = (toolObj.adminFile && toolObj.id !== 'intro_pro') ? `https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}${toolObj.adminParam || ''}` : '';
 
           return `
             <div class="p-2 bg-white rounded-xl border border-brand-200 text-[11px] mb-1.5 space-y-1">
@@ -838,7 +838,7 @@
         const toolObj = TOOLS_CATALOG.find(tc => tc.id === tKey);
         if (toolObj) {
           allText += `• ${toolObj.name}：\n  ${getToolFrontendUrl(toolObj, storeKey)}\n`;
-          if (toolObj.adminFile) {
+          if (toolObj.adminFile && toolObj.id !== 'intro_pro') {
             allText += `  管理後台：https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}${toolObj.adminParam || ''}\n`;
           }
         }
@@ -985,7 +985,7 @@
         if (!toolObj) return '';
         const url = getToolFrontendUrl(toolObj, storeKey);
         let line = `<div style="margin-bottom:5px;"><b>• ${toolObj.name}：</b><a href="${url}">${url}</a></div>`;
-        if (toolObj.adminFile) {
+        if (toolObj.adminFile && toolObj.id !== 'intro_pro') {
           line += `<div style="margin-bottom:8px;padding-left:12px;">↳ <b>獨立管理後台：</b><a href="https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}${toolObj.adminParam || ''}">https://tools.heysibyl.com/${toolObj.adminFile}?s=${storeKey}${toolObj.adminParam || ''}</a></div>`;
         }
         return line;

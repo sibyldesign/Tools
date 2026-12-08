@@ -499,6 +499,13 @@
 
         let activeTabId = 'tab-1';
         let selectedCart = [];
+        let subscriptionLocked = false;
+        // 訂閱版：到期或停用即鎖定預約功能（沒有 expires_at 的不鎖）
+        function isCardLocked(card) {
+            if (!card || card.plan_type !== 'pro') return false;
+            if (card.is_active === false) return true;
+            return !!card.expires_at && new Date(card.expires_at) < new Date();
+        }
         let viewYear = new Date().getFullYear();
         let viewMonth = new Date().getMonth();
         let selectedDateStr = d1Str;
@@ -525,6 +532,7 @@
                     const defaultCarousel = cardData.carousel_items;
 
                     cardData = { ...cardData, ...card };
+                    subscriptionLocked = isCardLocked(card);
                     cardData.sales_modules = {
                         ...defaultSm,
                         ...(card.sales_modules || {}),
@@ -550,16 +558,24 @@
                         supabaseClient.from('pro_schedules').select('*').eq('card_id', card.id).order('schedule_date')
                     ]);
                     if (tRes.data?.length) { tabs = tRes.data; activeTabId = tabs[0].id; }
-                    if (cRes.data?.length) courses = cRes.data.filter(c => c.is_visible !== false);
-                    if (sRes.data?.length) {
-                        schedules = sRes.data.filter(s => s.is_open !== false);
-                        if (schedules.length) selectedDateStr = schedules[0].schedule_date;
+                    // 已連線資料庫時一律以資料庫為準（沒有場次就是沒有），不顯示內建示範場次
+                    courses = (cRes.data || []).filter(c => c.is_visible !== false);
+                    schedules = (sRes.data || []).filter(s => s.is_open !== false);
+                    if (schedules.length) {
+                        const first = schedules.slice().sort((a, b) => a.schedule_date.localeCompare(b.schedule_date))[0];
+                        selectedDateStr = first.schedule_date;
+                        // 日曆自動切到第一個有場次的月份，避免場次在其他月份時看起來是空的
+                        const [fy, fm] = first.schedule_date.split('-').map(Number);
+                        viewYear = fy; viewMonth = fm - 1;
                     }
                 }
             }
 
             applyTheme(cardData.theme_color);
             renderAll();
+            if (subscriptionLocked) {
+                document.body.insertAdjacentHTML('afterbegin', '<div style="position:sticky;top:0;z-index:60;background:#fef3c7;color:#78350f;padding:8px 12px;font-size:12px;text-align:center;">本頁預約功能暫時停用（訂閱已到期），請聯繫老師。</div>');
+            }
             lucide.createIcons();
             setupScrollReveal();
         }
@@ -923,7 +939,7 @@
                 return `
                     <label class="p-3.5 rounded-2xl bg-white/90 border border-white shadow-xs flex items-center justify-between cursor-pointer">
                         <div class="flex items-center gap-2.5">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} ${remain <= 0 ? 'disabled' : ''} onchange="toggleScheduleCart('${s.id}')">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} ${(remain <= 0 || subscriptionLocked) ? 'disabled' : ''} onchange="toggleScheduleCart('${s.id}')">
                             <div>
                                 <p class="text-xs font-bold">${course.title}</p>
                                 <p class="text-[11px] theme-text-muted">${s.start_time} - ${s.end_time} ｜ ${s.location_tag || ''}</p>
@@ -936,6 +952,7 @@
         }
 
         function toggleScheduleCart(scheduleId) {
+            if (subscriptionLocked) return alert('本頁的預約功能暫時停用，請聯繫老師。');
             const existIdx = selectedCart.findIndex(item => item.schedule_id === scheduleId);
             if (existIdx > -1) {
                 selectedCart.splice(existIdx, 1);
@@ -1031,6 +1048,7 @@
         }
 
         async function submitBookingOrderCore() {
+            if (subscriptionLocked) return alert('本頁的預約功能暫時停用，請聯繫老師。');
             const name = document.getElementById('custName').value.trim();
             const phone = document.getElementById('custPhone').value.replace(/[\s-]/g, '');
             const line = document.getElementById('custLine').value.trim();

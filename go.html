@@ -158,6 +158,8 @@
   <!-- 主容器 -->
   <div class="w-full max-w-md px-4 pt-4 pb-12 flex-1 flex flex-col relative z-10">
 
+    <div id="noticeBar" class="hidden mb-3 px-3.5 py-2.5 rounded-2xl text-[11px] font-semibold leading-relaxed theme-card"></div>
+
     <!-- 1. 頂部導覽列 Top Bar -->
     <header class="flex items-center justify-between mb-4">
       <div id="liveStatusPill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold theme-card">
@@ -165,10 +167,15 @@
         <span id="liveStatusText">近期出攤預告</span>
       </div>
 
+      <div class="flex items-center gap-1.5">
+      <button onclick="sharePageLink()" title="分享這個出攤頁" class="w-8 h-8 rounded-full theme-card flex items-center justify-center active:scale-95 transition">
+        <i data-lucide="share-2" class="w-3.5 h-3.5 theme-text-accent"></i>
+      </button>
       <button onclick="openAdminGate()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold theme-card theme-text-muted hover:opacity-85 active:scale-95 transition">
         <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 theme-text-accent"></i>
         <span>店家管理</span>
       </button>
+      </div>
     </header>
 
     <!-- 2. 首屏焦點：「今日／下一場出攤」立體資訊卡 -->
@@ -332,9 +339,7 @@
         </button>
       </div>
 
-      <p class="text-xs theme-text-muted leading-relaxed">
-        系統已將以下完整訊息複製到您的剪貼簿。點擊下方按鈕將透過 LINE 通用協議帶著文字跳轉，並同步開啟店家 LINE 頁面：
-      </p>
+      <p id="lineJumpHint" class="text-xs theme-text-muted leading-relaxed"></p>
 
       <div id="lineCopiedPreview" class="p-3 rounded-2xl theme-subtle border theme-border text-xs font-medium whitespace-pre-line leading-relaxed select-all"></div>
 
@@ -364,9 +369,9 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <p class="text-xs theme-text-muted mb-3">請輸入管理密碼進入後台（預設體驗密碼：1234）</p>
-      <input id="adminPasswordInput" type="password" placeholder="輸入管理密碼" class="w-full px-3.5 py-2.5 rounded-xl border theme-border text-sm bg-white focus:outline-none mb-3" onkeydown="if(event.key==='Enter') verifyAdminPassword()" />
-      <button onclick="verifyAdminPassword()" class="w-full py-2.5 rounded-xl text-xs font-bold theme-accent-bg transition">
+      <p id="pwdHint" class="text-xs theme-text-muted mb-3">請輸入管理密碼進入後台</p>
+      <input id="adminPasswordInput" type="password" autocomplete="current-password" placeholder="輸入管理密碼" class="w-full px-3.5 py-2.5 rounded-xl border theme-border text-sm bg-white focus:outline-none mb-3" onkeydown="if(event.key==='Enter') verifyAdminPassword()" />
+      <button id="verifyBtn" onclick="verifyAdminPassword()" class="w-full py-2.5 rounded-xl text-xs font-bold theme-accent-bg transition">
         進入後台設定
       </button>
     </div>
@@ -402,28 +407,6 @@
 
       <div class="p-4 space-y-5 flex-1 pb-12">
 
-        <!-- 自訂出攤狀態標籤管理 -->
-          <div class="p-4 rounded-2xl border theme-border space-y-2.5 bg-white">
-            <h3 class="text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="tag" class="w-3.5 h-3.5 theme-text-accent"></i>
-              <span>自訂出攤狀態標籤</span>
-            </h3>
-            <div class="flex gap-2">
-              <input id="newCustomStatusLabel" type="text" maxlength="8" placeholder="輸入狀態（如：提早開賣、補貨中）" class="flex-1 px-3 py-2 rounded-xl border theme-border text-xs bg-white" />
-              <select id="newCustomStatusTone" class="px-2.5 py-2 rounded-xl border theme-border text-xs bg-white">
-                <option value="green">森綠底</option>
-                <option value="amber">暖橘底</option>
-                <option value="blue">霧藍底</option>
-                <option value="rose">灰粉底</option>
-                <option value="grey">柔灰底</option>
-              </select>
-              <button type="button" onclick="addCustomStatusOption()" class="px-3.5 py-2 rounded-xl text-xs font-bold theme-accent-bg shrink-0">
-                新增
-              </button>
-            </div>
-            <div id="customStatusTagsList" class="flex flex-wrap gap-1.5 pt-1"></div>
-          </div>
-        
         <!-- TAB 1: 出攤排程與一鍵匯出限動圖 -->
         <div id="adminTabSchedule" class="space-y-4">
           <div class="p-3.5 rounded-2xl theme-subtle border theme-border flex items-center justify-between gap-3">
@@ -432,11 +415,11 @@
                 <i data-lucide="sparkles" class="w-3.5 h-3.5 theme-text-accent"></i>
                 <span>一鍵匯出本月 IG 限動圖</span>
               </div>
-              <p class="text-[11px] theme-text-muted mt-0.5">自動套用目前選定的莫蘭迪色系與排程</p>
+              <p class="text-[11px] theme-text-muted mt-0.5">套用目前色系，匯出前台正在看的月份</p>
             </div>
             <button onclick="exportStoryImage()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold theme-accent-bg">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>下載圖卡</span>
+              <span>產生圖卡</span>
             </button>
           </div>
 
@@ -506,6 +489,16 @@
               <input id="schedMapUrl" type="url" placeholder="貼上 Google Maps 分享網址" class="w-full px-3 py-2 rounded-xl border theme-border text-xs bg-white" />
             </div>
 
+            <div id="repeatRow">
+              <label class="block text-[11px] theme-text-muted mb-1">重複出攤（固定每週同一天擺同一個點）</label>
+              <select id="schedRepeat" class="w-full px-3 py-2 rounded-xl border theme-border text-xs bg-white">
+                <option value="0">只排這一場</option>
+                <option value="4">每週同一天，連續 4 週</option>
+                <option value="8">每週同一天，連續 8 週</option>
+                <option value="12">每週同一天，連續 12 週</option>
+              </select>
+            </div>
+
             <div>
               <label class="block text-[11px] theme-text-muted mb-1">單場微備註（限 20 字內，例如攤位編號或限定品）</label>
               <input id="schedNote" type="text" maxlength="20" placeholder="例如：B區 14 號攤 / 今日限定開心果司康" class="w-full px-3 py-2 rounded-xl border theme-border text-xs bg-white" />
@@ -518,8 +511,12 @@
           </div>
 
           <div>
-            <h3 class="text-xs font-bold mb-2">已排定場次管理（可快速切換狀態）</h3>
+            <h3 class="text-xs font-bold mb-2">即將出攤（可快速切換狀態、複製到下週）</h3>
             <div id="adminScheduleList" class="space-y-2.5"></div>
+            <details class="mt-3">
+              <summary class="text-[11px] font-bold theme-text-muted cursor-pointer">已結束的場次</summary>
+              <div id="adminPastList" class="space-y-2 mt-2"></div>
+            </details>
           </div>
         </div>
 
@@ -559,8 +556,8 @@
             </div>
 
             <div>
-              <label class="block text-[11px] theme-text-muted mb-1">後台登入密碼變更</label>
-              <input id="inputAdminPassword" type="text" class="w-full px-3 py-2 rounded-xl border theme-border text-xs bg-white" />
+              <label class="block text-[11px] theme-text-muted mb-1">變更後台密碼（留空就不變更，至少 4 碼）</label>
+              <input id="inputAdminPassword" type="password" autocomplete="new-password" placeholder="輸入新密碼" class="w-full px-3 py-2 rounded-xl border theme-border text-xs bg-white" />
             </div>
 
             <button onclick="saveBrandInfo()" class="w-full py-2.5 rounded-xl text-xs font-bold theme-accent-bg">
@@ -701,22 +698,39 @@
     </div>
   </div>
 
+  <div id="storyModal" class="fixed inset-0 z-[60] bg-black/60 hidden items-center justify-center p-4">
+    <div class="solid-card rounded-3xl w-full max-w-sm p-4 space-y-3 max-h-[94vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold">限動圖卡預覽</span>
+        <button onclick="closeStoryModal()" class="p-1.5 rounded-xl theme-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <img id="storyPreviewImg" alt="限動圖卡" class="w-full rounded-2xl border theme-border" />
+      <p class="text-[11px] theme-text-muted leading-relaxed">iPhone：長按圖片 →「加入照片」。電腦或 Android：按下方按鈕下載。</p>
+      <a id="storyDownloadLink" class="w-full py-2.5 rounded-xl text-xs font-bold theme-accent-bg flex items-center justify-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>下載圖卡</span></a>
+    </div>
+  </div>
+
   <!-- 隱藏的 Canvas 用於匯出 1080x1920 IG 限動排程圖 -->
   <canvas id="storyExportCanvas" width="1080" height="1920" class="hidden"></canvas>
 
   <script>
     // =========================================================================
-    // 1. SUPABASE 連線設定 (已填入你的專案金鑰與 pro-assets Bucket)
+    // 1. 連線設定
+    //    寫入一律經過 Supabase 函式 stall_save（伺服器端驗證密碼），
+    //    前台讀取走 stall_public_get（不含密碼）。SQL 見 stall_secure.sql。
     // =========================================================================
     const SUPABASE_URL = "https://tzqpfnrpnfzzubofoqlt.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_Gd2bvnjN9_wy-x2VkkQzaw_S_gfqJHG";
     const STORAGE_BUCKET = "pro-assets";
-    const STORE_TABLE = "stall_schedules";
     const WISH_TABLE = "tool_wishes";
 
     const urlParams = new URLSearchParams(window.location.search);
-    const STORE_SLUG = urlParams.get('s') || urlParams.get('store') || 'demo-market';
+    const RAW_SLUG = (urlParams.get('s') || urlParams.get('store') || '').trim();
+    const IS_DEMO = !RAW_SLUG;                       // 沒帶 ?s= 就是體驗模式：只存在這支手機，不寫雲端
+    const STORE_SLUG = RAW_SLUG || 'demo-market';
     const STORAGE_KEY = `sibyl_stall_tool_${STORE_SLUG}`;
+    const PWD_KEY = `sibyl_stall_pwd_${STORE_SLUG}`;
+    const DEMO_PASSWORD = '1234';
 
     let supabaseClient = null;
     if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
@@ -724,7 +738,7 @@
     }
 
     // =========================================================================
-    // 2. 8 款莫蘭迪與極簡色系定義
+    // 2. 色系
     // =========================================================================
     const THEMES = {
       oatmeal: {
@@ -866,172 +880,211 @@
     };
 
     // =========================================================================
-    // 3. 初始資料結構
+    // 3. 工具函式
     // =========================================================================
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function safeUrl(u) {
+      u = String(u || '').trim();
+      return /^(https?:|line:)/i.test(u) ? u : '#';
+    }
     function formatDateISO(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
       const d = String(dateObj.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
     }
+    function addDays(dateStr, n) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d); dt.setDate(dt.getDate() + n);
+      return formatDateISO(dt);
+    }
+    function toMin(t) { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); }
+    function formatDisplayDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const days = ['日', '一', '二', '三', '四', '五', '六'];
+      return `${m}月${d}日（週${days[dt.getDay()]}）`;
+    }
+    function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-    function buildDefaultState() {
+    // =========================================================================
+    // 4. 初始資料（體驗模式才有範例場次；正式店家從空白開始）
+    // =========================================================================
+    const BUILTIN_STATUSES = [
+      { id: 'open', label: '正常出攤', tone: 'green', builtIn: true },
+      { id: 'soldout', label: '已完售收攤', tone: 'amber', builtIn: true },
+      { id: 'rain', label: '雨天公休', tone: 'grey', builtIn: true }
+    ];
+
+    function buildDefaultState(withDemo) {
       const today = new Date();
-      const dToday = formatDateISO(today);
-      const dPlus2 = new Date(today); dPlus2.setDate(today.getDate() + 2);
-      const dPlus5 = new Date(today); dPlus5.setDate(today.getDate() + 5);
-      const dPlus9 = new Date(today); dPlus9.setDate(today.getDate() + 9);
-
-      return {
-        customStatuses: [
-       { id: 'open', label: '正常出攤', tone: 'green', builtIn: true },
-       { id: 'soldout', label: '已完售收攤', tone: 'amber', builtIn: true },
-       { id: 'rain', label: '雨天公休', tone: 'grey', builtIn: true }
-     ],
+      const d = n => { const x = new Date(today); x.setDate(today.getDate() + n); return formatDateISO(x); };
+      const base = {
+        customStatuses: BUILTIN_STATUSES.map(s => ({ ...s })),
         theme: 'oatmeal',
-        adminPassword: '1234',
-        brand: {
-          name: '沐光手沖與司康小攤',
-          bio: '每週穿梭於新竹與台北質感市集\n當日清晨現烤英式司康・手沖單品咖啡',
-          avatar: ''
-        },
-        linePromo: {
-          enabled: true,
-          text: '現場加入 LINE 好友並出示畫面，享飲品現折 $10',
-          url: 'https://line.me/ti/p/demo'
-        },
+        brand: { name: withDemo ? '沐光手沖與司康小攤' : '我的出攤品牌', bio: withDemo ? '每週穿梭於新竹與台北質感市集\n當日清晨現烤英式司康・手沖單品咖啡' : '', avatar: '' },
+        linePromo: { enabled: withDemo, text: withDemo ? '現場加入 LINE 好友並出示畫面，享飲品現折 $10' : '', url: '' },
         linkDisplayMode: 'both',
-        links: [
+        links: withDemo ? [
           { icon: 'instagram', label: 'Instagram', url: 'https://instagram.com' },
-          { icon: 'line', label: 'LINE 好友洽詢', url: 'https://line.me/ti/p/demo' },
           { icon: 'globe', label: '品牌官網', url: 'https://heysibyl.com' }
-        ],
+        ] : [],
         carouselRatio: '4:5',
-        carouselImages: [
+        carouselImages: withDemo ? [
           'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80',
           'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80',
           'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80'
-        ],
-        schedules: [
-          {
-            id: 's1',
-            date: dToday,
-            start: '15:00',
-            end: '21:00',
-            location: '竹北新瓦屋客家文化保存區',
-            mapUrl: 'https://maps.google.com/?q=竹北新瓦屋客家文化保存區',
-            status: 'open',
-            note: 'B區 14 號攤・今日限定開心果司康'
-          },
-          {
-            id: 's2',
-            date: formatDateISO(dPlus2),
-            start: '16:30',
-            end: '22:30',
-            location: '新竹後站夜市文創區',
-            mapUrl: 'https://maps.google.com/?q=新竹後站夜市',
-            status: 'open',
-            note: '入口處第三攤・滿兩百贈掛耳包'
-          },
-          {
-            id: 's3',
-            date: formatDateISO(dPlus5),
-            start: '13:00',
-            end: '19:00',
-            location: '台北華山1914文創園區市集',
-            mapUrl: 'https://maps.google.com/?q=華山1914文化創意產業園區',
-            status: 'open',
-            note: '千層蛋塔限量 40 顆'
-          },
-          {
-            id: 's4',
-            date: formatDateISO(dPlus9),
-            start: '15:00',
-            end: '20:30',
-            location: '新竹巨城噴水池廣場市集',
-            mapUrl: 'https://maps.google.com/?q=遠東巨城購物中心',
-            status: 'open',
-            note: '提供現場試喝冰滴咖啡'
-          }
-        ]
+        ] : [],
+        schedules: []
       };
+      if (withDemo) {
+        base.schedules = [
+          { id: 's1', date: d(0), start: '15:00', end: '21:00', location: '竹北新瓦屋客家文化保存區', mapUrl: '', status: 'open', note: 'B區 14 號攤・今日限定開心果司康' },
+          { id: 's2', date: d(2), start: '17:00', end: '00:30', location: '新竹後站夜市文創區', mapUrl: '', status: 'open', note: '入口處第三攤' },
+          { id: 's3', date: d(5), start: '13:00', end: '19:00', location: '台北華山1914文創園區市集', mapUrl: '', status: 'open', note: '千層蛋塔限量 40 顆' },
+          { id: 's4', date: d(9), start: '15:00', end: '20:30', location: '新竹巨城噴水池廣場市集', mapUrl: '', status: 'rain', note: '' }
+        ];
+      }
+      return base;
     }
 
-    let appState = buildDefaultState();
+    function normalizeState(cfg, withDemo) {
+      const base = buildDefaultState(withDemo);
+      const st = { ...base, ...(cfg || {}) };
+      delete st.adminPassword;            // 舊版欄位：密碼不再存在設定裡
+      delete st._updated_at;
+      st.brand = { ...base.brand, ...(st.brand || {}) };
+      st.linePromo = { ...base.linePromo, ...(st.linePromo || {}) };
+      st.links = Array.isArray(st.links) ? st.links : [];
+      st.carouselImages = Array.isArray(st.carouselImages) ? st.carouselImages : [];
+      st.schedules = Array.isArray(st.schedules) ? st.schedules.filter(x => x && x.date && x.id) : [];
+      st.customStatuses = Array.isArray(st.customStatuses) && st.customStatuses.length ? st.customStatuses : BUILTIN_STATUSES.map(s => ({ ...s }));
+      BUILTIN_STATUSES.forEach(b => { if (!st.customStatuses.some(s => s.id === b.id)) st.customStatuses.unshift({ ...b }); });
+      return st;
+    }
+
+    let appState = buildDefaultState(IS_DEMO);
+    let storeState = 'loading';            // loading | ready | offline | missing
+    let adminPwd = sessionStorage.getItem(PWD_KEY) || '';
     let currentYear = new Date().getFullYear();
     let currentMonth = new Date().getMonth();
     let selectedDateStr = formatDateISO(new Date());
-    let scheduleViewMode = 'calendar';
     let currentSlideIndex = 0;
     let pendingLineMessage = '';
+    let saveChain = Promise.resolve();
+    let pendingCloudSave = false;
 
     // =========================================================================
-    // 4. 資料載入與持久化
+    // 5. 讀取與儲存
     // =========================================================================
+    function readCache() {
+      try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+    function writeCache() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) { console.warn('本機暫存失敗', e); }
+    }
+
+    async function fetchCloud() {
+      const { data, error } = await supabaseClient.rpc('stall_public_get', { p_slug: STORE_SLUG });
+      if (error) throw error;
+      return data;                          // null = 尚未開通
+    }
+
     async function loadAppState() {
+      if (IS_DEMO) {
+        appState = normalizeState(readCache(), true);
+        storeState = 'ready';
+        showNotice('體驗模式：資料只存在這支手機，管理密碼 1234。正式網址會帶 ?s=你的店名代碼。');
+        renderAll();
+        return;
+      }
+      const cache = readCache();
+      if (cache) { appState = normalizeState(cache, false); renderAll(); }
+      if (!supabaseClient) { storeState = 'offline'; showNotice('無法連線雲端，顯示這支手機上次看到的資料。'); renderAll(); return; }
       try {
-        if (supabaseClient) {
-          const { data, error } = await supabaseClient
-            .from(STORE_TABLE)
-            .select('config_json')
-            .eq('store_slug', STORE_SLUG)
-            .single();
-
-          if (!error && data && data.config_json) {
-            appState = { ...buildDefaultState(), ...data.config_json };
-            renderAll();
-            return;
-          }
+        const cloud = await fetchCloud();
+        if (cloud === null || cloud === undefined) {
+          storeState = 'missing';
+          appState = normalizeState(null, false);
+          showNotice('這個出攤頁尚未開通，請確認網址是否正確。');
+        } else {
+          storeState = 'ready';
+          appState = normalizeState(cloud, false);
+          writeCache();
+          hideNotice();
         }
       } catch (e) {
-        console.warn('Supabase 讀取略過，改用本機儲存', e);
-      }
-
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          appState = { ...buildDefaultState(), ...JSON.parse(saved) };
-        } catch (e) { console.error(e); }
+        console.warn('雲端讀取失敗', e);
+        storeState = 'offline';
+        showNotice(cache ? '網路不穩，先顯示上次載入的出攤資訊。' : '網路不穩，暫時讀不到出攤資訊，請稍後重新整理。');
       }
       renderAll();
     }
 
-    async function persistAppState(toastMsg = '已儲存變更') {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    function persistAppState(toastMsg = '已儲存變更') {
+      writeCache();
+      renderAll();
+      if (IS_DEMO) { if (toastMsg) showToast(toastMsg); return Promise.resolve(true); }
+      pendingCloudSave = true;
+      const job = saveChain.then(() => cloudSave(toastMsg));
+      saveChain = job.catch(() => {});
+      return job;
+    }
 
-      if (supabaseClient) {
-        try {
-          await supabaseClient
-            .from(STORE_TABLE)
-            .upsert({
-              store_slug: STORE_SLUG,
-              store_title: appState.brand.name,
-              owner_line: appState.linePromo?.url || '',
-              config_json: appState,
-              updated_at: new Date().toISOString()
-            }, { onConflict: 'store_slug' });
-        } catch (e) {
-          console.warn('Supabase 寫入異常', e);
+    async function cloudSave(toastMsg, newPwd) {
+      if (!supabaseClient) { showToast('沒有網路連線，已先存在這支手機'); return false; }
+      try {
+        const payload = JSON.parse(JSON.stringify(appState));
+        const { data, error } = await supabaseClient.rpc('stall_save', {
+          p_slug: STORE_SLUG, p_pwd: adminPwd, p_config: payload, p_new_pwd: newPwd || null
+        });
+        if (error) throw error;
+        if (data !== true) {
+          showToast('登入已失效，請重新輸入管理密碼');
+          adminPwd = ''; sessionStorage.removeItem(PWD_KEY);
+          closeAdminDrawer();
+          return false;
         }
+        pendingCloudSave = false;
+        if (newPwd) { adminPwd = newPwd; sessionStorage.setItem(PWD_KEY, newPwd); }
+        if (toastMsg) showToast(toastMsg);
+        return true;
+      } catch (e) {
+        console.warn('雲端儲存失敗', e);
+        showToast('雲端儲存失敗，已先存在這支手機，連上網路會自動補存');
+        return false;
       }
-
-      renderAll();
-      if (toastMsg) showToast(toastMsg);
     }
+
+    window.addEventListener('online', () => {
+      if (pendingCloudSave && !IS_DEMO && adminPwd) persistAppState('已補存到雲端');
+    });
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
       document.getElementById('toastText').textContent = msg;
       toast.classList.remove('opacity-0', 'translate-y-[-10px]');
       toast.classList.add('opacity-100', 'translate-y-0');
-      setTimeout(() => {
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-[-10px]');
         toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 2200);
+      }, 2400);
+    }
+    function showNotice(msg) { const n = document.getElementById('noticeBar'); n.textContent = msg; n.classList.remove('hidden'); }
+    function hideNotice() { document.getElementById('noticeBar').classList.add('hidden'); }
+
+    function sharePageLink() {
+      const url = window.location.href.split('#')[0];
+      if (navigator.share) { navigator.share({ title: appState.brand.name, url }).catch(() => {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('已複製出攤頁網址'), () => showToast(url));
+      else showToast(url);
     }
 
     // =========================================================================
-    // 5. Supabase Storage (pro-assets) 雙重保障圖片上傳機制
+    // 6. 圖片上傳（雲端優先，失敗時改存小張壓縮圖）
     // =========================================================================
     function compressImageToBlobAndBase64(file, maxSize = 900, quality = 0.84) {
       return new Promise((resolve, reject) => {
@@ -1039,26 +1092,16 @@
         reader.onload = e => {
           const img = new Image();
           img.onload = () => {
-            let w = img.width;
-            let h = img.height;
+            let w = img.width, h = img.height;
             if (w > maxSize || h > maxSize) {
-              if (w > h) {
-                h = Math.round((h * maxSize) / w);
-                w = maxSize;
-              } else {
-                w = Math.round((w * maxSize) / h);
-                h = maxSize;
-              }
+              if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              else { w = Math.round((w * maxSize) / h); h = maxSize; }
             }
             const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             const base64 = canvas.toDataURL('image/jpeg', quality);
-            canvas.toBlob(blob => {
-              resolve({ blob, base64 });
-            }, 'image/jpeg', quality);
+            canvas.toBlob(blob => resolve({ blob, base64 }), 'image/jpeg', quality);
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -1069,192 +1112,189 @@
     }
 
     async function uploadAssetWithFallback(file, folder = 'stall') {
-      const { blob, base64 } = await compressImageToBlobAndBase64(file, 900, 0.84);
-
-      // 優先上傳至 Supabase Storage pro-assets Bucket 取得永久短網址
-      if (supabaseClient && blob) {
+      if (!file.type || !file.type.startsWith('image/')) throw new Error('not image');
+      const { blob } = await compressImageToBlobAndBase64(file, 900, 0.84);
+      if (supabaseClient && blob && !IS_DEMO) {
         try {
           const fileName = `${folder}/${STORE_SLUG}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.jpg`;
-          const { data, error } = await supabaseClient.storage
-            .from(STORAGE_BUCKET)
-            .upload(fileName, blob, {
-              contentType: 'image/jpeg',
-              upsert: true
-            });
-
+          const { data, error } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(fileName, blob, { contentType: 'image/jpeg', upsert: false });
           if (!error && data) {
-            const { data: pubData } = supabaseClient.storage
-              .from(STORAGE_BUCKET)
-              .getPublicUrl(fileName);
-
-            if (pubData && pubData.publicUrl) {
-              return pubData.publicUrl;
-            }
+            const { data: pubData } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(fileName);
+            if (pubData && pubData.publicUrl) return pubData.publicUrl;
           }
-        } catch (err) {
-          console.warn('Storage 上傳降級為 Base64 備援:', err);
-        }
+        } catch (err) { console.warn('Storage 上傳失敗，改用小圖備援', err); }
       }
-
-      // 若未開 Bucket 或離線則無縫降級為壓縮 Base64
-      return base64;
+      // 備援：存成小張圖，避免設定檔太大拖慢載入
+      const small = await compressImageToBlobAndBase64(file, 480, 0.72);
+      return small.base64;
     }
 
     // =========================================================================
-    // 6. 個人 LINE / 官方 LINE 打包文案與通用跳轉雙軌保險
+    // 7. LINE 洽詢：官方帳號直接帶文字進對話框；個人 LINE 先複製再開好友頁
     // =========================================================================
-    function triggerLineShareFlow(type, scheduleItem = null) {
-      const brandName = appState.brand.name || '店家';
-      let msg = '';
+    function parseLineTarget(url) {
+      url = String(url || '').trim();
+      if (!url) return null;
+      const m = url.match(/^@([A-Za-z0-9._-]+)$/) || url.match(/line\.me\/(?:R\/)?ti\/p\/(?:%40|@)([A-Za-z0-9._-]+)/i);
+      if (m) return { type: 'oa', id: '@' + m[1] };
+      if (/^https?:\/\//i.test(url)) return { type: 'url', url };
+      return null;
+    }
+    function getOwnerLineUrl() {
+      if (appState.linePromo && appState.linePromo.url) return appState.linePromo.url;
+      const l = (appState.links || []).find(x => x.icon === 'line' && x.url);
+      return l ? l.url : '';
+    }
 
-      if (type === 'schedule' && scheduleItem) {
+    function triggerLineShareFlow(type, scheduleId) {
+      const brandName = appState.brand.name || '店家';
+      const item = scheduleId ? appState.schedules.find(s => s.id === scheduleId) : null;
+      let msg;
+      if (type === 'schedule' && item) {
         msg = `您好【${brandName}】！我想洽詢／預留出攤場次：\n` +
-              `・日期：${formatDisplayDate(scheduleItem.date)}\n` +
-              `・時段：${scheduleItem.start} - ${scheduleItem.end}\n` +
-              `・地點：${scheduleItem.location}\n` +
-              (scheduleItem.note ? `・場次備註：${scheduleItem.note}\n` : '') +
+              `・日期：${formatDisplayDate(item.date)}\n` +
+              `・時段：${item.start} - ${item.end}\n` +
+              `・地點：${item.location}\n` +
+              (item.note ? `・場次備註：${item.note}\n` : '') +
               `請問方便為我保留嗎？`;
         document.getElementById('lineJumpModalTitle').textContent = '已打包場次洽詢文案';
       } else {
         const promoText = appState.linePromo?.text || '現場加入好友優惠';
-        msg = `您好【${brandName}】！我從您的出攤排程頁看到：\n` +
-              `「${promoText}」\n` +
-              `已加入好友，現場出示此訊息兌換禮遇！`;
+        msg = `您好【${brandName}】！我從您的出攤排程頁看到：\n「${promoText}」\n已加入好友，現場出示此訊息兌換禮遇！`;
         document.getElementById('lineJumpModalTitle').textContent = '已打包好友禮遇文案';
       }
-
       pendingLineMessage = msg;
       document.getElementById('lineCopiedPreview').textContent = msg;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(msg).catch(() => {});
-      }
-
+      const target = parseLineTarget(getOwnerLineUrl());
+      document.getElementById('lineJumpHint').textContent = target && target.type === 'oa'
+        ? '按下「前往 LINE 送出」，文字會直接帶進店家官方帳號的對話框，確認後送出即可。'
+        : target ? '文字已複製。開啟店家 LINE 後，在對話框長按「貼上」再送出。'
+        : '文字已複製。按下按鈕後選擇要傳給的對象，或直接貼給店家。';
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).catch(() => {});
       const modal = document.getElementById('lineJumpModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       lucide.createIcons();
     }
 
     function closeLineJumpModal() {
       const modal = document.getElementById('lineJumpModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
     }
 
     function executeLineDualJump() {
-      const encoded = encodeURIComponent(pendingLineMessage);
-      const shareUrl = `https://line.me/R/msg/text/?${encoded}`;
-      const ownerLineUrl = (appState.linePromo?.url || '').trim();
-
-      // 雙軌保險：先開業主設定的個人/官方 LINE 主頁（方便加好友），再帶文字跳轉通用分享協議
-      if (ownerLineUrl && ownerLineUrl.startsWith('http')) {
-        window.open(ownerLineUrl, '_blank', 'noopener');
-      }
-      setTimeout(() => {
-        window.location.href = shareUrl;
-      }, 280);
+      const target = parseLineTarget(getOwnerLineUrl());
+      const text = encodeURIComponent(pendingLineMessage);
       closeLineJumpModal();
+      if (target && target.type === 'oa') {
+        window.location.href = `https://line.me/R/oaMessage/${encodeURIComponent(target.id)}/?${text}`;
+      } else if (target && target.type === 'url') {
+        window.location.href = target.url;
+      } else {
+        window.location.href = `https://line.me/R/msg/text/?${text}`;
+      }
     }
 
     // =========================================================================
-    // 7. 前台渲染引擎
+    // 8. 狀態與色系
     // =========================================================================
+    const STATUS_TONE_STYLES = {
+      green: { bg: 'rgba(62, 115, 72, 0.14)', color: '#2F5E38' },
+      amber: { bg: 'rgba(168, 102, 54, 0.14)', color: '#854D24' },
+      blue:  { bg: 'rgba(82, 114, 145, 0.14)', color: '#395775' },
+      rose:  { bg: 'rgba(175, 110, 122, 0.14)', color: '#7D414D' },
+      grey:  { bg: 'rgba(92, 104, 117, 0.14)', color: '#4A5561' }
+    };
+    function getAllStatuses() { return appState.customStatuses && appState.customStatuses.length ? appState.customStatuses : BUILTIN_STATUSES; }
+    function getStatusMeta(statusId) {
+      const found = getAllStatuses().find(s => s.id === statusId) || getAllStatuses()[0];
+      const style = STATUS_TONE_STYLES[found.tone] || STATUS_TONE_STYLES.green;
+      return { id: found.id, label: found.label, bg: style.bg, color: style.color, isOpen: found.id === 'open' || found.tone === 'green' };
+    }
     function applyTheme(themeKey) {
       const themeObj = THEMES[themeKey] || THEMES.oatmeal;
-      const root = document.documentElement;
-      Object.entries(themeObj.vars).forEach(([k, v]) => {
-        root.style.setProperty(k, v);
-      });
+      Object.entries(themeObj.vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
     }
-
-    function getStatusMeta(status) {
-      if (status === 'soldout') {
-        return { label: '已完售收攤', bg: 'var(--status-sold-bg)', color: 'var(--status-sold-text)' };
-      }
-      if (status === 'rain') {
-        return { label: '雨天公休', bg: 'var(--status-rain-bg)', color: 'var(--status-rain-text)' };
-      }
-      return { label: '正常出攤', bg: 'var(--status-open-bg)', color: 'var(--status-open-text)' };
-    }
-
     function getMapHref(item) {
-      if (item.mapUrl && item.mapUrl.trim() !== '') return item.mapUrl.trim();
+      if (item.mapUrl && /^https?:\/\//i.test(item.mapUrl.trim())) return item.mapUrl.trim();
       return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}`;
     }
+    function sortSchedules(list) { return [...list].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)); }
 
-    function formatDisplayDate(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const days = ['日', '一', '二', '三', '四', '五', '六'];
-      return `${m}月${d}日（週${days[dt.getDay()]}）`;
+    // 依現在時間判斷：出攤中／今日稍晚／下一場（支援跨午夜的夜市時段）
+    function getLiveInfo() {
+      const now = new Date();
+      const todayStr = formatDateISO(now);
+      const yStr = addDays(todayStr, -1);
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const sorted = sortSchedules(appState.schedules);
+      for (const s of sorted) {
+        const st = toMin(s.start); let en = toMin(s.end); if (en <= st) en += 1440;
+        if (s.date === todayStr && nowMin >= st && nowMin < en) return { item: s, phase: 'live' };
+        if (s.date === yStr && en > 1440 && nowMin < en - 1440) return { item: s, phase: 'live' };
+      }
+      for (const s of sorted) {
+        if (s.date === todayStr && toMin(s.start) > nowMin) return { item: s, phase: 'later' };
+      }
+      const next = sorted.find(s => s.date > todayStr);
+      return next ? { item: next, phase: 'next' } : null;
     }
 
+    // =========================================================================
+    // 9. 前台渲染
+    // =========================================================================
     function renderSpotlight() {
-      const todayStr = formatDateISO(new Date());
-      const sorted = [...appState.schedules].sort((a, b) => a.date.localeCompare(b.date));
-      const todayStall = sorted.find(s => s.date === todayStr);
-      const nextStall = todayStall || sorted.find(s => s.date > todayStr);
-
       const pillText = document.getElementById('liveStatusText');
       const pillDot = document.getElementById('liveStatusDot');
       const badgeText = document.getElementById('spotlightBadgeText');
       const statusTag = document.getElementById('spotlightStatusTag');
       const content = document.getElementById('spotlightContent');
+      const info = getLiveInfo();
 
-      if (todayStall && todayStall.status === 'open') {
-        pillText.textContent = '今日出攤中';
-        pillDot.style.backgroundColor = '#3E7B48';
-      } else {
+      if (!info) {
         pillText.textContent = '近期出攤預告';
         pillDot.style.backgroundColor = 'var(--accent)';
-      }
-
-      if (!nextStall) {
         badgeText.textContent = '出攤檔期規劃中';
         statusTag.style.display = 'none';
-        content.innerHTML = `<p class="text-xs theme-text-muted py-2">目前尚未公布近期出攤場次，歡迎點擊下方加入 LINE 接收最新通知。</p>`;
+        content.innerHTML = `<p class="text-xs theme-text-muted py-2">${storeState === 'missing' ? '這個出攤頁尚未開通。' : '目前尚未公布近期出攤場次，歡迎加入 LINE 接收最新通知。'}</p>`;
         return;
       }
+      const item = info.item;
+      const st = getStatusMeta(item.status);
+      if (info.phase === 'live' && st.isOpen) { pillText.textContent = '現在出攤中'; pillDot.style.backgroundColor = '#3E7B48'; }
+      else if (info.phase === 'later' && st.isOpen) { pillText.textContent = `今天 ${item.start} 開攤`; pillDot.style.backgroundColor = '#3E7B48'; }
+      else if (info.phase !== 'next') { pillText.textContent = `今日：${st.label}`; pillDot.style.backgroundColor = st.color; }
+      else { pillText.textContent = '近期出攤預告'; pillDot.style.backgroundColor = 'var(--accent)'; }
 
       statusTag.style.display = 'inline-block';
-      const st = getStatusMeta(nextStall.status);
       statusTag.textContent = st.label;
       statusTag.style.backgroundColor = st.bg;
       statusTag.style.color = st.color;
-      badgeText.textContent = nextStall.date === todayStr ? '今日出攤情報' : '下一場出攤預告';
-
-      const safeJson = JSON.stringify(nextStall).replace(/"/g, '&quot;');
+      badgeText.textContent = info.phase === 'live' ? '現在就在這裡' : info.phase === 'later' ? '今日出攤情報' : '下一場出攤預告';
 
       content.innerHTML = `
         <div class="flex flex-col gap-2">
           <div class="flex items-center gap-2 text-xs font-medium theme-text-muted">
             <i data-lucide="calendar" class="w-3.5 h-3.5 theme-text-accent shrink-0"></i>
-            <span>${formatDisplayDate(nextStall.date)}</span>
+            <span>${esc(formatDisplayDate(item.date))}</span>
             <span class="opacity-40">|</span>
             <i data-lucide="clock" class="w-3.5 h-3.5 theme-text-accent shrink-0"></i>
-            <span>${nextStall.start} - ${nextStall.end}</span>
+            <span>${esc(item.start)} - ${esc(item.end)}</span>
           </div>
-
           <div class="flex items-start justify-between gap-2.5 mt-0.5">
             <div class="min-w-0">
-              <div class="text-base font-extrabold leading-snug">${nextStall.location}</div>
-              ${nextStall.note ? `<div class="text-xs theme-text-muted mt-1 flex items-center gap-1"><i data-lucide="info" class="w-3 h-3 shrink-0"></i><span>${nextStall.note}</span></div>` : ''}
+              <div class="text-base font-extrabold leading-snug">${esc(item.location)}</div>
+              ${item.note ? `<div class="text-xs theme-text-muted mt-1 flex items-center gap-1"><i data-lucide="info" class="w-3 h-3 shrink-0"></i><span>${esc(item.note)}</span></div>` : ''}
             </div>
-
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="triggerLineShareFlow('schedule', ${safeJson})" title="LINE 洽詢此場次"
-                class="p-2.5 rounded-xl theme-subtle border theme-border hover:opacity-80 transition">
+              <button type="button" onclick="triggerLineShareFlow('schedule','${esc(item.id)}')" title="LINE 洽詢此場次" class="p-2.5 rounded-xl theme-subtle border theme-border hover:opacity-80 transition">
                 <i data-lucide="message-circle" class="w-4 h-4 theme-text-accent"></i>
               </button>
-              <a href="${getMapHref(nextStall)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold theme-accent-bg">
-                <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
-                <span>導航</span>
+              <a href="${esc(getMapHref(item))}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold theme-accent-bg">
+                <i data-lucide="navigation" class="w-3.5 h-3.5"></i><span>導航</span>
               </a>
             </div>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function renderCalendar() {
@@ -1262,163 +1302,84 @@
       const firstDay = new Date(currentYear, currentMonth, 1).getDay();
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
       const todayStr = formatDateISO(new Date());
-
-      const grid = document.getElementById('calendarGrid');
-      grid.innerHTML = '';
-
-      for (let i = 0; i < firstDay; i++) {
-        grid.innerHTML += `<div class="h-11"></div>`;
-      }
-
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div class="h-11"></div>`;
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const daySchedules = appState.schedules.filter(s => s.date === dateStr);
-        const hasStall = daySchedules.length > 0;
         const isSelected = selectedDateStr === dateStr;
         const isToday = todayStr === dateStr;
-
-        let dotHtml = '';
-        if (hasStall) {
-          const st = daySchedules[0].status;
-          const dotColor = st === 'open' ? 'var(--accent)' : (st === 'soldout' ? '#B87A4B' : '#9AA3AD');
-          dotHtml = `<span class="w-1.5 h-1.5 rounded-full mt-0.5" style="background-color: ${isSelected ? 'var(--accent-text)' : dotColor}"></span>`;
-        } else {
-          dotHtml = `<span class="w-1.5 h-1.5 mt-0.5 opacity-0"></span>`;
+        let dotHtml = `<span class="w-1.5 h-1.5 mt-0.5 opacity-0"></span>`;
+        if (daySchedules.length) {
+          const st = getStatusMeta(daySchedules[0].status);
+          const dotColor = st.isOpen ? 'var(--accent)' : st.color;
+          dotHtml = `<span class="flex gap-0.5 mt-0.5">${daySchedules.slice(0, 3).map(() => `<span class="w-1.5 h-1.5 rounded-full" style="background-color:${isSelected ? 'var(--accent-text)' : dotColor}"></span>`).join('')}</span>`;
         }
-
-        const btnClass = isSelected
-          ? 'theme-accent-bg font-bold'
-          : (hasStall ? 'theme-subtle font-semibold' : 'hover:bg-black/5');
-
-        grid.innerHTML += `
-          <button onclick="selectCalendarDate('${dateStr}')"
-            class="h-11 rounded-xl flex flex-col items-center justify-center text-xs transition ${btnClass}"
-            style="${isToday && !isSelected ? 'border: 1px solid var(--accent);' : ''}">
-            <span>${day}</span>
-            ${dotHtml}
-          </button>
-        `;
+        const btnClass = isSelected ? 'theme-accent-bg font-bold' : (daySchedules.length ? 'theme-subtle font-semibold' : 'hover:bg-black/5');
+        html += `<button onclick="selectCalendarDate('${dateStr}')" class="h-11 rounded-xl flex flex-col items-center justify-center text-xs transition ${btnClass}" style="${isToday && !isSelected ? 'border: 1px solid var(--accent);' : ''}"><span>${day}</span>${dotHtml}</button>`;
       }
-
+      document.getElementById('calendarGrid').innerHTML = html;
       renderSelectedDateDetail();
       renderMonthList();
     }
 
-    function selectCalendarDate(dateStr) {
-      selectedDateStr = dateStr;
-      renderCalendar();
-      lucide.createIcons();
-    }
-
+    function selectCalendarDate(dateStr) { selectedDateStr = dateStr; renderCalendar(); lucide.createIcons(); }
     function changeMonth(delta) {
       currentMonth += delta;
       if (currentMonth < 0) { currentMonth = 11; currentYear -= 1; }
       else if (currentMonth > 11) { currentMonth = 0; currentYear += 1; }
-      renderCalendar();
-      lucide.createIcons();
+      renderCalendar(); lucide.createIcons();
+    }
+    function setScheduleView(mode) {
+      const cal = document.getElementById('calendarViewContainer');
+      const list = document.getElementById('listViewContainer');
+      const bc = document.getElementById('btnViewCalendar');
+      const bl = document.getElementById('btnViewList');
+      const isCal = mode === 'calendar';
+      cal.classList.toggle('hidden', !isCal); list.classList.toggle('hidden', isCal);
+      bc.classList.toggle('bg-white', isCal); bc.classList.toggle('shadow-xs', isCal); bc.classList.toggle('theme-text-muted', !isCal);
+      bl.classList.toggle('bg-white', !isCal); bl.classList.toggle('shadow-xs', !isCal); bl.classList.toggle('theme-text-muted', isCal);
     }
 
-    function setScheduleView(mode) {
-      scheduleViewMode = mode;
-      const calContainer = document.getElementById('calendarViewContainer');
-      const listContainer = document.getElementById('listViewContainer');
-      const btnCal = document.getElementById('btnViewCalendar');
-      const btnList = document.getElementById('btnViewList');
-
-      if (mode === 'calendar') {
-        calContainer.classList.remove('hidden');
-        listContainer.classList.add('hidden');
-        btnCal.classList.add('bg-white', 'shadow-xs');
-        btnCal.classList.remove('theme-text-muted');
-        btnList.classList.remove('bg-white', 'shadow-xs');
-        btnList.classList.add('theme-text-muted');
-      } else {
-        calContainer.classList.add('hidden');
-        listContainer.classList.remove('hidden');
-        btnList.classList.add('bg-white', 'shadow-xs');
-        btnList.classList.remove('theme-text-muted');
-        btnCal.classList.remove('bg-white', 'shadow-xs');
-        btnCal.classList.add('theme-text-muted');
-      }
+    function scheduleRowHtml(item, compact) {
+      const st = getStatusMeta(item.status);
+      return `
+        <div class="p-3 rounded-2xl theme-subtle flex items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-bold">${esc(formatDisplayDate(item.date))}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:${st.bg}; color:${st.color};">${esc(st.label)}</span>
+            </div>
+            <div class="text-xs font-bold ${compact ? 'truncate' : ''}">${esc(item.location)}</div>
+            <div class="text-[11px] theme-text-muted mt-0.5">${esc(item.start)} - ${esc(item.end)} ${item.note ? `· ${esc(item.note)}` : ''}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="triggerLineShareFlow('schedule','${esc(item.id)}')" class="p-2.5 rounded-xl bg-white/80 border theme-border" title="LINE 洽詢">
+              <i data-lucide="message-circle" class="w-4 h-4 theme-text-accent"></i>
+            </button>
+            <a href="${esc(getMapHref(item))}" target="_blank" rel="noopener" class="p-2.5 rounded-xl theme-accent-bg" title="開啟 Google 導航">
+              <i data-lucide="navigation" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>`;
     }
 
     function renderSelectedDateDetail() {
       const container = document.getElementById('selectedDateDetail');
-      const items = appState.schedules.filter(s => s.date === selectedDateStr);
-
-      if (items.length === 0) {
-        container.innerHTML = `
-          <div class="flex items-center justify-between text-xs theme-text-muted py-1">
-            <span>${formatDisplayDate(selectedDateStr)}</span>
-            <span>本日無出攤排程</span>
-          </div>
-        `;
+      const items = sortSchedules(appState.schedules.filter(s => s.date === selectedDateStr));
+      if (!items.length) {
+        container.innerHTML = `<div class="flex items-center justify-between text-xs theme-text-muted py-1"><span>${esc(formatDisplayDate(selectedDateStr))}</span><span>本日無出攤排程</span></div>`;
         return;
       }
-
-      container.innerHTML = items.map(item => {
-        const st = getStatusMeta(item.status);
-        const safeJson = JSON.stringify(item).replace(/"/g, '&quot;');
-        return `
-          <div class="p-3 rounded-2xl theme-subtle flex items-center justify-between gap-2.5">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs font-bold">${formatDisplayDate(item.date)}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:${st.bg}; color:${st.color};">${st.label}</span>
-              </div>
-              <div class="text-xs font-bold truncate">${item.location}</div>
-              <div class="text-[11px] theme-text-muted mt-0.5">${item.start} - ${item.end} ${item.note ? `· ${item.note}` : ''}</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="triggerLineShareFlow('schedule', ${safeJson})" class="p-2.5 rounded-xl bg-white/80 border theme-border" title="LINE 洽詢">
-                <i data-lucide="message-circle" class="w-4 h-4 theme-text-accent"></i>
-              </button>
-              <a href="${getMapHref(item)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl theme-accent-bg" title="開啟 Google 導航">
-                <i data-lucide="navigation" class="w-4 h-4"></i>
-              </a>
-            </div>
-          </div>
-        `;
-      }).join('');
+      container.innerHTML = `<div class="space-y-2">${items.map(i => scheduleRowHtml(i, true)).join('')}</div>`;
     }
 
     function renderMonthList() {
       const container = document.getElementById('listViewContainer');
       const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-      const items = appState.schedules
-        .filter(s => s.date.startsWith(prefix))
-        .sort((a, b) => a.date.localeCompare(b.date));
-
-      if (items.length === 0) {
-        container.innerHTML = `<div class="text-center text-xs theme-text-muted py-6">本月尚無已公布的出攤排程</div>`;
-        return;
-      }
-
-      container.innerHTML = items.map(item => {
-        const st = getStatusMeta(item.status);
-        const safeJson = JSON.stringify(item).replace(/"/g, '&quot;');
-        return `
-          <div class="p-3 rounded-2xl theme-subtle flex items-center justify-between gap-2.5">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 mb-0.5">
-                <span class="text-xs font-bold">${formatDisplayDate(item.date)}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background:${st.bg}; color:${st.color};">${st.label}</span>
-              </div>
-              <div class="text-xs font-bold">${item.location}</div>
-              <div class="text-[11px] theme-text-muted mt-0.5">${item.start} - ${item.end} ${item.note ? `· ${item.note}` : ''}</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="triggerLineShareFlow('schedule', ${safeJson})" class="p-2 rounded-xl bg-white/80 border theme-border" title="LINE 洽詢">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5 theme-text-accent"></i>
-              </button>
-              <a href="${getMapHref(item)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-white border theme-border">
-                <i data-lucide="map-pin" class="w-3 h-3 theme-text-accent"></i>
-                <span>導航</span>
-              </a>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const items = sortSchedules(appState.schedules.filter(s => s.date.startsWith(prefix)));
+      container.innerHTML = items.length ? items.map(i => scheduleRowHtml(i, false)).join('')
+        : `<div class="text-center text-xs theme-text-muted py-6">本月尚無已公布的出攤排程</div>`;
     }
 
     function renderSocialIconSvg(type, extraClass = "w-4 h-4 theme-text-accent") {
@@ -1436,150 +1397,65 @@
     function renderBrandAndLinks() {
       document.getElementById('brandNameDisplay').textContent = appState.brand.name;
       document.getElementById('brandBioDisplay').textContent = appState.brand.bio;
-
+      document.title = `${appState.brand.name} 出攤排程 | Sibyl`;
       const avatarImg = document.getElementById('brandAvatarImg');
       const avatarFallback = document.getElementById('brandAvatarFallback');
-      if (appState.brand.avatar) {
-        avatarImg.src = appState.brand.avatar;
-        avatarImg.classList.remove('hidden');
-        avatarFallback.classList.add('hidden');
-      } else {
-        avatarImg.classList.add('hidden');
-        avatarFallback.classList.remove('hidden');
-      }
+      if (appState.brand.avatar) { avatarImg.src = appState.brand.avatar; avatarImg.classList.remove('hidden'); avatarFallback.classList.add('hidden'); }
+      else { avatarImg.classList.add('hidden'); avatarFallback.classList.remove('hidden'); }
 
       const promoCard = document.getElementById('linePromoCard');
-      if (appState.linePromo && appState.linePromo.enabled) {
-        promoCard.classList.remove('hidden');
-        document.getElementById('linePromoTextDisplay').textContent = appState.linePromo.text;
-      } else {
-        promoCard.classList.add('hidden');
-      }
+      const promoOn = appState.linePromo && appState.linePromo.enabled && appState.linePromo.text;
+      promoCard.classList.toggle('hidden', !promoOn);
+      if (promoOn) document.getElementById('linePromoTextDisplay').textContent = appState.linePromo.text;
 
       const container = document.getElementById('socialLinksContainer');
       const mode = appState.linkDisplayMode || 'both';
       const links = appState.links || [];
-
-      if (links.length === 0) {
-        container.innerHTML = '';
-        return;
-      }
-
+      if (!links.length) { container.innerHTML = ''; return; }
       if (mode === 'icon') {
-        container.innerHTML = `
-          <div class="flex items-center justify-center flex-wrap gap-3 pt-1">
-            ${links.map(l => `
-              <a href="${l.url}" target="_blank" rel="noopener" title="${l.label}"
-                class="w-11 h-11 rounded-2xl link-pill-card flex items-center justify-center">
-                <i data-lucide="${renderSocialIconSvg(l.icon)}" class="w-4 h-4 theme-text-accent"></i>
-              </a>
-            `).join('')}
-          </div>
-        `;
+        container.innerHTML = `<div class="flex items-center justify-center flex-wrap gap-3 pt-1">${links.map(l => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" title="${esc(l.label)}" class="w-11 h-11 rounded-2xl link-pill-card flex items-center justify-center">${renderSocialIconSvg(l.icon)}</a>`).join('')}</div>`;
       } else if (mode === 'text') {
-        container.innerHTML = `
-          <div class="grid grid-cols-1 gap-2.5">
-            ${links.map(l => `
-              <a href="${l.url}" target="_blank" rel="noopener"
-                class="w-full py-3 px-4 rounded-2xl link-pill-card text-xs font-bold text-center">
-                ${l.label}
-              </a>
-            `).join('')}
-          </div>
-        `;
+        container.innerHTML = `<div class="grid grid-cols-1 gap-2.5">${links.map(l => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-2xl link-pill-card text-xs font-bold text-center">${esc(l.label)}</a>`).join('')}</div>`;
       } else {
-        container.innerHTML = `
-          <div class="grid grid-cols-1 gap-2.5">
-            ${links.map(l => `
-              <a href="${l.url}" target="_blank" rel="noopener"
-                class="w-full py-3 px-4 rounded-2xl link-pill-card text-xs font-bold flex items-center justify-between">
-                <span class="flex items-center gap-3">
-                  <span class="w-7 h-7 rounded-xl theme-accent-soft flex items-center justify-center shrink-0">
-                    <i data-lucide="${renderSocialIconSvg(l.icon)}" class="w-3.5 h-3.5 theme-text-accent"></i>
-                  </span>
-                  <span>${l.label}</span>
-                </span>
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 theme-text-muted"></i>
-              </a>
-            `).join('')}
-          </div>
-        `;
+        container.innerHTML = `<div class="grid grid-cols-1 gap-2.5">${links.map(l => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-2xl link-pill-card text-xs font-bold flex items-center justify-between"><span class="flex items-center gap-3"><span class="w-7 h-7 rounded-xl theme-accent-soft flex items-center justify-center shrink-0">${renderSocialIconSvg(l.icon, 'w-3.5 h-3.5 theme-text-accent')}</span><span>${esc(l.label)}</span></span><i data-lucide="arrow-up-right" class="w-3.5 h-3.5 theme-text-muted"></i></a>`).join('')}</div>`;
       }
     }
 
     // =========================================================================
-    // 8. 輪播圖渲染與白點點擊切換
+    // 10. 輪播
     // =========================================================================
     function renderCarousel() {
       const section = document.getElementById('carouselSection');
       const images = appState.carouselImages || [];
-
-      if (images.length === 0) {
-        section.classList.add('hidden');
-        return;
-      }
+      if (!images.length) { section.classList.add('hidden'); return; }
       section.classList.remove('hidden');
-
-      const viewport = document.getElementById('carouselViewport');
       const ratioMap = { '4:5': '4 / 5', '9:12': '9 / 12', '1:1': '1 / 1' };
-      viewport.style.aspectRatio = ratioMap[appState.carouselRatio] || '4 / 5';
-
+      document.getElementById('carouselViewport').style.aspectRatio = ratioMap[appState.carouselRatio] || '4 / 5';
       if (currentSlideIndex >= images.length) currentSlideIndex = 0;
-
-      const track = document.getElementById('carouselTrack');
-      track.innerHTML = images.map((src, idx) => `
-        <div class="w-full h-full shrink-0">
-          <img src="${src}" alt="作品展示 ${idx + 1}" class="w-full h-full object-cover select-none" draggable="false" />
-        </div>
-      `).join('');
-
+      document.getElementById('carouselTrack').innerHTML = images.map((src, idx) => `<div class="w-full h-full shrink-0"><img src="${esc(src)}" alt="作品展示 ${idx + 1}" loading="lazy" class="w-full h-full object-cover select-none" draggable="false" /></div>`).join('');
       const dots = document.getElementById('carouselDots');
-      dots.innerHTML = images.map((_, idx) => `
-        <button type="button" onclick="goToSlide(${idx})" aria-label="切換至第 ${idx + 1} 張"
-          class="p-1 flex items-center justify-center cursor-pointer focus:outline-none">
-          <span class="block h-1.5 rounded-full transition-all duration-300 ${idx === currentSlideIndex ? 'w-5 bg-white shadow-xs' : 'w-1.5 bg-white/50 hover:bg-white/85'}"></span>
-        </button>
-      `).join('');
-
+      dots.innerHTML = images.map((_, idx) => `<button type="button" onclick="goToSlide(${idx})" aria-label="切換至第 ${idx + 1} 張" class="p-1 flex items-center justify-center"><span class="block h-1.5 rounded-full transition-all duration-300 ${idx === currentSlideIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}"></span></button>`).join('');
       const showNav = images.length > 1;
-      document.getElementById('carouselPrevBtn').style.display = showNav ? 'flex' : 'none';
-      document.getElementById('carouselNextBtn').style.display = showNav ? 'flex' : 'none';
+      ['carouselPrevBtn', 'carouselNextBtn'].forEach(id => document.getElementById(id).style.display = showNav ? 'flex' : 'none');
       document.getElementById('carouselCounterPill').style.display = showNav ? 'block' : 'none';
       dots.style.display = showNav ? 'flex' : 'none';
-
       updateCarouselPosition();
     }
-
     function updateCarouselPosition() {
       const total = appState.carouselImages.length;
-      const track = document.getElementById('carouselTrack');
-      track.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
-
-      const counterPill = document.getElementById('carouselCounterPill');
-      if (counterPill) counterPill.textContent = `${currentSlideIndex + 1} / ${total}`;
-
-      const dotButtons = document.getElementById('carouselDots').querySelectorAll('button');
-      dotButtons.forEach((btn, idx) => {
-        const dotSpan = btn.querySelector('span');
-        if (!dotSpan) return;
-        dotSpan.className = idx === currentSlideIndex
-          ? 'block h-1.5 rounded-full transition-all duration-300 w-5 bg-white shadow-xs'
-          : 'block h-1.5 rounded-full transition-all duration-300 w-1.5 bg-white/50 hover:bg-white/85';
+      document.getElementById('carouselTrack').style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+      document.getElementById('carouselCounterPill').textContent = `${currentSlideIndex + 1} / ${total}`;
+      document.getElementById('carouselDots').querySelectorAll('button span').forEach((sp, idx) => {
+        sp.className = `block h-1.5 rounded-full transition-all duration-300 ${idx === currentSlideIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`;
       });
     }
-
     function moveCarousel(delta) {
       const total = appState.carouselImages.length;
       if (total <= 1) return;
       currentSlideIndex = (currentSlideIndex + delta + total) % total;
       updateCarouselPosition();
     }
-
-    function goToSlide(idx) {
-      currentSlideIndex = idx;
-      updateCarouselPosition();
-    }
-
+    function goToSlide(idx) { currentSlideIndex = idx; updateCarouselPosition(); }
     (function initTouchSwipe() {
       let startX = 0;
       const vp = document.getElementById('carouselViewport');
@@ -1590,163 +1466,9 @@
       }, { passive: true });
     })();
 
-    // =========================================================================
-    // 局部升級補丁：修復社群圖示 + 自訂出攤狀態完整連動
-    // =========================================================================
-    const STATUS_TONE_STYLES = {
-      green: { bg: 'rgba(62, 115, 72, 0.14)', color: '#2F5E38' },
-      amber: { bg: 'rgba(168, 102, 54, 0.14)', color: '#854D24' },
-      blue:  { bg: 'rgba(82, 114, 145, 0.14)', color: '#395775' },
-      rose:  { bg: 'rgba(175, 110, 122, 0.14)', color: '#7D414D' },
-      grey:  { bg: 'rgba(92, 104, 117, 0.14)', color: '#4A5561' }
-    };
-
-    function getAllStatuses() {
-      return (appState.customStatuses && appState.customStatuses.length > 0)
-        ? appState.customStatuses
-        : [
-            { id: 'open', label: '正常出攤', tone: 'green', builtIn: true },
-            { id: 'soldout', label: '已完售收攤', tone: 'amber', builtIn: true },
-            { id: 'rain', label: '雨天公休', tone: 'grey', builtIn: true }
-          ];
-    }
-
-    function getStatusMeta(statusId) {
-      const found = getAllStatuses().find(s => s.id === statusId) || getAllStatuses()[0];
-      const style = STATUS_TONE_STYLES[found.tone] || STATUS_TONE_STYLES.green;
-      return { label: found.label, bg: style.bg, color: style.color };
-    }
-
-    function addCustomStatusOption() {
-      const label = document.getElementById('newCustomStatusLabel').value.trim();
-      const tone = document.getElementById('newCustomStatusTone').value;
-      if (!label) { showToast('請輸入自訂狀態名稱'); return; }
-      if (!appState.customStatuses) appState.customStatuses = getAllStatuses();
-      appState.customStatuses.push({ id: 'st_' + Date.now(), label, tone, builtIn: false });
-      document.getElementById('newCustomStatusLabel').value = '';
-      persistAppState('已新增自訂出攤狀態');
-      renderCustomStatusesAdmin();
-      renderAdminScheduleList();
-      lucide.createIcons();
-    }
-
-    function deleteCustomStatusOption(id) {
-      appState.customStatuses = getAllStatuses().filter(s => s.id !== id);
-      persistAppState('已移除自訂狀態');
-      renderCustomStatusesAdmin();
-      renderAdminScheduleList();
-      lucide.createIcons();
-    }
-
-    function renderCustomStatusesAdmin() {
-      const statuses = getAllStatuses();
-      const formSelect = document.getElementById('schedStatus');
-      if (formSelect) {
-        const cur = formSelect.value;
-        formSelect.innerHTML = statuses.map(s => `<option value="${s.id}">${s.label}</option>`).join('');
-        if (cur && statuses.some(s => s.id === cur)) formSelect.value = cur;
-      }
-      const container = document.getElementById('customStatusTagsList');
-      if (!container) return;
-      container.innerHTML = statuses.map(s => {
-        const st = STATUS_TONE_STYLES[s.tone] || STATUS_TONE_STYLES.green;
-        return `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:${st.bg}; color:${st.color};">
-            <span>${s.label}</span>
-            ${!s.builtIn ? `<button type="button" onclick="deleteCustomStatusOption('${s.id}')" class="hover:opacity-70"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
-          </span>
-        `;
-      }).join('');
-    }
-
-    function renderSocialIconSvg(type, extraClass = "w-4 h-4 theme-text-accent") {
-      const svgs = {
-        instagram: `<svg class="${extraClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>`,
-        line: `<svg class="${extraClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
-        globe: `<svg class="${extraClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
-        'at-sign': `<svg class="${extraClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>`,
-        facebook: `<svg class="${extraClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`,
-        'shopping-bag': `<svg class="${extraClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`
-      };
-      return svgs[type] || svgs.globe;
-    }
-
-    // 覆蓋前台社群連結渲染 (使用內建 SVG 確保 IG/FB 必顯示)
-    const _origRenderBrandAndLinks = renderBrandAndLinks;
-    renderBrandAndLinks = function() {
-      _origRenderBrandAndLinks();
-      const container = document.getElementById('socialLinksContainer');
-      const mode = appState.linkDisplayMode || 'both';
-      const links = appState.links || [];
-      if (!links.length) return;
-
-      if (mode === 'icon') {
-        container.innerHTML = `<div class="flex items-center justify-center flex-wrap gap-3 pt-1">${links.map(l => `<a href="${l.url}" target="_blank" rel="noopener" title="${l.label}" class="w-11 h-11 rounded-2xl link-pill-card flex items-center justify-center">${renderSocialIconSvg(l.icon)}</a>`).join('')}</div>`;
-      } else if (mode === 'both') {
-        container.innerHTML = `<div class="grid grid-cols-1 gap-2.5">${links.map(l => `<a href="${l.url}" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-2xl link-pill-card text-xs font-bold flex items-center justify-between"><span class="flex items-center gap-3"><span class="w-7 h-7 rounded-xl theme-accent-soft flex items-center justify-center shrink-0">${renderSocialIconSvg(l.icon, 'w-3.5 h-3.5 theme-text-accent')}</span><span>${l.label}</span></span><i data-lucide="arrow-up-right" class="w-3.5 h-3.5 theme-text-muted"></i></a>`).join('')}</div>`;
-      }
-    };
-
-    // 覆蓋後台連結清單與排程狀態下拉
-    renderAdminLinksList = function() {
-      const container = document.getElementById('adminLinksList');
-      container.innerHTML = appState.links.map((l, idx) => `
-        <div class="p-2.5 rounded-xl border theme-border bg-white flex items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 min-w-0">
-            ${renderSocialIconSvg(l.icon, 'w-3.5 h-3.5 theme-text-accent shrink-0')}
-            <span class="font-medium truncate">${l.label}</span>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="editSocialLink(${idx})" class="p-1 rounded hover:bg-black/5"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
-            <button onclick="deleteSocialLink(${idx})" class="p-1 rounded hover:bg-red-50 text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-          </div>
-        </div>
-      `).join('');
-    };
-
-    const _origPopulateAdminFields = populateAdminFields;
-    populateAdminFields = function() {
-      _origPopulateAdminFields();
-      renderCustomStatusesAdmin();
-    };
-
-    renderAdminScheduleList = function() {
-      const container = document.getElementById('adminScheduleList');
-      const sorted = [...appState.schedules].sort((a, b) => a.date.localeCompare(b.date));
-      const statuses = getAllStatuses();
-      if (sorted.length === 0) {
-        container.innerHTML = `<div class="text-xs theme-text-muted text-center py-4">尚未建立任何出攤場次</div>`;
-        return;
-      }
-      container.innerHTML = sorted.map(item => `
-        <div class="p-3 rounded-2xl border theme-border bg-white space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="text-xs font-bold">${formatDisplayDate(item.date)} · ${item.start}-${item.end}</div>
-              <div class="text-xs font-medium mt-0.5">${item.location}</div>
-              ${item.note ? `<div class="text-[11px] theme-text-muted mt-0.5">${item.note}</div>` : ''}
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="editScheduleItem('${item.id}')" class="p-1.5 rounded-lg hover:bg-black/5"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
-              <button onclick="deleteScheduleItem('${item.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-            </div>
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t theme-border">
-            <span class="text-[11px] theme-text-muted">一鍵狀態切換：</span>
-            <select onchange="quickChangeStatus('${item.id}', this.value)" class="px-2 py-1 rounded-lg border theme-border text-[11px] bg-stone-50">
-              ${statuses.map(s => `<option value="${s.id}" ${item.status === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-      `).join('');
-    };
-    
     function initScrollReveal() {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) entry.target.classList.add('is-visible');
-        });
-      }, { threshold: 0.12 });
+      if (!('IntersectionObserver' in window)) { document.querySelectorAll('.reveal-section').forEach(el => el.classList.add('is-visible')); return; }
+      const observer = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('is-visible'); }), { threshold: 0.12 });
       document.querySelectorAll('.reveal-section').forEach(el => observer.observe(el));
     }
 
@@ -1760,105 +1482,88 @@
     }
 
     // =========================================================================
-    // 9. 店家管理後台邏輯
+    // 11. 後台：登入
     // =========================================================================
     function openAdminGate() {
+      if (!IS_DEMO && storeState === 'missing') { showToast('這個出攤頁尚未開通'); return; }
+      if (adminPwd) { openAdminDrawer(); return; }
       document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('pwdHint').textContent = IS_DEMO ? '體驗模式密碼：1234' : '請輸入管理密碼進入後台';
       const modal = document.getElementById('passwordModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
     }
-
     function closePasswordModal() {
       const modal = document.getElementById('passwordModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
     }
-
-    function verifyAdminPassword() {
+    async function verifyAdminPassword() {
       const input = document.getElementById('adminPasswordInput').value;
-      if (input === appState.adminPassword) {
-        closePasswordModal();
-        openAdminDrawer();
-      } else {
-        showToast('密碼錯誤，請重新輸入');
+      if (!input) return;
+      if (IS_DEMO) {
+        if (input !== DEMO_PASSWORD) { showToast('密碼錯誤，請重新輸入'); return; }
+        adminPwd = input; closePasswordModal(); openAdminDrawer(); return;
+      }
+      const btn = document.getElementById('verifyBtn');
+      btn.disabled = true; btn.textContent = '驗證中…';
+      try {
+        const { data, error } = await supabaseClient.rpc('stall_check', { p_slug: STORE_SLUG, p_pwd: input });
+        if (error) throw error;
+        if (data !== true) { showToast('密碼錯誤，請重新輸入'); return; }
+        adminPwd = input; sessionStorage.setItem(PWD_KEY, input);
+        // 進後台前抓一次最新資料，避免用舊資料蓋掉其他裝置的修改
+        try { const fresh = await fetchCloud(); if (fresh) { appState = normalizeState(fresh, false); writeCache(); storeState = 'ready'; hideNotice(); renderAll(); } } catch (e) {}
+        closePasswordModal(); openAdminDrawer();
+      } catch (e) {
+        showToast('網路不穩，暫時無法驗證，請稍後再試');
+      } finally {
+        btn.disabled = false; btn.textContent = '進入後台設定';
       }
     }
-
     function openAdminDrawer() {
       populateAdminFields();
       const drawer = document.getElementById('adminDrawer');
-      drawer.classList.remove('hidden');
-      drawer.classList.add('flex');
+      drawer.classList.remove('hidden'); drawer.classList.add('flex');
       lucide.createIcons();
     }
-
     function closeAdminDrawer() {
       const drawer = document.getElementById('adminDrawer');
-      drawer.classList.add('hidden');
-      drawer.classList.remove('flex');
+      drawer.classList.add('hidden'); drawer.classList.remove('flex');
       renderAll();
     }
-
     function switchAdminTab(tab) {
-      const tabs = ['schedule', 'brand', 'growth'];
-      tabs.forEach(t => {
+      ['schedule', 'brand', 'growth'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         const panel = document.getElementById(`adminTab${cap}`);
         const btn = document.getElementById(`tabBtn${cap}`);
-        if (t === tab) {
-          panel.classList.remove('hidden');
-          btn.classList.remove('theme-text-muted', 'border-transparent');
-          btn.style.borderColor = 'var(--accent)';
-        } else {
-          panel.classList.add('hidden');
-          btn.classList.add('theme-text-muted', 'border-transparent');
-          btn.style.borderColor = 'transparent';
-        }
+        const on = t === tab;
+        panel.classList.toggle('hidden', !on);
+        btn.classList.toggle('theme-text-muted', !on);
+        btn.classList.toggle('border-transparent', !on);
+        btn.style.borderColor = on ? 'var(--accent)' : 'transparent';
       });
       lucide.createIcons();
     }
 
     function populateAdminFields() {
-      const themeGrid = document.getElementById('themeSelectorGrid');
-      themeGrid.innerHTML = Object.entries(THEMES).map(([key, item]) => {
+      document.getElementById('themeSelectorGrid').innerHTML = Object.entries(THEMES).map(([key, item]) => {
         const active = appState.theme === key;
-        return `
-          <button onclick="selectTheme('${key}')"
-            class="p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition ${active ? 'font-bold shadow-xs' : 'opacity-80 hover:opacity-100'}"
-            style="border-color: ${active ? 'var(--accent)' : 'var(--border-color)'}; background: ${active ? 'var(--bg-subtle)' : '#FFF'};">
-            <span class="w-4 h-4 rounded-full shrink-0 border border-black/10" style="background-color: ${item.swatch};"></span>
-            <span class="text-xs truncate">${item.name}</span>
-          </button>
-        `;
+        return `<button onclick="selectTheme('${key}')" class="p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition ${active ? 'font-bold' : 'opacity-80 hover:opacity-100'}" style="border-color:${active ? 'var(--accent)' : 'var(--border-color)'}; background:${active ? 'var(--bg-subtle)' : '#FFF'};"><span class="w-4 h-4 rounded-full shrink-0 border border-black/10" style="background-color:${item.swatch};"></span><span class="text-xs truncate">${esc(item.name)}</span></button>`;
       }).join('');
-
       document.getElementById('inputBrandName').value = appState.brand.name;
       document.getElementById('inputBrandBio').value = appState.brand.bio;
-      document.getElementById('inputAdminPassword').value = appState.adminPassword;
-
+      document.getElementById('inputAdminPassword').value = '';
       const prev = document.getElementById('adminAvatarPreview');
       const fb = document.getElementById('adminAvatarFallback');
-      if (appState.brand.avatar) {
-        prev.src = appState.brand.avatar;
-        prev.classList.remove('hidden');
-        fb.classList.add('hidden');
-      } else {
-        prev.classList.add('hidden');
-        fb.classList.remove('hidden');
-      }
-
+      prev.classList.toggle('hidden', !appState.brand.avatar); fb.classList.toggle('hidden', !!appState.brand.avatar);
+      if (appState.brand.avatar) prev.src = appState.brand.avatar;
       document.getElementById('inputLinePromoEnabled').checked = !!appState.linePromo.enabled;
       document.getElementById('inputLinePromoText').value = appState.linePromo.text || '';
       document.getElementById('inputLinePromoUrl').value = appState.linePromo.url || '';
       document.getElementById('inputLinkDisplayMode').value = appState.linkDisplayMode || 'both';
       document.getElementById('inputCarouselRatio').value = appState.carouselRatio || '4:5';
-
-      if (!document.getElementById('schedDate').value) {
-        document.getElementById('schedDate').value = formatDateISO(new Date());
-      }
-
+      if (!document.getElementById('schedDate').value) document.getElementById('schedDate').value = formatDateISO(new Date());
+      renderCustomStatusesAdmin();
       renderAdminScheduleList();
       renderAdminLinksList();
       renderAdminCarouselGrid();
@@ -1871,6 +1576,40 @@
       lucide.createIcons();
     }
 
+    // =========================================================================
+    // 12. 後台：自訂狀態
+    // =========================================================================
+    function addCustomStatusOption() {
+      const label = document.getElementById('newCustomStatusLabel').value.trim();
+      const tone = document.getElementById('newCustomStatusTone').value;
+      if (!label) { showToast('請輸入自訂狀態名稱'); return; }
+      if (getAllStatuses().some(s => s.label === label)) { showToast('已經有這個狀態了'); return; }
+      appState.customStatuses = [...getAllStatuses(), { id: uid('st_'), label, tone, builtIn: false }];
+      document.getElementById('newCustomStatusLabel').value = '';
+      persistAppState('已新增自訂出攤狀態');
+      renderCustomStatusesAdmin(); renderAdminScheduleList(); lucide.createIcons();
+    }
+    function deleteCustomStatusOption(id) {
+      appState.customStatuses = getAllStatuses().filter(s => s.id !== id);
+      appState.schedules.forEach(s => { if (s.status === id) s.status = 'open'; });   // 用到這個狀態的場次改回正常出攤
+      persistAppState('已移除自訂狀態');
+      renderCustomStatusesAdmin(); renderAdminScheduleList(); lucide.createIcons();
+    }
+    function renderCustomStatusesAdmin() {
+      const statuses = getAllStatuses();
+      const formSelect = document.getElementById('schedStatus');
+      const cur = formSelect.value;
+      formSelect.innerHTML = statuses.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('');
+      if (cur && statuses.some(s => s.id === cur)) formSelect.value = cur;
+      document.getElementById('customStatusTagsList').innerHTML = statuses.map(s => {
+        const st = STATUS_TONE_STYLES[s.tone] || STATUS_TONE_STYLES.green;
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:${st.bg}; color:${st.color};"><span>${esc(s.label)}</span>${!s.builtIn ? `<button type="button" onclick="deleteCustomStatusOption('${esc(s.id)}')" class="hover:opacity-70"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}</span>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 13. 後台：場次
+    // =========================================================================
     function saveScheduleItem() {
       const date = document.getElementById('schedDate').value;
       const start = document.getElementById('schedStart').value || '15:00';
@@ -1880,25 +1619,29 @@
       const status = document.getElementById('schedStatus').value;
       const note = document.getElementById('schedNote').value.trim();
       const editId = document.getElementById('editScheduleId').value;
+      const repeat = parseInt(document.getElementById('schedRepeat').value, 10) || 0;
+      if (!date || !location) { showToast('請填寫出攤日期與地點名稱'); return; }
+      if (mapUrl && !/^https?:\/\//i.test(mapUrl)) { showToast('導航連結要以 https:// 開頭'); return; }
+      if (start === end) { showToast('開始與結束時間不能一樣'); return; }
 
-      if (!date || !location) {
-        showToast('請填寫出攤日期與地點名稱');
-        return;
-      }
-
+      let msg;
       if (editId) {
         const idx = appState.schedules.findIndex(s => s.id === editId);
         if (idx !== -1) appState.schedules[idx] = { id: editId, date, start, end, location, mapUrl, status, note };
+        msg = '已更新這一場';
       } else {
-        appState.schedules.push({ id: 'sched_' + Date.now(), date, start, end, location, mapUrl, status, note });
+        const weeks = Math.max(1, repeat);
+        for (let i = 0; i < weeks; i++) {
+          const dt = addDays(date, i * 7);
+          if (appState.schedules.some(s => s.date === dt && s.location === location && s.start === start)) continue;
+          appState.schedules.push({ id: uid('sched_'), date: dt, start, end, location, mapUrl, status, note });
+        }
+        msg = weeks > 1 ? `已排入連續 ${weeks} 週的場次` : '已新增出攤場次';
       }
-
       resetScheduleForm();
-      persistAppState('已更新出攤排程');
-      renderAdminScheduleList();
-      lucide.createIcons();
+      persistAppState(msg);
+      renderAdminScheduleList(); lucide.createIcons();
     }
-
     function editScheduleItem(id) {
       const item = appState.schedules.find(s => s.id === id);
       if (!item) return;
@@ -1910,140 +1653,132 @@
       document.getElementById('schedMapUrl').value = item.mapUrl || '';
       document.getElementById('schedStatus').value = item.status;
       document.getElementById('schedNote').value = item.note || '';
-
+      document.getElementById('repeatRow').classList.add('hidden');
       document.getElementById('scheduleFormTitle').textContent = '編輯出攤場次';
       document.getElementById('saveScheduleBtnText').textContent = '確認修改場次';
       document.getElementById('cancelEditScheduleBtn').classList.remove('hidden');
+      document.getElementById('scheduleFormTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-
     function resetScheduleForm() {
       document.getElementById('editScheduleId').value = '';
       document.getElementById('schedLocation').value = '';
       document.getElementById('schedMapUrl').value = '';
       document.getElementById('schedNote').value = '';
       document.getElementById('schedStatus').value = 'open';
+      document.getElementById('schedRepeat').value = '0';
+      document.getElementById('repeatRow').classList.remove('hidden');
       document.getElementById('scheduleFormTitle').textContent = '新增出攤場次';
       document.getElementById('saveScheduleBtnText').textContent = '儲存出攤場次';
       document.getElementById('cancelEditScheduleBtn').classList.add('hidden');
     }
-
+    function copyScheduleToNextWeek(id) {
+      const item = appState.schedules.find(s => s.id === id);
+      if (!item) return;
+      const dt = addDays(item.date, 7);
+      if (appState.schedules.some(s => s.date === dt && s.location === item.location && s.start === item.start)) { showToast('下週同一天已經有這一場了'); return; }
+      appState.schedules.push({ ...item, id: uid('sched_'), date: dt, status: 'open' });
+      persistAppState(`已複製到 ${formatDisplayDate(dt)}`);
+      renderAdminScheduleList(); lucide.createIcons();
+    }
     function quickChangeStatus(id, newStatus) {
       const item = appState.schedules.find(s => s.id === id);
       if (!item) return;
       item.status = newStatus;
-      persistAppState('已即時切換狀態');
-      renderAdminScheduleList();
-      lucide.createIcons();
+      persistAppState(`已切換為「${getStatusMeta(newStatus).label}」`);
+      renderAdminScheduleList(); lucide.createIcons();
     }
-
+    let pendingDeleteId = null;
     function deleteScheduleItem(id) {
+      if (pendingDeleteId !== id) { pendingDeleteId = id; showToast('再按一次垃圾桶才會刪除'); setTimeout(() => { if (pendingDeleteId === id) pendingDeleteId = null; }, 3000); return; }
+      pendingDeleteId = null;
       appState.schedules = appState.schedules.filter(s => s.id !== id);
       persistAppState('已刪除該筆排程');
-      renderAdminScheduleList();
-      lucide.createIcons();
+      renderAdminScheduleList(); lucide.createIcons();
     }
-
-    function renderAdminScheduleList() {
-      const container = document.getElementById('adminScheduleList');
-      const sorted = [...appState.schedules].sort((a, b) => a.date.localeCompare(b.date));
-
-      if (sorted.length === 0) {
-        container.innerHTML = `<div class="text-xs theme-text-muted text-center py-4">尚未建立任何出攤場次</div>`;
-        return;
-      }
-
-      container.innerHTML = sorted.map(item => `
-        <div class="p-3 rounded-2xl border theme-border bg-white space-y-2">
+    function adminScheduleCard(item, past) {
+      const statuses = getAllStatuses();
+      return `
+        <div class="p-3 rounded-2xl border theme-border bg-white space-y-2 ${past ? 'opacity-70' : ''}">
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="text-xs font-bold">${formatDisplayDate(item.date)} · ${item.start}-${item.end}</div>
-              <div class="text-xs font-medium mt-0.5">${item.location}</div>
-              ${item.note ? `<div class="text-[11px] theme-text-muted mt-0.5">${item.note}</div>` : ''}
+            <div class="min-w-0">
+              <div class="text-xs font-bold">${esc(formatDisplayDate(item.date))} · ${esc(item.start)}-${esc(item.end)}</div>
+              <div class="text-xs font-medium mt-0.5">${esc(item.location)}</div>
+              ${item.note ? `<div class="text-[11px] theme-text-muted mt-0.5">${esc(item.note)}</div>` : ''}
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="editScheduleItem('${item.id}')" class="p-1.5 rounded-lg hover:bg-black/5">
-                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="deleteScheduleItem('${item.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button onclick="copyScheduleToNextWeek('${esc(item.id)}')" title="複製到下週" class="p-1.5 rounded-lg hover:bg-black/5"><i data-lucide="copy-plus" class="w-3.5 h-3.5"></i></button>
+              <button onclick="editScheduleItem('${esc(item.id)}')" title="編輯" class="p-1.5 rounded-lg hover:bg-black/5"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+              <button onclick="deleteScheduleItem('${esc(item.id)}')" title="刪除" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
             </div>
           </div>
-
-          <div class="flex items-center justify-between pt-2 border-t theme-border">
+          ${past ? '' : `<div class="flex items-center justify-between pt-2 border-t theme-border">
             <span class="text-[11px] theme-text-muted">一鍵狀態切換：</span>
-            <select onchange="quickChangeStatus('${item.id}', this.value)" class="px-2 py-1 rounded-lg border theme-border text-[11px] bg-stone-50">
-              <option value="open" ${item.status === 'open' ? 'selected' : ''}>正常出攤</option>
-              <option value="soldout" ${item.status === 'soldout' ? 'selected' : ''}>已完售收攤</option>
-              <option value="rain" ${item.status === 'rain' ? 'selected' : ''}>雨天公休</option>
+            <select onchange="quickChangeStatus('${esc(item.id)}', this.value)" class="px-2 py-1 rounded-lg border theme-border text-[11px] bg-stone-50">
+              ${statuses.map(s => `<option value="${esc(s.id)}" ${item.status === s.id ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}
             </select>
-          </div>
-        </div>
-      `).join('');
+          </div>`}
+        </div>`;
+    }
+    function renderAdminScheduleList() {
+      const todayStr = formatDateISO(new Date());
+      const sorted = sortSchedules(appState.schedules);
+      const upcoming = sorted.filter(s => s.date >= todayStr);
+      const past = sorted.filter(s => s.date < todayStr).reverse().slice(0, 30);
+      document.getElementById('adminScheduleList').innerHTML = upcoming.length ? upcoming.map(i => adminScheduleCard(i, false)).join('')
+        : `<div class="text-xs theme-text-muted text-center py-4">還沒有即將出攤的場次</div>`;
+      document.getElementById('adminPastList').innerHTML = past.length ? past.map(i => adminScheduleCard(i, true)).join('')
+        : `<div class="text-[11px] theme-text-muted text-center py-2">沒有已結束的場次</div>`;
     }
 
+    // =========================================================================
+    // 14. 後台：品牌、LINE、連結、輪播
+    // =========================================================================
     async function handleAvatarUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const labelEl = document.getElementById('avatarUploadLabel');
       labelEl.textContent = '上傳處理中...';
       try {
-        const finalUrl = await uploadAssetWithFallback(file, 'stall_avatars');
-        appState.brand.avatar = finalUrl;
+        appState.brand.avatar = await uploadAssetWithFallback(file, 'stall_avatars');
         await persistAppState('已更新品牌頭像');
-        populateAdminFields();
-        lucide.createIcons();
-      } finally {
-        labelEl.textContent = '上傳正方形大頭貼';
-      }
+        populateAdminFields(); lucide.createIcons();
+      } catch (e) { showToast('請選擇圖片檔'); }
+      finally { labelEl.textContent = '上傳正方形大頭貼'; event.target.value = ''; }
     }
-
-    function saveBrandInfo() {
+    async function saveBrandInfo() {
       appState.brand.name = document.getElementById('inputBrandName').value.trim() || '未命名品牌';
       appState.brand.bio = document.getElementById('inputBrandBio').value.trim();
       const newPwd = document.getElementById('inputAdminPassword').value.trim();
-      if (newPwd) appState.adminPassword = newPwd;
-      persistAppState('已儲存品牌資料');
+      if (newPwd && newPwd.length < 4) { showToast('新密碼至少 4 碼'); return; }
+      writeCache(); renderAll();
+      if (IS_DEMO) { showToast(newPwd ? '體驗模式不能改密碼，其餘已儲存' : '已儲存品牌資料'); return; }
+      const job = saveChain.then(() => cloudSave(newPwd ? '已儲存，新密碼已生效' : '已儲存品牌資料', newPwd || null));
+      saveChain = job.catch(() => {});
+      await job;
+      document.getElementById('inputAdminPassword').value = '';
     }
-
     function saveLinePromoSettings() {
-      appState.linePromo = {
-        enabled: document.getElementById('inputLinePromoEnabled').checked,
-        text: document.getElementById('inputLinePromoText').value.trim(),
-        url: document.getElementById('inputLinePromoUrl').value.trim()
-      };
+      const url = document.getElementById('inputLinePromoUrl').value.trim();
+      if (url && !parseLineTarget(url)) { showToast('LINE 連結格式不對，可填 @官方帳號ID 或 https:// 開頭的網址'); return; }
+      appState.linePromo = { enabled: document.getElementById('inputLinePromoEnabled').checked, text: document.getElementById('inputLinePromoText').value.trim(), url };
       persistAppState('已更新 LINE 與優惠設定');
     }
-
-    function changeLinkDisplayMode(mode) {
-      appState.linkDisplayMode = mode;
-      persistAppState('已更新連結顯示方式');
-    }
-
+    function changeLinkDisplayMode(mode) { appState.linkDisplayMode = mode; persistAppState('已更新連結顯示方式'); }
     function saveSocialLink() {
       const icon = document.getElementById('linkIconType').value;
       const label = document.getElementById('linkLabelInput').value.trim();
       const url = document.getElementById('linkUrlInput').value.trim();
       const editIdx = parseInt(document.getElementById('editLinkIndex').value, 10);
-
-      if (!label || !url) {
-        showToast('請輸入連結名稱與網址');
-        return;
-      }
-
-      if (editIdx >= 0) appState.links[editIdx] = { icon, label, url };
-      else appState.links.push({ icon, label, url });
-
+      if (!label || !url) { showToast('請輸入連結名稱與網址'); return; }
+      if (!/^https?:\/\//i.test(url)) { showToast('網址要以 https:// 開頭'); return; }
+      if (editIdx >= 0) appState.links[editIdx] = { icon, label, url }; else appState.links.push({ icon, label, url });
       document.getElementById('editLinkIndex').value = '-1';
       document.getElementById('linkLabelInput').value = '';
       document.getElementById('linkUrlInput').value = '';
       document.getElementById('saveLinkBtnText').textContent = '新增';
-
       persistAppState('已儲存連結');
-      renderAdminLinksList();
-      lucide.createIcons();
+      renderAdminLinksList(); lucide.createIcons();
     }
-
     function editSocialLink(idx) {
       const item = appState.links[idx];
       if (!item) return;
@@ -2053,262 +1788,169 @@
       document.getElementById('linkUrlInput').value = item.url;
       document.getElementById('saveLinkBtnText').textContent = '更新';
     }
-
     function deleteSocialLink(idx) {
       appState.links.splice(idx, 1);
       persistAppState('已刪除連結');
-      renderAdminLinksList();
-      lucide.createIcons();
+      renderAdminLinksList(); lucide.createIcons();
     }
-
     function renderAdminLinksList() {
-      const container = document.getElementById('adminLinksList');
-      container.innerHTML = appState.links.map((l, idx) => `
+      document.getElementById('adminLinksList').innerHTML = appState.links.map((l, idx) => `
         <div class="p-2.5 rounded-xl border theme-border bg-white flex items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 min-w-0">
-            <i data-lucide="${renderSocialIconSvg(l.icon)}" class="w-3.5 h-3.5 theme-text-accent shrink-0"></i>
-            <span class="font-medium truncate">${l.label}</span>
-          </div>
+          <div class="flex items-center gap-2 min-w-0">${renderSocialIconSvg(l.icon, 'w-3.5 h-3.5 theme-text-accent shrink-0')}<span class="font-medium truncate">${esc(l.label)}</span></div>
           <div class="flex items-center gap-1 shrink-0">
-            <button onclick="editSocialLink(${idx})" class="p-1 rounded hover:bg-black/5">
-              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-            </button>
-            <button onclick="deleteSocialLink(${idx})" class="p-1 rounded hover:bg-red-50 text-red-600">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
+            <button onclick="editSocialLink(${idx})" class="p-1 rounded hover:bg-black/5"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deleteSocialLink(${idx})" class="p-1 rounded hover:bg-red-50 text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
-
-    function changeCarouselRatio(ratio) {
-      appState.carouselRatio = ratio;
-      persistAppState(`已切換輪播比例為 ${ratio}`);
-    }
-
+    function changeCarouselRatio(ratio) { appState.carouselRatio = ratio; persistAppState(`已切換輪播比例為 ${ratio}`); }
     async function handleCarouselUpload(event) {
-      const files = Array.from(event.target.files);
+      const files = Array.from(event.target.files).slice(0, 10);
       if (!files.length) return;
+      if (appState.carouselImages.length + files.length > 12) { showToast('輪播最多 12 張'); event.target.value = ''; return; }
       const labelEl = document.getElementById('carouselUploadLabel');
       labelEl.textContent = '雲端上傳處理中...';
+      let ok = 0;
       try {
         for (const file of files) {
-          const finalUrl = await uploadAssetWithFallback(file, 'stall_carousel');
-          appState.carouselImages.push(finalUrl);
+          try { appState.carouselImages.push(await uploadAssetWithFallback(file, 'stall_carousel')); ok++; } catch (e) {}
         }
-        event.target.value = '';
-        await persistAppState(`已新增 ${files.length} 張輪播圖`);
-        renderAdminCarouselGrid();
-        lucide.createIcons();
-      } finally {
-        labelEl.textContent = '上傳輪播圖片（自動存雲端短網址）';
-      }
+        await persistAppState(`已新增 ${ok} 張輪播圖`);
+        renderAdminCarouselGrid(); lucide.createIcons();
+      } finally { event.target.value = ''; labelEl.textContent = '上傳輪播圖片（自動存雲端短網址）'; }
     }
-
     function moveCarouselItemOrder(idx, dir) {
-      const target = idx + dir;
-      if (target < 0 || target >= appState.carouselImages.length) return;
-      const temp = appState.carouselImages[idx];
-      appState.carouselImages[idx] = appState.carouselImages[target];
-      appState.carouselImages[target] = temp;
+      const t = idx + dir;
+      if (t < 0 || t >= appState.carouselImages.length) return;
+      [appState.carouselImages[idx], appState.carouselImages[t]] = [appState.carouselImages[t], appState.carouselImages[idx]];
       persistAppState('已調整圖片順序');
-      renderAdminCarouselGrid();
-      lucide.createIcons();
+      renderAdminCarouselGrid(); lucide.createIcons();
     }
-
     function deleteCarouselItem(idx) {
       appState.carouselImages.splice(idx, 1);
       persistAppState('已移除圖片');
-      renderAdminCarouselGrid();
-      lucide.createIcons();
+      renderAdminCarouselGrid(); lucide.createIcons();
     }
-
     function renderAdminCarouselGrid() {
-      const grid = document.getElementById('adminCarouselGrid');
-      grid.innerHTML = appState.carouselImages.map((src, idx) => `
+      const n = appState.carouselImages.length;
+      document.getElementById('adminCarouselGrid').innerHTML = appState.carouselImages.map((src, idx) => `
         <div class="relative rounded-xl overflow-hidden border theme-border aspect-square bg-stone-100">
-          <img src="${src}" class="w-full h-full object-cover" />
+          <img src="${esc(src)}" class="w-full h-full object-cover" />
           <div class="absolute inset-x-0 bottom-0 bg-black/60 p-1 flex items-center justify-between text-white">
-            <button onclick="moveCarouselItemOrder(${idx}, -1)" class="p-1 hover:bg-white/20 rounded ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">
-              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-            </button>
-            <button onclick="deleteCarouselItem(${idx})" class="p-1 hover:bg-red-500/80 rounded">
-              <i data-lucide="trash-2" class="w-3 h-3"></i>
-            </button>
-            <button onclick="moveCarouselItemOrder(${idx}, 1)" class="p-1 hover:bg-white/20 rounded ${idx === appState.carouselImages.length - 1 ? 'opacity-30 pointer-events-none' : ''}">
-              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-            </button>
+            <button onclick="moveCarouselItemOrder(${idx}, -1)" class="p-1 rounded ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deleteCarouselItem(${idx})" class="p-1 rounded"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+            <button onclick="moveCarouselItemOrder(${idx}, 1)" class="p-1 rounded ${idx === n - 1 ? 'opacity-30 pointer-events-none' : ''}"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     // =========================================================================
-    // 10. 許願池送出 (直達 Supabase tool_wishes 表)
+    // 15. 許願池
     // =========================================================================
     async function submitWish() {
       const category = document.getElementById('wishCategory').value;
       const content = document.getElementById('wishContent').value.trim();
-      if (!content) {
-        showToast('請輸入您的功能許願內容');
-        return;
-      }
-
-      const payload = {
-        tool_name: 'sibyl-stall-schedule',
-        store_slug: STORE_SLUG,
-        store_name: appState.brand.name,
-        category,
-        content,
-        created_at: new Date().toISOString()
-      };
-
+      if (!content) { showToast('請輸入您的功能許願內容'); return; }
       if (supabaseClient) {
         try {
-          await supabaseClient.from(WISH_TABLE).insert([payload]);
-        } catch (e) { console.warn('Supabase 許願寫入備援', e); }
+          const { error } = await supabaseClient.from(WISH_TABLE).insert([{ tool_name: 'sibyl-stall-schedule', store_slug: STORE_SLUG, store_name: appState.brand.name, category, content: content.slice(0, 1000), created_at: new Date().toISOString() }]);
+          if (error) throw error;
+        } catch (e) { showToast('送出失敗，請稍後再試'); return; }
       }
-
       document.getElementById('wishContent').value = '';
       showToast('許願已成功傳送給數位管家');
     }
 
     // =========================================================================
-    // 11. Canvas 一鍵匯出 1080x1920 本月質感 IG 限動排程圖
+    // 16. 限動圖卡（預覽後長按儲存，iPhone 也能存）
     // =========================================================================
-    function exportStoryImage() {
+    function rr(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    function fitText(ctx, text, maxW) {
+      if (ctx.measureText(text).width <= maxW) return text;
+      let t = text;
+      while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      return t + '…';
+    }
+    async function exportStoryImage() {
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
       const canvas = document.getElementById('storyExportCanvas');
       const ctx = canvas.getContext('2d');
-      const themeObj = THEMES[appState.theme] || THEMES.oatmeal;
-      const v = themeObj.vars;
-
-      ctx.fillStyle = v['--bg-page'];
-      ctx.fillRect(0, 0, 1080, 1920);
-
-      const cardX = 64, cardY = 90, cardW = 952, cardH = 1710, radius = 44;
-      ctx.fillStyle = v['--bg-card-solid'];
-      ctx.beginPath();
-      ctx.roundRect(cardX, cardY, cardW, cardH, radius);
-      ctx.fill();
-      ctx.strokeStyle = v['--border-color'];
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = v['--accent-soft'];
-      ctx.beginPath();
-      ctx.roundRect(410, 155, 260, 48, 24);
-      ctx.fill();
-
-      ctx.fillStyle = v['--accent'];
-      ctx.font = '600 22px "Noto Sans TC", sans-serif';
+      const v = (THEMES[appState.theme] || THEMES.oatmeal).vars;
+      const sans = '"Noto Sans TC", "PingFang TC", sans-serif';
+      ctx.fillStyle = v['--bg-page']; ctx.fillRect(0, 0, 1080, 1920);
+      ctx.fillStyle = v['--bg-card-solid']; rr(ctx, 64, 90, 952, 1710, 44); ctx.fill();
+      ctx.strokeStyle = v['--border-color']; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = v['--accent-soft']; rr(ctx, 400, 155, 280, 48, 24); ctx.fill();
       ctx.textAlign = 'center';
-      ctx.fillText('MARKET SCHEDULE', 540, 187);
+      ctx.fillStyle = v['--accent']; ctx.font = `600 22px ${sans}`; ctx.fillText('MARKET SCHEDULE', 540, 187);
+      ctx.fillStyle = v['--text-main']; ctx.font = `700 46px ${sans}`; ctx.fillText(fitText(ctx, appState.brand.name, 820), 540, 270);
+      ctx.fillStyle = v['--text-muted']; ctx.font = `500 30px ${sans}`; ctx.fillText(`${currentYear}年 ${currentMonth + 1}月 出攤行事曆`, 540, 326);
+      ctx.strokeStyle = v['--border-color']; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(130, 368); ctx.lineTo(950, 368); ctx.stroke();
 
-      ctx.fillStyle = v['--text-main'];
-      ctx.font = '700 46px "Noto Sans TC", sans-serif';
-      ctx.fillText(appState.brand.name, 540, 270);
-
-      ctx.fillStyle = v['--text-muted'];
-      ctx.font = '500 30px "Noto Sans TC", sans-serif';
-      ctx.fillText(`${currentYear}年 ${currentMonth + 1}月 出攤行事曆`, 540, 326);
-
-      ctx.strokeStyle = v['--border-color'];
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(130, 368);
-      ctx.lineTo(950, 368);
-      ctx.stroke();
-
-      const weekHeaders = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-      const gridStartX = 135;
-      const colW = 116;
-      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-      ctx.fillStyle = v['--text-muted'];
-      weekHeaders.forEach((w, i) => {
-        ctx.fillText(w, gridStartX + i * colW + colW / 2, 420);
-      });
-
+      const weekHeaders = ['日', '一', '二', '三', '四', '五', '六'];
+      const gridStartX = 135, colW = 116;
+      ctx.font = `600 24px ${sans}`; ctx.fillStyle = v['--text-muted'];
+      weekHeaders.forEach((w, i) => ctx.fillText(w, gridStartX + i * colW + colW / 2, 420));
       const firstDay = new Date(currentYear, currentMonth, 1).getDay();
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
       const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-      const monthSchedules = appState.schedules
-        .filter(s => s.date.startsWith(prefix))
-        .sort((a, b) => a.date.localeCompare(b.date));
-      const scheduledDaysMap = {};
-      monthSchedules.forEach(s => { scheduledDaysMap[s.date] = s; });
-
+      const monthSchedules = sortSchedules(appState.schedules.filter(s => s.date.startsWith(prefix)));
       let row = 0, col = firstDay;
-      const cellStartY = 450, rowH = 88;
-
+      const cellStartY = 450, rowH = 84;
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${prefix}-${String(d).padStart(2, '0')}`;
-        const cx = gridStartX + col * colW + colW / 2;
-        const cy = cellStartY + row * rowH + 40;
-
-        if (scheduledDaysMap[dateStr]) {
-          ctx.fillStyle = v['--accent'];
-          ctx.beginPath();
-          ctx.arc(cx, cy - 8, 30, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = v['--accent-text'];
-          ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(String(d), cx, cy + 2);
-        } else {
-          ctx.fillStyle = v['--text-main'];
-          ctx.font = '400 26px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(String(d), cx, cy + 2);
-        }
-
-        col++;
-        if (col > 6) { col = 0; row++; }
+        const cx = gridStartX + col * colW + colW / 2, cy = cellStartY + row * rowH + 40;
+        const day = monthSchedules.find(s => s.date === dateStr);
+        if (day) {
+          const st = getStatusMeta(day.status);
+          ctx.fillStyle = st.isOpen ? v['--accent'] : '#C9C4BD';
+          ctx.beginPath(); ctx.arc(cx, cy - 8, 30, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = v['--accent-text']; ctx.font = `700 28px ${sans}`;
+        } else { ctx.fillStyle = v['--text-main']; ctx.font = `400 26px ${sans}`; }
+        ctx.fillText(String(d), cx, cy + 2);
+        col++; if (col > 6) { col = 0; row++; }
       }
-
-      let listY = cellStartY + (row + 1) * rowH + 45;
-      ctx.strokeStyle = v['--border-color'];
-      ctx.beginPath();
-      ctx.moveTo(130, listY - 25);
-      ctx.lineTo(950, listY - 25);
-      ctx.stroke();
-
+      let listY = cellStartY + (col === 0 ? row : row + 1) * rowH + 45;
+      ctx.strokeStyle = v['--border-color']; ctx.beginPath(); ctx.moveTo(130, listY - 25); ctx.lineTo(950, listY - 25); ctx.stroke();
       ctx.textAlign = 'left';
-      const displayList = monthSchedules.slice(0, 7);
-
-      if (displayList.length === 0) {
-        ctx.fillStyle = v['--text-muted'];
-        ctx.font = '400 26px "Noto Sans TC", sans-serif';
-        ctx.fillText('本月出攤檔期陸續更新中，敬請期待', 140, listY + 35);
+      const maxRows = Math.max(1, Math.floor((1760 - listY) / 92));
+      const shown = monthSchedules.slice(0, maxRows - (monthSchedules.length > maxRows ? 1 : 0));
+      if (!monthSchedules.length) {
+        ctx.fillStyle = v['--text-muted']; ctx.font = `400 26px ${sans}`; ctx.fillText('本月出攤檔期陸續更新中，敬請期待', 140, listY + 35);
       } else {
-        displayList.forEach((item, idx) => {
-          const itemY = listY + idx * 96;
-          ctx.fillStyle = v['--bg-subtle'];
-          ctx.beginPath();
-          ctx.roundRect(130, itemY, 820, 78, 18);
-          ctx.fill();
-
-          ctx.fillStyle = v['--accent'];
-          ctx.font = '700 25px "Noto Sans TC", sans-serif';
-          const shortDate = item.date.slice(5).replace('-', '/');
-          ctx.fillText(`${shortDate}  ${item.start}-${item.end}`, 158, itemY + 48);
-
-          ctx.fillStyle = v['--text-main'];
-          ctx.font = '600 26px "Noto Sans TC", sans-serif';
-          const locText = item.location.length > 16 ? item.location.slice(0, 16) + '...' : item.location;
-          ctx.fillText(locText, 415, itemY + 48);
+        shown.forEach((item, idx) => {
+          const y = listY + idx * 92, st = getStatusMeta(item.status);
+          ctx.fillStyle = v['--bg-subtle']; rr(ctx, 130, y, 820, 76, 18); ctx.fill();
+          ctx.fillStyle = v['--accent']; ctx.font = `700 25px ${sans}`;
+          ctx.fillText(`${item.date.slice(5).replace('-', '/')}  ${item.start}-${item.end}`, 158, y + 47);
+          ctx.fillStyle = st.isOpen ? v['--text-main'] : st.color; ctx.font = `600 26px ${sans}`;
+          ctx.fillText(fitText(ctx, st.isOpen ? item.location : `【${st.label}】${item.location}`, 500), 425, y + 47);
         });
+        if (monthSchedules.length > shown.length) {
+          ctx.fillStyle = v['--text-muted']; ctx.font = `500 24px ${sans}`;
+          ctx.fillText(`還有 ${monthSchedules.length - shown.length} 場，完整行程請看出攤頁連結`, 140, listY + shown.length * 92 + 40);
+        }
       }
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = v['--text-muted'];
-      ctx.font = '400 22px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center'; ctx.fillStyle = v['--text-muted']; ctx.font = `400 22px ${sans}`;
       ctx.fillText('Designed by Sibyl | 數位管家', 540, 1855);
 
-      const link = document.createElement('a');
-      link.download = `${appState.brand.name}_${currentYear}年${currentMonth + 1}月出攤排程.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('已匯出本月質感 IG 限動圖');
+      const url = canvas.toDataURL('image/png');
+      document.getElementById('storyPreviewImg').src = url;
+      const a = document.getElementById('storyDownloadLink');
+      a.href = url; a.download = `${appState.brand.name}_${currentYear}年${currentMonth + 1}月出攤排程.png`;
+      const m = document.getElementById('storyModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
     }
+    function closeStoryModal() { const m = document.getElementById('storyModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    // 每分鐘更新一次「出攤中」狀態
+    setInterval(() => { if (document.visibilityState === 'visible') { renderSpotlight(); lucide.createIcons(); } }, 60000);
 
     initScrollReveal();
     loadAppState();

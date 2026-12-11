@@ -236,7 +236,73 @@
   }
   .signoff small { display: block; letter-spacing: .1em; font-size: 12.5px; color: #bfa58c; margin-top: 6px; font-family: "Noto Sans TC", sans-serif; }
 
-  @media print {
+ /* ── Tool Promo Card ────────────────────── */
+  .tool-showcase {
+    margin-top: 48px;
+    background: linear-gradient(135deg, #fffdf8 0%, #f6ecdd 100%);
+    border: 1.5px solid #c9a07a;
+    border-radius: 20px;
+    padding: 28px 26px;
+    box-shadow: 0 10px 28px rgba(107, 74, 53, 0.08);
+  }
+  .tool-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: #fbf7ef;
+    background: #8c6239;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .tool-showcase h2 {
+    font-family: "Noto Serif TC", serif;
+    font-size: clamp(21px, 4.5vw, 26px);
+    color: #4c3627;
+    margin: 0 0 6px;
+  }
+  .tool-pain {
+    background: #faf0e8;
+    border-left: 3.5px solid #c08a63;
+    padding: 12px 14px;
+    border-radius: 0 12px 12px 0;
+    font-size: 14.5px;
+    color: #6d452c;
+    margin: 14px 0 18px;
+  }
+  .tool-pain p { margin: 4px 0 0; font-size: 14px; color: #5d4636; }
+  .tool-sol-title {
+    font-weight: 700;
+    font-size: 15.5px;
+    color: #4c3627;
+    margin: 0 0 10px;
+  }
+  .tool-cta-wrap {
+    margin-top: 22px;
+    text-align: center;
+  }
+  .tool-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #7a5236;
+    color: #fbf7ef;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15.5px;
+    padding: 13px 28px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(122, 82, 54, 0.25);
+    transition: background .2s ease, transform .15s ease;
+  }
+  .tool-cta-btn:hover {
+    background: #5e3d26;
+    transform: translateY(-1px);
+  } 
+ 
+ @media print {
     body { background: #fff; }
     .sheet { box-shadow: none; max-width: none; }
     nav { display: none; }
@@ -418,6 +484,30 @@
         <h3>上線前再確認一次</h3>
         <p>請律師或主管機關確認內容符合最新公告，再放進系統給客人簽署。</p>
       </div>
+    </div>
+  </section>
+
+ <!-- 數位契約工具介紹區塊 -->
+  <section class="tool-showcase" aria-label="Sibyl 數位契約工具介紹">
+    <span class="tool-badge">寵物美容 / 美業雙範本專用</span>
+    <h2>Sibyl 數位契約（數位定型化契約與存證）</h2>
+
+    <div class="tool-pain">
+      <strong>「寵物美容洗澡風險、高單價漂髮紋繡只靠口頭約定，日後糾紛店家百口莫辯」</strong>
+      <p>紙本合約一疊疊容易泛黃弄丟，簽完調閱不易，法規一改還要全部重新印刷！消耗大量資源與心力。</p>
+    </div>
+
+    <p class="tool-sol-title">數位解法：手機親筆正楷手寫簽名，系統自動寄送包含店名與簽名圖的正式存證信</p>
+    <ul class="points">
+      <li>內建衛福部美容與農業部寵物美容標準定型化契約參考範本</li>
+      <li>後台隨時自訂條款與風險告知書<b>『免排版！免印刷！』</b></li>
+      <li>顧客手機滑動閱畢解鎖親筆簽名，雙方信箱同步收到具法律效力存證信</li>
+    </ul>
+
+    <div class="tool-cta-wrap">
+      <a href="https://tools.heysibyl.com/order_tools.html" target="_blank" rel="noopener noreferrer" class="tool-cta-btn">
+        點擊索取試用 ➔
+      </a>
     </div>
   </section>
 

@@ -271,21 +271,26 @@
             </div>
           </div>
 
-          <!-- 衛福部官方範本一鍵載入 -->
-          <div class="p-3.5 bg-amber-50 rounded-2xl border border-amber-300 space-y-2">
-            <div class="flex justify-between items-center">
+          <!-- 定型化契約參考範本與法規說明 -->
+          <div class="p-3.5 bg-amber-50 rounded-2xl border border-amber-300 space-y-2.5">
+            <div class="flex flex-wrap justify-between items-center gap-2">
               <div>
                 <span class="font-bold text-amber-950 text-xs block">
-                  <i class="fa-solid fa-landmark text-amber-700 mr-1"></i> 衛福部法定美容定型化契約範本
+                  <i class="fa-solid fa-landmark text-amber-700 mr-1"></i> 定型化契約參考範本與法規說明
                 </span>
-                <span class="text-[10px] text-amber-800">衛授疾字第 1120300459 號公告規範</span>
+                <span class="text-[10px] text-amber-800">內建衛福部美容參考範本（實際條文須依最新主管機關公告自訂）</span>
               </div>
-              <button type="button" onclick="loadMOHWStandardTemplate()" class="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl font-bold shadow-2xs text-[11px] flex items-center gap-1">
-                <i class="fa-solid fa-plus text-[10px]"></i> 點此載入官方標準範本
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="https://tools.heysibyl.com/terms.html" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl font-bold shadow-2xs text-[11px] flex items-center gap-1 transition">
+                  <i class="fa-solid fa-book-open text-[10px]"></i> 查看定型化契約說明 ↗
+                </a>
+                <button type="button" onclick="loadMOHWStandardTemplate()" class="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl font-bold shadow-2xs text-[11px] flex items-center gap-1 transition">
+                  <i class="fa-solid fa-plus text-[10px]"></i> 帶入參考範本
+                </button>
+              </div>
             </div>
-            <p class="text-[10px] text-amber-800 leading-relaxed">
-              💡 <b>法規提醒</b>：為保障業者權益並避免消費糾紛，請優先採用符合衛福部規範之完整 10 條定型化條款。
+            <p class="text-[10.5px] text-amber-900 leading-relaxed bg-white/70 p-2.5 rounded-xl border border-amber-200/80">
+              💡 <b>重要提醒</b>：本系統僅提供數位簽署工具與參考範本，無法代為決定契約內容。帶入之條文僅供參考，請務必點擊上方「<b>查看定型化契約說明</b>」，依貴店實際服務項目並遵循衛福部／農業部最新法規公告自行審閱修改後再啟用。
             </p>
           </div>
 
@@ -936,8 +941,8 @@
       document.getElementById('contract-content-input').value = templateWithStore;
       contractConfig.content = templateWithStore;
       Swal.fire({
-        title: '已成功載入衛福部官方標準範本！',
-        text: '已自動套用衛生福利部公告之 10 條美容定型化契約條款，請點擊下方儲存。',
+        title: '已帶入參考範本，請務必依最新法規說明調整內容！',
+        text: '已帶入參考範本供參考，請務必依最新法規說明調整內容，點擊下方儲存。',
         icon: 'success',
         confirmButtonColor: '#8C7355'
       });

@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>定型化契約說明（客人版）｜Sibyl Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: #f3eadd;
+    color: #43332a;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    line-height: 1.75;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .sheet {
+    max-width: 920px;
+    margin: 0 auto;
+    background: #fbf7ef;
+    min-height: 100vh;
+    padding: 44px 28px 56px;
+    box-shadow: 0 0 60px rgba(107,74,53,.14);
+  }
+  @media (min-width: 720px) { .sheet { padding: 60px 56px 72px; } }
+
+  /* ── Header ─────────────────────────────── */
+  .brand {
+    text-align: center;
+    font-family: "Noto Serif TC", serif;
+    letter-spacing: .35em;
+    font-size: 14px;
+    color: #a97f5c;
+    margin: 0 0 10px;
+    text-indent: .35em;
+  }
+  h1 {
+    font-family: "Noto Serif TC", serif;
+    font-weight: 900;
+    font-size: clamp(30px, 6vw, 46px);
+    line-height: 1.3;
+    text-align: center;
+    margin: 0;
+    color: #4c3627;
+  }
+  .subtitle {
+    text-align: center;
+    color: #8a6d58;
+    font-size: 15px;
+    margin: 12px 0 0;
+  }
+  .rule {
+    display: flex; align-items: center; gap: 14px;
+    margin: 26px auto 0; max-width: 420px;
+    color: #c9a07a;
+  }
+  .rule::before, .rule::after {
+    content: ""; flex: 1; height: 1px; background: #ddc6ab;
+  }
+  .rule span { font-size: 13px; letter-spacing: .2em; }
+
+  /* ── Disclaimer ─────────────────────────── */
+  .disclaimer {
+    margin: 30px 0 0;
+    background: #f6ecdd;
+    border: 1.5px solid #c9a07a;
+    border-radius: 16px;
+    padding: 20px 22px;
+  }
+  .disclaimer h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: #7a5236;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .disclaimer h2::before {
+    content: "!";
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #a97f5c; color: #fbf7ef;
+    font-size: 14px; font-weight: 700; flex: none;
+  }
+  .disclaimer p { margin: 0; font-size: 14.5px; color: #5d4636; }
+  .disclaimer strong { color: #7a4a26; }
+
+  /* ── Nav chips ──────────────────────────── */
+  nav {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    margin: 26px 0 6px;
+  }
+  nav a {
+    display: inline-flex; align-items: center; min-height: 38px;
+    padding: 6px 16px; border-radius: 999px;
+    border: 1px solid #ddc6ab; background: #fffdf8;
+    color: #7a5236; text-decoration: none; font-size: 14px; font-weight: 500;
+  }
+  nav a:hover { background: #f6ecdd; }
+
+  /* ── Sections ───────────────────────────── */
+  section { margin-top: 48px; scroll-margin-top: 20px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .sec-num {
+    font-family: "Noto Serif TC", serif;
+    font-size: 15px; font-weight: 700; color: #b98d63;
+    letter-spacing: .15em; white-space: nowrap;
+  }
+  .sec-head h2 {
+    font-family: "Noto Serif TC", serif;
+    font-size: clamp(22px, 4.5vw, 28px);
+    font-weight: 700; margin: 0; color: #4c3627; line-height: 1.4;
+  }
+  .authority {
+    margin-left: auto;
+    font-size: 13px; font-weight: 700; letter-spacing: .08em;
+    color: #8a5a36; background: #f1e2cd;
+    padding: 4px 13px; border-radius: 999px; white-space: nowrap;
+  }
+  .sec-sub { color: #8a6d58; font-size: 14.5px; margin: 8px 0 0; }
+  .sec-line { height: 1px; background: #e4d3ba; margin: 16px 0 20px; }
+
+  .card {
+    background: #fffdf8;
+    border: 1px solid #e8dac4;
+    border-radius: 18px;
+    padding: 24px 24px 10px;
+  }
+  @media (max-width: 560px) { .card { padding: 20px 18px 6px; } }
+
+  /* key numbers */
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-bottom: 22px;
+  }
+  .stat {
+    background: #f8f0e1; border-radius: 14px;
+    padding: 16px 14px 13px; text-align: center;
+  }
+  .stat b {
+    display: block;
+    font-family: "Noto Serif TC", serif;
+    font-size: 25px; line-height: 1.25; color: #7a4a26;
+  }
+  .stat span { font-size: 13px; color: #8a6d58; line-height: 1.55; display: block; margin-top: 4px; }
+
+  ul.points { list-style: none; margin: 0; padding: 0; }
+  ul.points li {
+    position: relative;
+    padding: 0 0 14px 26px;
+    font-size: 15.5px;
+  }
+  ul.points li::before {
+    content: ""; position: absolute; left: 4px; top: 12px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #c9a07a;
+  }
+  ul.points li b { color: #6b4326; }
+  .note {
+    font-size: 13.5px; color: #97806c;
+    border-top: 1px dashed #e0cfb2;
+    padding: 12px 2px 16px; margin: 2px 0 0;
+  }
+
+  /* comparison strip */
+  .compare {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-top: 30px;
+  }
+  @media (max-width: 680px) { .compare { grid-template-columns: 1fr; } }
+  .compare .col {
+    background: #fffdf8; border: 1px solid #e8dac4; border-radius: 16px;
+    padding: 18px 18px 14px;
+  }
+  .compare h3 {
+    font-family: "Noto Serif TC", serif; margin: 0 0 4px;
+    font-size: 18px; color: #4c3627;
+  }
+  .compare .who { font-size: 13px; color: #a97f5c; font-weight: 700; letter-spacing: .06em; }
+  .compare p { font-size: 14px; color: #6d5545; margin: 8px 0 0; }
+
+  /* do / don't */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 680px) { .duo { grid-template-columns: 1fr; } }
+  .duo .box { border-radius: 18px; padding: 22px 22px 8px; border: 1px solid; }
+  .duo .no  { background: #faf0e8; border-color: #e8cdb8; }
+  .duo .yes { background: #f4f1e4; border-color: #dcd6b8; }
+  .duo h3 { margin: 0 0 14px; font-size: 17px; font-family: "Noto Serif TC", serif; }
+  .duo .no h3  { color: #9a5a38; }
+  .duo .yes h3 { color: #6d6a3e; }
+  .duo ul { list-style: none; margin: 0; padding: 0; }
+  .duo li { position: relative; padding: 0 0 12px 28px; font-size: 15px; }
+  .duo li::before {
+    position: absolute; left: 0; top: 1px;
+    width: 19px; height: 19px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fbf7ef;
+  }
+  .duo .no li::before  { content: "✕"; background: #c08a63; }
+  .duo .yes li::before { content: "✓"; background: #9a9668; }
+  .duo li b { color: #5d4030; }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+  @media (max-width: 680px) { .steps { grid-template-columns: 1fr; } }
+  .step {
+    background: #fffdf8; border: 1px solid #e8dac4; border-radius: 16px;
+    padding: 18px;
+  }
+  .step .n {
+    font-family: "Noto Serif TC", serif; font-weight: 900;
+    font-size: 26px; color: #d8b98f; line-height: 1;
+  }
+  .step h3 { margin: 8px 0 4px; font-size: 16px; color: #4c3627; }
+  .step p { margin: 0; font-size: 14px; color: #6d5545; }
+
+  footer { margin-top: 56px; }
+  .foot-disclaimer {
+    background: #4c3627; color: #ecdfcd;
+    border-radius: 18px; padding: 26px 26px 22px;
+  }
+  .foot-disclaimer h2 {
+    font-family: "Noto Serif TC", serif; font-size: 18px;
+    margin: 0 0 10px; color: #f4e9d6;
+  }
+  .foot-disclaimer p { margin: 0 0 10px; font-size: 14.5px; }
+  .foot-disclaimer p:last-child { margin-bottom: 0; }
+  .foot-disclaimer strong { color: #eecfa5; }
+  .signoff {
+    text-align: center; margin-top: 34px; color: #a97f5c;
+    font-family: "Noto Serif TC", serif; letter-spacing: .2em; font-size: 14px;
+  }
+  .signoff small { display: block; letter-spacing: .1em; font-size: 12.5px; color: #bfa58c; margin-top: 6px; font-family: "Noto Sans TC", sans-serif; }
+
+  @media print {
+    body { background: #fff; }
+    .sheet { box-shadow: none; max-width: none; }
+    nav { display: none; }
+    section, .card, .duo .box, .compare .col, .step { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <p class="brand">Sibyl Design</p>
+  <h1>定型化契約說明</h1>
+  <p class="subtitle">美業・犬貓美容・寵物住宿寄養 — 主管機關規定整理</p>
+  <div class="rule"><span>◆</span></div>
+
+  <div class="disclaimer">
+    <h2>先說清楚：這頁是資訊說明，不是契約範本</h2>
+    <p>本頁為<strong>法規資訊整理</strong>，<strong>不是法律意見，也不是契約範本</strong>，請勿直接複製本頁文字作為契約條文。每家店的服務項目不同，請店家<strong>依自己的服務內容撰寫自己的契約版本</strong>，並諮詢律師或主管機關確認。Sibyl 提供的是預約與簽署工具，<strong>契約內容由店家自行負責</strong>；法規如有修訂，以主管機關公告為準。</p>
+  </div>
+
+  <nav aria-label="本頁目錄">
+    <a href="#beauty">美業（衛福部）</a>
+    <a href="#pet-beauty">犬貓美容（農業部）</a>
+    <a href="#boarding">寵物住宿寄養</a>
+    <a href="#protect">店家保護自己</a>
+    <a href="#rights">客人權益</a>
+  </nav>
+
+  <div class="compare">
+    <div class="col">
+      <span class="who">衛福部</span>
+      <h3>美業</h3>
+      <p>美容定型化契約應記載及不得記載事項，<b>112 年 7 月 1 日</b>生效。審閱期不得少於 <b>3 日</b>。</p>
+    </div>
+    <div class="col">
+      <span class="who">農業部</span>
+      <h3>犬貓美容</h3>
+      <p>犬、貓美容服務定型化契約應記載及不得記載事項，<b>114 年 5 月 12 日</b>公告即日生效。審閱期不得少於 <b>1 日</b>。</p>
+    </div>
+    <div class="col">
+      <span class="who">農業部</span>
+      <h3>寵物住宿寄養</h3>
+      <p>犬、貓寄養定型化契約範本，<b>114 年 6 月 17 日</b>訂定。經營寄養須有特定寵物業許可。</p>
+    </div>
+  </div>
+
+  <!-- 01 美業 -->
+  <section id="beauty">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>美業：衛福部規定</h2>
+      <span class="authority">衛生福利部</span>
+    </div>
+    <p class="sec-sub">美容定型化契約應記載及不得記載事項 — 112 年 7 月 1 日生效</p>
+    <div class="sec-line"></div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><b>3 日</b><span>審閱期不得少於</span></div>
+        <div class="stat"><b>1 萬元</b><span>總額達此金額以上<br>應簽書面契約</span></div>
+        <div class="stat"><b>2 年</b><span>詢問紀錄簽名後<br>保存至少</span></div>
+        <div class="stat"><b>5 萬元</b><span>預付超過此金額的部分<br>須提供履約保障</span></div>
+      </div>
+      <ul class="points">
+        <li><b>審閱期不得少於 3 日</b> — 契約要先給客人帶回去看，不能當場簽、當場施作就了事。</li>
+        <li><b>總額 1 萬元以上應簽書面契約</b> — 包卡、課程、療程只要總金額達到門檻，就要有書面契約。</li>
+        <li><b>施作前書面詢問</b> — 施作前須以書面詢問客人：治療中疾病、過敏體質、目前用藥、肌膚敏感情形。</li>
+        <li><b>簽名並保存至少 2 年</b> — 詢問結果由客人簽名確認，紀錄保存至少 2 年，事後有爭議才有依據。</li>
+        <li><b>預付逾 5 萬元，超過部分要履約保障</b> — 預收款超過 5 萬元的部分，須提供履約保障機制。</li>
+        <li><b>退費手續費有上限</b> — 實施前解約，手續費最高為總費用的 <b>5%</b>；實施後解約，最高為剩餘金額的 <b>10%</b>。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 02 犬貓美容 -->
+  <section id="pet-beauty">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>犬貓美容：農業部規定</h2>
+      <span class="authority">農業部</span>
+    </div>
+    <p class="sec-sub">犬、貓美容服務定型化契約應記載及不得記載事項 — 114 年 5 月 12 日公告，即日生效</p>
+    <div class="sec-line"></div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><b>1 日</b><span>審閱期不得少於</span></div>
+        <div class="stat"><b>3 日內</b><span>退費應於期限內辦理</span></div>
+        <div class="stat"><b>1,000 元</b><span>退費手續費上限<br>（且不逾總費用 5%）</span></div>
+        <div class="stat"><b>50%</b><span>預收費用此額度<br>須提供履約保障*</span></div>
+      </div>
+      <ul class="points">
+        <li><b>審閱期不得少於 1 日</b> — 與美業的 3 日不同，犬貓美容是至少 1 日，兩邊不要混用。</li>
+        <li><b>退費 3 日內辦理</b> — 符合退費條件時，應在 3 日內完成退費。</li>
+        <li><b>退費手續費三種方式擇一</b> — 不收手續費、定額 100 元、或不逾總費用 5% 且不逾 1,000 元，不能超出這個範圍。</li>
+        <li><b>預收費用的履約保障</b> — 預收費用 50% 額度須提供履約保障，但法規設有例外情形（例如服務期間短、按月收費、未消費金額較低等），適用前請對照公告確認。</li>
+        <li><b>每次服務前都要詢問與檢查</b> — 每次服務前詢問寵物的個性、攻擊性、疾病病史，並檢查現況；確認後簽名，並將契約正本交給客人。</li>
+      </ul>
+      <p class="note">* 履約保障的例外條件以農業部公告原文為準，店家規劃包卡、儲值方案前建議先逐項核對。</p>
+    </div>
+  </section>
+
+  <!-- 03 住宿寄養 -->
+  <section id="boarding">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>寵物住宿寄養</h2>
+      <span class="authority">農業部</span>
+    </div>
+    <p class="sec-sub">犬、貓寄養定型化契約範本 — 114 年 6 月 17 日訂定</p>
+    <div class="sec-line"></div>
+    <div class="card">
+      <ul class="points">
+        <li><b>經營寄養須特定寵物業許可</b> — 有做住宿寄養的店家，須先取得特定寵物業許可；純美容與寄養的資格要求不同，不要以為有美容就能順便收住宿。</li>
+        <li><b>美容與住宿分開簽約</b> — 美容服務和住宿寄養是兩種不同的服務，應分開簽約、分開計價，退費也分開計算，不要包在同一份契約裡。</li>
+        <li><b>性質是「範本」</b> — 寄養這份是農業部訂定的契約範本，與前面兩份「應記載及不得記載事項」的公告性質不同；店家仍應依自己的寄養服務內容，撰寫適合自己的版本。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 04 店家保護自己 -->
+  <section id="protect">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>店家保護自己：要注意什麼</h2>
+    </div>
+    <p class="sec-sub">想防放鳥、防臨時取消，心情可以理解，但寫法踩線，條款會被認定無效，反而保護不了自己。以下為原則方向，不是條文範本。</p>
+    <div class="sec-line"></div>
+    <div class="duo">
+      <div class="box no">
+        <h3>不能這樣寫</h3>
+        <ul>
+          <li><b>違約金</b>，或要求客人<b>拋棄已付費用</b></li>
+          <li>放鳥就<b>扣堂數</b></li>
+          <li><b>沒收訂金</b></li>
+          <li>包卡、儲值<b>到期作廢</b></li>
+          <li>店家<b>片面變更</b>契約內容或服務條件</li>
+        </ul>
+      </div>
+      <div class="box yes">
+        <h3>合法的方向</h3>
+        <ul>
+          <li>約定<b>取消、改期的通知期限</b>，讓客人提早告知</li>
+          <li>遲到時<b>縮短服務時間</b>，或另行<b>改期</b></li>
+          <li>因客人因素產生的<b>實際增加費用</b>，以舉證方式處理</li>
+          <li>多次放鳥者，<b>拒絕其未來預約</b></li>
+        </ul>
+      </div>
+    </div>
+    <p class="note" style="border:none; padding-left:2px;">原則是：可以管理預約秩序，但不能用沒收、扣堂、作廢的方式處罰客人。實際條文怎麼寫，請依店家自己的服務內容撰寫，並請律師或主管機關確認。</p>
+  </section>
+
+  <!-- 05 客人權益 -->
+  <section id="rights">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2>客人權益</h2>
+    </div>
+    <div class="sec-line"></div>
+    <div class="card">
+      <ul class="points">
+        <li><b>審閱期不能拋棄</b> — 就算客人說「不用看了，我直接簽」，審閱期也不能被要求放棄；美業至少 3 日、犬貓美容至少 1 日。</li>
+        <li><b>要拿到契約正本</b> — 簽約後，客人應取得契約正本留存，不是只有店家留一份。</li>
+        <li><b>電子契約與電子簽名合法</b> — 線上簽署、電子簽名具有法律效力，但要<strong>保存簽署歷程</strong>（簽署時間、內容版本等紀錄），日後有爭議才能證明。</li>
+      </ul>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>先確認適用哪份規定</h3>
+        <p>美業看衛福部、犬貓美容與寄養看農業部，先分清楚主管機關與生效日期。</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>寫自己的版本</h3>
+        <p>依自己店裡實際的服務項目、收費與流程撰寫，不要照抄別人的契約。</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>上線前再確認一次</h3>
+        <p>請律師或主管機關確認內容符合最新公告，再放進系統給客人簽署。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-disclaimer">
+      <h2>免責聲明</h2>
+      <p>本頁為<strong>法規資訊整理</strong>，不是法律意見，也<strong>不是契約範本</strong>，內容不構成任何法律建議。</p>
+      <p>每家店服務項目不同，請店家依自己的服務內容撰寫自己的契約版本，並諮詢律師或主管機關確認。<strong>Sibyl 提供的是預約與簽署工具，契約內容由店家自行負責。</strong></p>
+      <p>法規如有修訂，以主管機關公告為準。</p>
+    </div>
+    <p class="signoff">Sibyl Design
+      <small>讓管理變簡單，讓美業更有價值</small>
+    </p>
+  </footer>
+
+</div>
+</body>
+</html>

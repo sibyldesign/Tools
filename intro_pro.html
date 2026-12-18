@@ -568,7 +568,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-stone-100">
                      <div>
                          <label class="block text-xs text-stone-500 mb-1">老師個人或官方 LINE 連結網址</label>
-                         <input type="url" id="setLineUrl" placeholder="https://line.me/ti/p/..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
+                         <input type="text" inputmode="url" id="setLineUrl" placeholder="https://lin.ee/... 或官方 LINE ID（@abc1234）" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs">
                      </div>
                      <div>
                          <label class="block text-xs text-stone-500 mb-1">頂部狀態膠囊文字</label>
@@ -594,6 +594,16 @@
                 
                 <div class="bg-white p-5 rounded-3xl border border-stone-200 space-y-3">
                     <h3 class="text-sm font-bold">品牌基本資料與莫蘭迪配色</h3>
+                    <div class="flex items-center gap-3">
+                        <div class="w-16 h-16 rounded-xl bg-stone-100 border border-stone-200 overflow-hidden flex items-center justify-center shrink-0">
+                            <img id="setAvatarPreview" src="" alt="大頭貼預覽" class="w-full h-full object-cover hidden">
+                            <span id="setAvatarEmpty" class="text-[11px] text-stone-400">未設定</span>
+                        </div>
+                        <label class="inline-flex items-center px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium cursor-pointer">
+                            <span>上傳大頭貼（自動裁成正方形）</span>
+                            <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden">
+                        </label>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs text-stone-500 mb-1">品牌名稱</label>
@@ -826,16 +836,32 @@
         let activeTabId = 'tab-1';
         let selectedCart = [];
         let subscriptionLocked = false;
-        // 訂閱版：到期或停用即鎖定預約功能（沒有 expires_at 的不鎖）
-        function isCardLocked(card) {
-            if (!card || card.plan_type !== 'pro') return false;
-            if (card.is_active === false) return true;
-            return !!card.expires_at && new Date(card.expires_at) < new Date();
-        }
         let viewYear = new Date().getFullYear();
         let viewMonth = new Date().getMonth();
         let selectedDateStr = d1Str;
         let currentSlide = 0;
+
+
+        // ===== 連結處理 =====
+        // 補上 https://，並支援直接填官方 LINE ID（例：@abc1234）
+        function normalizeUrl_(raw) {
+            const u = (raw || '').trim();
+            if (!u) return '';
+            if (/^@[\w.-]+$/.test(u)) return 'https://line.me/R/ti/p/' + encodeURIComponent(u);
+            if (/^(https?|line|mailto|tel):/i.test(u)) return u;
+            return 'https://' + u.replace(/^\/+/, '');
+        }
+        // 只有 line.me 首頁（示範用網址），不是任何店家的加好友連結
+        function isLineHome_(u) {
+            return /^https?:\/\/(www\.)?line\.me\/?([a-z-]{2,7}\/?)?$/i.test((u || '').trim());
+        }
+
+        // 呼叫資料庫函式，統一回傳 { ok, message, ... }
+        async function callRpc_(fn, args) {
+            const { data, error } = await supabaseClient.rpc(fn, args);
+            if (error) return { ok: false, message: error.message };
+            return data || { ok: false, message: '資料庫沒有回應' };
+        }
 
         async function initApp() {
             // 追蹤舊學員推薦碼 (30天有效期存入 LocalStorage)
@@ -844,21 +870,22 @@
                     code: REF_PARAM,
                     expires: Date.now() + 30 * 24 * 60 * 60 * 1000
                 }));
-                if (supabaseClient && cardData.id) {
-                    await supabaseClient.rpc('increment_affiliate_click', { p_card_id: cardData.id, p_ref_code: REF_PARAM });
-                }
             }
 
             // 若有串接 Supabase，讀取雲端真實資料
             if (supabaseClient) {
-                const { data: card } = await supabaseClient.from('pro_cards').select('*').eq('slug', CARD_SLUG).maybeSingle();
+                const { data: res, error } = await supabaseClient.rpc('pro_public_get', { p_slug: CARD_SLUG });
+                if (error) console.warn('讀取店家資料失敗：', error.message);
+                const card = res?.card;
                 if (card) {
+                    // 讀到店家資料後才記錄推薦點擊，否則會記到示範店家
+                    if (REF_PARAM) supabaseClient.rpc('increment_affiliate_click', { p_card_id: card.id, p_ref_code: REF_PARAM }).then(() => {});
                     const defaultSm = cardData.sales_modules;
                     const defaultLinks = cardData.social_links;
                     const defaultCarousel = cardData.carousel_items;
 
                     cardData = { ...cardData, ...card };
-                    subscriptionLocked = isCardLocked(card);
+                    subscriptionLocked = !!card.locked;
                     cardData.sales_modules = {
                         ...defaultSm,
                         ...(card.sales_modules || {}),
@@ -875,18 +902,17 @@
                     // 若後台有填寫 LINE 網址，自動同步更新到預設的 LINE 按鈕上
                     if (cardData.sales_modules?.lineUrl) {
                         const lineItem = cardData.social_links.find(l => l.icon === 'message-circle');
-                        if (lineItem) lineItem.url = cardData.sales_modules.lineUrl;
+                        if (lineItem) lineItem.url = normalizeUrl_(cardData.sales_modules.lineUrl);
+                    }
+                    // 沒設定 LINE 時不顯示示範用的 line.me，避免把客人帶去 LINE 官網
+                    if (CARD_SLUG !== 'demo') {
+                        cardData.social_links = cardData.social_links.filter(l => !isLineHome_(l.url));
                     }
 
-                    const [tRes, cRes, sRes] = await Promise.all([
-                        supabaseClient.from('pro_course_tabs').select('*').eq('card_id', card.id).order('sort_order'),
-                        supabaseClient.from('pro_courses').select('*').eq('card_id', card.id).order('sort_order'),
-                        supabaseClient.from('pro_schedules').select('*').eq('card_id', card.id).order('schedule_date')
-                    ]);
-                    if (tRes.data?.length) { tabs = tRes.data; activeTabId = tabs[0].id; }
+                    if (res.tabs.length) { tabs = res.tabs; activeTabId = tabs[0].id; }
                     // 已連線資料庫時一律以資料庫為準（沒有場次就是沒有），不顯示內建示範場次
-                    courses = (cRes.data || []).filter(c => c.is_visible !== false);
-                    schedules = (sRes.data || []).filter(s => s.is_open !== false);
+                    courses = res.courses;
+                    schedules = res.schedules;
                     if (schedules.length) {
                         const first = schedules.slice().sort((a, b) => a.schedule_date.localeCompare(b.schedule_date))[0];
                         selectedDateStr = first.schedule_date;
@@ -1391,34 +1417,18 @@
                 if (storedRef && storedRef.expires > Date.now()) refCode = storedRef.code;
             } catch (e) {}
 
-            const bookingNo = 'BK' + Date.now().toString().slice(-8);
-            const totalAmount = selectedCart.reduce((sum, it) => sum + (it.price || 0), 0);
+            if (!selectedCart.length) return alert('請先選擇場次');
+            // 金額與名額由資料庫計算，瀏覽器只送出選了哪些場次
+            const items = selectedCart;
+            const res = await callRpc_('pro_create_booking', {
+                p_slug: CARD_SLUG, p_name: name, p_phone: phone, p_line: line, p_note: note,
+                p_schedule_ids: items.map(i => i.schedule_id), p_last5: last5 || null, p_ref: refCode
+            });
+            if (!res.ok) return alert('報名送出失敗：' + res.message);
+            const bookingNo = res.booking_no;
+            const totalAmount = res.total_amount;
 
-            const orderPayload = {
-                booking_no: bookingNo,
-                card_id: cardData.id,
-                customer_name: name,
-                customer_phone: phone,
-                customer_line: line,
-                customer_note: note,
-                selected_items: selectedCart,
-                total_sessions: selectedCart.length,
-                total_amount: totalAmount,
-                requires_payment: cardData.enable_ordering,
-                payment_status: !cardData.enable_ordering ? 'free' : (last5.length === 5 ? 'reported' : 'unpaid'),
-                remittance_last5: last5 || null,
-                ref_code: refCode
-            };
-
-            if (supabaseClient) {
-                const { error: bookErr } = await supabaseClient.from('pro_bookings').insert([orderPayload]);
-                if (bookErr) {
-                    alert('報名送出失敗，請稍後再試或直接聯繫老師。\n（' + bookErr.message + '）');
-                    return;
-                }
-            }
-
-            const itemsDetail = orderPayload.selected_items.map(i => `${i.course_title} (${i.date} ${i.time})`).join('\n・');
+            const itemsDetail = items.map(i => `${i.course_title} (${i.date} ${i.time})`).join('\n・');
             window.lastOrderMsg = `您好！我已完成線上預約報名：\n訂單編號：${bookingNo}\n學員姓名：${name}\n聯絡電話：${phone}\n報名場次：\n・${itemsDetail}${cardData.enable_ordering ? `\n應付金額：NT$ ${totalAmount.toLocaleString()}` : ''}${last5 ? `\n匯款後五碼：${last5}` : ''}`;
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(window.lastOrderMsg).catch(() => {});
@@ -1435,7 +1445,8 @@
         }
 
         function openProOwnerLine() {
-            const url = cardData.sales_modules?.lineUrl || (cardData.social_links || []).find(l => l.icon === 'message-circle')?.url || 'https://line.me';
+            const url = normalizeUrl_(cardData.sales_modules?.lineUrl || (cardData.social_links || []).find(l => l.icon === 'message-circle')?.url);
+            if (!url || isLineHome_(url)) return alert('老師尚未設定 LINE 連結，預約明細已複製，請透過其他方式傳給老師。');
             window.open(url, '_blank');
         }
 
@@ -1451,19 +1462,19 @@
             m.classList.add('flex');
         }
 
+        let lookupPhoneUsed = '';
         async function searchMyOrders() {
             const phone = document.getElementById('lookupPhone').value.replace(/[\s-]/g, '');
             if (!phone) return;
             const resBox = document.getElementById('lookupResults');
-            if (!supabaseClient) {
-                resBox.innerHTML = `<p class="text-xs text-stone-500">演示模式：串接 Supabase 後即可即時查詢與補填後五碼。</p>`;
+            const res = await callRpc_('pro_lookup_bookings', { p_slug: CARD_SLUG, p_phone: phone });
+            if (!res.ok) {
+                resBox.innerHTML = '<p class="text-xs text-red-500"></p>';
+                resBox.firstChild.textContent = '查詢失敗：' + res.message;
                 return;
             }
-            const { data, error } = await supabaseClient.from('pro_bookings').select('*').eq('card_id', cardData.id).eq('customer_phone', phone).order('created_at', { ascending: false });
-            if (error) {
-                resBox.innerHTML = `<p class="text-xs text-red-500">查詢失敗，請稍後再試。</p>`;
-                return;
-            }
+            lookupPhoneUsed = phone;
+            const data = res.bookings;
             if (!data?.length) {
                 resBox.innerHTML = `<p class="text-xs text-stone-500">查無此手機號碼的報名紀錄。</p>`;
                 return;
@@ -1488,8 +1499,8 @@
         async function reportLast5(orderId) {
             const val = document.getElementById(`rep_${orderId}`).value.trim();
             if (!/^\d{5}$/.test(val)) return alert('請輸入 5 碼數字');
-            const { data, error } = await supabaseClient.from('pro_bookings').update({ remittance_last5: val, payment_status: 'reported' }).eq('id', orderId).select();
-            if (error || !data?.length) return alert('回報失敗，請稍後再試' + (error ? '（' + error.message + '）' : ''));
+            const res = await callRpc_('pro_report_last5', { p_slug: CARD_SLUG, p_phone: lookupPhoneUsed, p_booking_id: orderId, p_last5: val });
+            if (!res.ok) return alert('回報失敗：' + res.message);
             alert('後五碼已回報給老師，請靜候核對通知');
             searchMyOrders();
         }
@@ -1506,6 +1517,10 @@
             : null;
 
         let currentCard = null;
+        let adminAuth = null; // 登入成功後才有值，只存在記憶體；每個動作都由資料庫重新驗證
+        const adminRpc_ = (fn, args) => callRpc_(fn, { ...adminAuth, ...args });
+        // 客人填寫的內容一律轉義後才顯示，避免夾帶程式碼在後台執行
+        const esc_ = v => String(v ?? '').replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
         // 網址帶入代碼（?s=代碼，與總管／信件產生的網址相同），自動填入登入欄位
         (function () {
             const p = new URLSearchParams(window.location.search);
@@ -1521,95 +1536,22 @@
         let schedules = [];
 
         async function handleAdminLogin() {
-            const slug = document.getElementById('loginSlug').value.trim() || 'demo';
-            const pin = document.getElementById('loginPin').value.trim();
-            const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
-            if (!pin) return alert('請輸入管理密碼');
-            const isDemo = slug === 'demo' && pin === '8888';
-            if (slug !== 'demo' && !email) return alert('請輸入開通時登記的信箱');
-            const lock = loginLockInfo_(slug);
-            if (lock.locked) return alert(`登入失敗次數過多，請 ${lock.minutes} 分鐘後再試`);
-
-            if (supabaseClient) {
-                const { data, error } = await supabaseClient
-                    .from('pro_cards')
-                    .select('*')
-                    .eq('slug', slug)
-                    .eq('admin_pin', pin)
-                    .maybeSingle();
-                if (error) return alert('登入時發生錯誤，請稍後再試（' + error.message + '）');
-                if (!data && !isDemo) loginFail_(slug);
-                if (data && slug !== 'demo') {
-                    const owner = (data.owner_email || '').trim().toLowerCase();
-                    if (!owner) return alert('此店家尚未設定管理信箱，請聯繫 Sibyl 完成開通設定');
-                    if (owner !== email) { loginFail_(slug); return alert('代碼、密碼或信箱不正確'); }
-                }
-                if (data) {
-                    loginReset_(slug);
-                    currentCard = data;
-                    await loadAllDashboardData();
-                    enterDashboard();
-                    return;
-                }
-                // 示範帳號：資料庫尚未建立時，自動建立一筆 demo 資料
-                if (isDemo) {
-                    const { data: created, error: createErr } = await supabaseClient
-                        .from('pro_cards')
-                        .insert([{
-                            slug: 'demo',
-                            plan_type: 'pro',
-                            admin_pin: '8888',
-                            brand_name: '範例品牌學院',
-                            tagline: '個人品牌變現指導 · 線上預約報名',
-                            bio: '分享課程內容與線上預約方式，讓你更快找到適合自己的學習節奏。'
-                        }])
-                        .select()
-                        .maybeSingle();
-                    if (created) {
-                        currentCard = created;
-                        await loadAllDashboardData();
-                        enterDashboard();
-                        return;
-                    }
-                    if (createErr) console.warn('Supabase 寫入提示：', createErr.message);
-                }
-                return alert('代碼、密碼或信箱不正確');
-            }
-
-            // 未連線 Supabase：僅供離線演示
-            if (isDemo) {
-                currentCard = {
-                    id: 'demo-id',
-                    slug: 'demo',
-                    brand_name: '範例品牌學院',
-                    theme_color: 'oat_brown',
-                    enable_ordering: true,
-                    bank_code: '822',
-                    bank_name: '中國信託',
-                    bank_account: '123456789012',
-                    account_holder: '希貝兒工作室',
-                    sales_modules: {}
-                };
-                enterDashboard();
-            } else {
-                alert('代碼或密碼錯誤');
-            }
-        }
-
-        async function loadAllDashboardData() {
-            const cid = currentCard.id;
-            const [oRes, aRes, tRes, cRes, sRes] = await Promise.all([
-                supabaseClient.from('pro_bookings').select('*').eq('card_id', cid).order('created_at', { ascending: false }),
-                supabaseClient.from('pro_affiliates').select('*').eq('card_id', cid).order('created_at', { ascending: false }),
-                supabaseClient.from('pro_course_tabs').select('*').eq('card_id', cid).order('sort_order'),
-                supabaseClient.from('pro_courses').select('*').eq('card_id', cid).order('sort_order'),
-                supabaseClient.from('pro_schedules').select('*').eq('card_id', cid).order('schedule_date')
-            ]);
-            orders = oRes.data || [];
-            affiliates = aRes.data || [];
-            tabs = tRes.data || [];
-            courses = cRes.data || [];
-            schedules = sRes.data || [];
+            const auth = {
+                p_slug: document.getElementById('loginSlug').value.trim() || 'demo',
+                p_pin: document.getElementById('loginPin').value.trim(),
+                p_email: document.getElementById('loginEmail').value.trim()
+            };
+            if (!auth.p_pin) return alert('請輸入管理密碼');
+            const res = await callRpc_('pro_admin_load', auth);
+            if (!res.ok) return alert(res.message);
+            adminAuth = auth;
+            currentCard = res.card;
+            orders = res.bookings || [];
+            affiliates = res.affiliates || [];
+            tabs = res.tabs || [];
+            courses = res.courses || [];
+            schedules = res.schedules || [];
+            enterDashboard();
         }
 
         function enterDashboard() {
@@ -1630,21 +1572,32 @@
             document.getElementById('setBankAcc').value = currentCard.bank_account || '';
             document.getElementById('setBankHolder').value = currentCard.account_holder || '';
 
+            pendingAvatar = null;
+            showAvatarPreview_(currentCard.avatar_url);
+
+            const sm = currentCard.sales_modules || {};
+            document.getElementById('setLineUrl').value = sm.lineUrl || '';
+            Object.entries(TITLE_FIELDS).forEach(([key, id]) => {
+                document.getElementById(id).value = sm.titles?.[key] || '';
+            });
+
             renderOrders();
             renderAffiliates();
             renderCoursesAdmin();
             renderSchedulesAdmin();
             renderSubscriptionPanel();
-            if (isCardLocked(currentCard)) {
+            document.getElementById('lockOverlay')?.remove();
+            if (currentCard.locked) {
                 const ov = document.createElement('div');
                 ov.id = 'lockOverlay';
-                ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center;padding:24px;';
+                ov.style.cssText = 'position:fixed;inset:0;z-index:305;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center;padding:24px;';
                 ov.innerHTML = `<div style="max-width:380px;text-align:center;font-size:14px;line-height:1.7;color:#292524;">
                     <p style="font-size:18px;font-weight:700;margin-bottom:8px;">訂閱已到期，功能已暫停</p>
                     <p>續訂後即可解鎖。每月 NT$ ${PRO_MONTHLY_PRICE}，綁定後自動扣款。</p>
                     <a href="${PAYUNI_SUBSCRIBE_URL}" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;padding:10px 18px;border-radius:12px;background:#292524;color:#fff;font-weight:700;text-decoration:none;">前往續訂（統一金流）</a>
                     </div>`;
-                document.body.appendChild(ov);
+                // 必須放在後台覆蓋層裡面，否則會被後台蓋住而失去鎖定效果
+                document.getElementById('adminRoot').appendChild(ov);
             }
             lucide.createIcons();
         }
@@ -1652,11 +1605,6 @@
         // 月訂閱扣款連結：統一金流（PAYUNi）每月扣款綁定網址，取得後填入這裡
         const PAYUNI_SUBSCRIBE_URL = 'https://api.payuni.com.tw/api/period/U072882813/Tb2KSkz8LD3';
         const FRONT_URL = 'https://tools.heysibyl.com/intro_pro.html';
-        function isCardLocked(card) {
-            if (!card || card.plan_type !== 'pro') return false;
-            if (card.is_active === false) return true;
-            return !!card.expires_at && new Date(card.expires_at) < new Date();
-        }
         function fmtTime(iso) {
             if (!iso) return '—';
             return new Date(iso).toLocaleString('zh-TW', { hour12: false });
@@ -1715,20 +1663,21 @@
                 const statusBadge = o.payment_status === 'verified'
                     ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">已確認收款</span>`
                     : o.payment_status === 'reported'
-                    ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">已填後五碼：${o.remittance_last5}</span>`
+                    ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">已填後五碼：${esc_(o.remittance_last5)}</span>`
                     : `<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">待匯款</span>`;
 
-                const itemsText = (o.selected_items || []).map(i => `${i.course_title} (${i.date} ${i.time})`).join('、');
+                const itemsText = esc_((o.selected_items || []).map(i => `${i.course_title} (${i.date} ${i.time})`).join('、'));
 
                 return `
                     <div class="bg-white p-4 rounded-2xl border border-stone-200 space-y-2 text-xs">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="font-mono font-bold text-stone-800">${o.booking_no} ｜ ${o.customer_name} (${o.customer_phone})</span>
+                            <span class="font-mono font-bold text-stone-800">${esc_(o.booking_no)} ｜ ${esc_(o.customer_name)} (${esc_(o.customer_phone)})</span>
                             ${statusBadge}
                         </div>
                         <p class="text-stone-600">下單時間：${fmtTime(o.created_at)}</p>
-                        <p class="text-stone-600">LINE 名稱：${o.customer_line} ${o.ref_code ? `｜ <span class="text-amber-700 font-semibold">推薦碼：${o.ref_code}</span>` : ''}</p>
+                        <p class="text-stone-600">LINE 名稱：${esc_(o.customer_line)} ${o.ref_code ? `｜ <span class="text-amber-700 font-semibold">推薦碼：${esc_(o.ref_code)}</span>` : ''}</p>
                         <p class="text-stone-600">報名場次：${itemsText}</p>
+                        ${o.customer_note ? `<p class="text-stone-600">學員備註：${esc_(o.customer_note)}</p>` : ''}
                         <div class="flex items-center justify-between pt-2 border-t border-stone-100">
                             <span class="font-bold text-sm">總金額：NT$ ${o.total_amount.toLocaleString()}（共 ${o.total_sessions} 堂）</span>
                             ${o.payment_status !== 'verified' ? `
@@ -1745,29 +1694,18 @@
         async function verifyOrderPayment(orderId) {
             const target = orders.find(o => o.id === orderId);
             if (!target || target.payment_status === 'verified') return;
-            if (supabaseClient) {
-                const { data: upd, error } = await supabaseClient
-                    .from('pro_bookings')
-                    .update({ payment_status: 'verified' })
-                    .eq('id', orderId)
-                    .select();
-                if (error || !upd?.length) return alert('確認收款失敗' + (error ? '：' + error.message : '（權限不足或找不到訂單）'));
-                target.payment_status = 'verified';
-                // 同步扣除場次名額：以資料庫目前數值為準，避免用舊的本機數值覆寫
-                for (const item of (target.selected_items || [])) {
-                    const sched = schedules.find(s => s.id === item.schedule_id);
-                    if (!sched) continue;
-                    const { data: cur, error: readErr } = await supabaseClient.from('pro_schedules').select('booked_count').eq('id', sched.id).single();
-                    if (readErr) { alert('名額讀取失敗：' + readErr.message); continue; }
-                    const next = (cur.booked_count || 0) + 1;
-                    const { error: updErr } = await supabaseClient.from('pro_schedules').update({ booked_count: next }).eq('id', sched.id);
-                    if (updErr) alert('名額更新失敗：' + updErr.message);
-                    else sched.booked_count = next;
-                }
-            } else {
-                target.payment_status = 'verified';
-            }
+            const res = await adminRpc_('pro_admin_verify_booking', { p_booking_id: orderId });
+            if (!res.ok) return alert('確認收款失敗：' + res.message);
+            target.payment_status = 'verified';
+            let over = false;
+            res.schedules.forEach(u => {
+                const sched = schedules.find(s => s.id === u.id);
+                if (sched) sched.booked_count = u.booked_count;
+                if (u.booked_count > u.max_capacity) over = true;
+            });
+            if (over) alert('已確認收款，但有場次的報名人數超過名額上限，請聯繫學員調整');
             renderOrders();
+            renderAffiliates();
             renderSchedulesAdmin();
         }
 
@@ -1812,14 +1750,9 @@
             if (!partner_name || !ref_code) return alert('請填寫學員姓名與專屬代碼');
             if (!/^[A-Za-z0-9_-]{2,30}$/.test(ref_code)) return alert('專屬代碼只能用英文、數字、底線或連字號（2–30 字）');
 
-            const newAff = { card_id: currentCard.id, partner_name, ref_code, commission_type, commission_value, click_count: 0 };
-            if (supabaseClient) {
-                const { data, error } = await supabaseClient.from('pro_affiliates').insert([newAff]).select().single();
-                if (error || !data) return alert('新增失敗' + (error ? '：' + error.message : '') + '（此代碼可能已被使用）');
-                affiliates.unshift(data);
-            } else {
-                affiliates.unshift({ id: Date.now().toString(), ...newAff });
-            }
+            const res = await adminRpc_('pro_admin_add', { p_kind: 'affiliate', p_data: { partner_name, ref_code, commission_type, commission_value } });
+            if (!res.ok) return alert('新增失敗：' + res.message);
+            affiliates.unshift(res.row);
             document.getElementById('affName').value = '';
             document.getElementById('affCode').value = '';
             renderAffiliates();
@@ -1847,13 +1780,9 @@
         async function addCourseTab() {
             const tab_name = document.getElementById('newTabName').value.trim();
             if (!tab_name) return;
-            if (supabaseClient) {
-                const { data, error } = await supabaseClient.from('pro_course_tabs').insert([{ card_id: currentCard.id, tab_name, sort_order: tabs.length }]).select().single();
-                if (error || !data) return alert('新增資料夾失敗' + (error ? '：' + error.message : ''));
-                tabs.push(data);
-            } else {
-                tabs.push({ id: 'tab-' + Date.now(), tab_name });
-            }
+            const res = await adminRpc_('pro_admin_add', { p_kind: 'tab', p_data: { tab_name } });
+            if (!res.ok) return alert('新增資料夾失敗：' + res.message);
+            tabs.push(res.row);
             document.getElementById('newTabName').value = '';
             renderCoursesAdmin();
         }
@@ -1868,14 +1797,9 @@
             const description = document.getElementById('newCourseDesc').value.trim();
             if (!title) return alert('請填寫課程名稱');
 
-            const payload = { card_id: currentCard.id, tab_id, title, subtitle, price, badge_text, booking_mode, description };
-            if (supabaseClient) {
-                const { data, error } = await supabaseClient.from('pro_courses').insert([payload]).select().single();
-                if (error || !data) return alert('新增課程失敗' + (error ? '：' + error.message : ''));
-                courses.push(data);
-            } else {
-                courses.push({ id: 'c-' + Date.now(), ...payload });
-            }
+            const res = await adminRpc_('pro_admin_add', { p_kind: 'course', p_data: { tab_id, title, subtitle, price, badge_text, booking_mode, description } });
+            if (!res.ok) return alert('新增課程失敗：' + res.message);
+            courses.push(res.row);
             renderCoursesAdmin();
             renderSchedulesAdmin();
         }
@@ -1920,19 +1844,75 @@
             if (!schedule_date) return alert('請選擇日期');
             if (start_time && end_time && end_time <= start_time) return alert('結束時間需晚於開始時間');
 
-            const payload = { card_id: currentCard.id, course_id, schedule_date, max_capacity, start_time, end_time, location_tag, booked_count: 0 };
-            if (supabaseClient) {
-                const { data, error } = await supabaseClient.from('pro_schedules').insert([payload]).select().single();
-                if (error || !data) return alert('新增場次失敗' + (error ? '：' + error.message : ''));
-                schedules.push(data);
-            } else {
-                schedules.push({ id: 's-' + Date.now(), ...payload });
-            }
+            const res = await adminRpc_('pro_admin_add', { p_kind: 'schedule', p_data: { course_id, schedule_date, max_capacity, start_time, end_time, location_tag } });
+            if (!res.ok) return alert('新增場次失敗：' + res.message);
+            schedules.push(res.row);
             renderSchedulesAdmin();
         }
 
         // 5. 儲存品牌與收款設定
+        let pendingAvatar = null; // 已選但尚未儲存的大頭貼
+        function showAvatarPreview_(url) {
+            document.getElementById('setAvatarPreview').classList.toggle('hidden', !url);
+            document.getElementById('setAvatarEmpty').classList.toggle('hidden', !!url);
+            if (url) document.getElementById('setAvatarPreview').src = url;
+        }
+        // square = true 時自動置中裁成正方形，任何比例的照片都能用
+        function compressImage(file, maxWidth = 900, square = false) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('無法讀取檔案'));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('不支援的圖片格式'));
+                    img.onload = () => {
+                        const side = Math.min(img.width, img.height);
+                        const sw = square ? side : img.width, sh = square ? side : img.height;
+                        const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
+                        const scale = Math.min(1, maxWidth / sw);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(sw * scale));
+                        canvas.height = Math.max(1, Math.round(sh * scale));
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF'; // 透明背景 PNG 轉 JPG 時補白底，避免變黑
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.82));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleAvatarUpload(event) {
+            const input = event.target;
+            const file = input.files[0];
+            if (!file) return;
+            try {
+                pendingAvatar = await compressImage(file, 480, true);
+                showAvatarPreview_(pendingAvatar);
+                alert('大頭貼已載入，請按下方「儲存設定」才會生效');
+            } catch (e) {
+                alert('這張照片無法讀取，請改用 JPG 或 PNG 格式再試一次');
+            } finally {
+                input.value = '';
+            }
+        }
+
+        const TITLE_FIELDS = {
+            topBadge: 'setTitleTopBadge', carousel: 'setTitleCarousel', folder: 'setTitleFolder',
+            calendar: 'setTitleCalendar', faq: 'setTitleFaq'
+        };
         async function saveBrandSettings() {
+            const lineUrl = normalizeUrl_(document.getElementById('setLineUrl').value);
+            if (isLineHome_(lineUrl)) return alert('LINE 連結目前是 LINE 官網首頁，請改貼您自己的加好友連結');
+            // 以現有 sales_modules 為底，只更新 LINE 與標題；標題留空則恢復預設文字
+            const titles = { ...(currentCard.sales_modules?.titles || {}) };
+            Object.entries(TITLE_FIELDS).forEach(([key, id]) => {
+                const v = document.getElementById(id).value.trim();
+                if (v) titles[key] = v; else delete titles[key];
+            });
             const updates = {
                 brand_name: document.getElementById('setBrandName').value.trim(),
                 theme_color: document.getElementById('setThemeColor').value,
@@ -1942,19 +1922,18 @@
                 bank_code: document.getElementById('setBankCode').value.trim(),
                 bank_name: document.getElementById('setBankName').value.trim(),
                 bank_account: document.getElementById('setBankAcc').value.trim(),
-                account_holder: document.getElementById('setBankHolder').value.trim()
+                account_holder: document.getElementById('setBankHolder').value.trim(),
+                sales_modules: { ...(currentCard.sales_modules || {}), lineUrl, titles }
             };
+            if (pendingAvatar) updates.avatar_url = pendingAvatar;
             if (!updates.brand_name) return alert('品牌名稱不可空白');
             if (updates.enable_ordering && (!updates.bank_code || !updates.bank_name || !updates.bank_account || !updates.account_holder)) {
                 return alert('開啟線上收款前，請完整填寫銀行代碼、銀行名稱、帳號與戶名');
             }
-            if (supabaseClient) {
-                const { data, error } = await supabaseClient.from('pro_cards').update(updates).eq('id', currentCard.id).select().single();
-                if (error || !data) return alert('儲存失敗' + (error ? '：' + error.message : '（權限不足，設定未寫入）'));
-                currentCard = { ...currentCard, ...data };
-            } else {
-                currentCard = { ...currentCard, ...updates };
-            }
+            const res = await adminRpc_('pro_admin_save', { p_patch: updates });
+            if (!res.ok) return alert('儲存失敗：' + res.message);
+            currentCard = res.card;
+            pendingAvatar = null;
             alert('設定已儲存並同步至前台');
         }
 
@@ -1962,15 +1941,8 @@
         async function sendProWish() {
             const wish_content = document.getElementById('proWishInput').value.trim();
             if (!wish_content) return;
-            if (supabaseClient) {
-                const { error } = await supabaseClient.from('feature_wishes').insert([{
-                    source_tool: 'pro_booking_system',
-                    card_id: currentCard.id,
-                    brand_name: currentCard.brand_name,
-                    wish_content
-                }]);
-                if (error) return alert('許願送出失敗：' + error.message);
-            }
+            const res = await callRpc_('pro_submit_wish', { p_slug: currentCard.slug, p_tool: 'pro_booking_system', p_content: wish_content });
+            if (!res.ok) return alert('許願送出失敗：' + res.message);
             document.getElementById('proWishInput').value = '';
             alert('許願已成功傳送給 Sibyl 數位管家');
         }
@@ -2022,21 +1994,6 @@ function dpPick(inputId, ds) {
 }
 document.addEventListener('DOMContentLoaded', () => { dpMount('schedDate'); dpMount('__none__'); });
 
-        function loginLockInfo_(slug) {
-            try {
-                const r = JSON.parse(localStorage.getItem('sibyl_lf_' + slug) || '{}');
-                if (r.until && Date.now() < r.until) return { locked: true, minutes: Math.ceil((r.until - Date.now()) / 60000) };
-            } catch (e) {}
-            return { locked: false };
-        }
-        function loginFail_(slug) {
-            let r = {};
-            try { r = JSON.parse(localStorage.getItem('sibyl_lf_' + slug) || '{}'); } catch (e) {}
-            r.n = (r.n || 0) + 1;
-            if (r.n >= 5) r = { until: Date.now() + 10 * 60000, n: 0 };
-            localStorage.setItem('sibyl_lf_' + slug, JSON.stringify(r));
-        }
-        function loginReset_(slug) { localStorage.removeItem('sibyl_lf_' + slug); }
         function openAdminPanel() {
             document.getElementById('adminRoot').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
@@ -2048,7 +2005,7 @@ document.addEventListener('DOMContentLoaded', () => { dpMount('schedDate'); dpMo
         }
 
         Object.assign(window, {
-            handleAdminLogin, switchTab, addSchedule, addCourse, addCourseTab, copyToClipboard_,
+            handleAdminLogin, handleAvatarUpload, switchTab, addSchedule, addCourse, addCourseTab, copyToClipboard_,
             createAffiliate, dpMove, dpPick, saveBrandSettings, sendProWish, verifyOrderPayment,
             openAdminPanel, closeAdminPanel
         });

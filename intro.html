@@ -353,6 +353,7 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
             <p class="text-xs text-stone-500 mb-3">請輸入開通信件或總管提供的管理密碼</p>
             <input type="password" id="pinInput" placeholder="輸入管理密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm mb-3 focus:outline-none focus:border-stone-500">
             <p id="pinError" class="text-xs text-rose-500 mb-3 hidden">密碼錯誤，請重新輸入</p>
+            <input type="email" id="pinEmail" placeholder="開通時登記的信箱" autocomplete="email" class="hidden w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm mb-3 focus:outline-none focus:border-stone-500">
             <button onclick="verifyPin()" class="w-full py-2.5 rounded-xl bg-stone-800 text-white text-xs font-medium hover:bg-stone-700">
                 進入管理後台
             </button>
@@ -411,7 +412,7 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
                         <div class="flex-1">
                             <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium cursor-pointer">
                                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                                <span>上傳正方形大頭貼</span>
+                                <span>上傳大頭貼（自動裁成正方形）</span>
                                 <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden">
                             </label>
                         </div>
@@ -430,11 +431,11 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
                     </div>
                     <div>
                         <label class="block text-xs text-stone-500 mb-1">預約私訊引導網址（官方 LINE 或 IG 私訊連結）</label>
-                        <input type="url" id="editLineUrl" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm">
+                        <input type="text" inputmode="url" id="editLineUrl" placeholder="https://lin.ee/... 或官方 LINE ID（@abc1234）" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs text-stone-500 mb-1">變更管理密碼</label>
-                        <input type="text" id="editAdminPin" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm">
+                        <input type="text" id="editAdminPin" inputmode="numeric" maxlength="8" placeholder="4–8 位數字，留空則不變更" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm">
                     </div>
                 </div>
             </div>
@@ -689,7 +690,6 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
         };
 
         let state = {
-            adminPin: '8888',
             themeColor: 'oat_brown',
             avatarUrl: '',
             brandName: '沐光療癒與品牌空間',
@@ -760,7 +760,7 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
         };
 
         let activeFolderTabId = 'ft-1';
-        let pinLoaded = false;
+        let adminAuth = null; // 登入成功後才有值，只存在記憶體；每次儲存都由資料庫重新驗證
         let currentSlide = 0;
         let viewYear = new Date().getFullYear();
         let viewMonth = new Date().getMonth();
@@ -772,23 +772,62 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
             return d.toISOString().split('T')[0];
         }
 
+
+        // ===== 連結處理 =====
+        // 補上 https://，並支援直接填官方 LINE ID（例：@abc1234）
+        function normalizeUrl_(raw) {
+            const u = (raw || '').trim();
+            if (!u) return '';
+            if (/^@[\w.-]+$/.test(u)) return 'https://line.me/R/ti/p/' + encodeURIComponent(u);
+            if (/^(https?|line|mailto|tel):/i.test(u)) return u;
+            return 'https://' + u.replace(/^\/+/, '');
+        }
+        // 只有 line.me 首頁（示範用網址），不是任何店家的加好友連結
+        function isLineHome_(u) {
+            return /^https?:\/\/(www\.)?line\.me\/?([a-z-]{2,7}\/?)?$/i.test((u || '').trim());
+        }
+        function isLineLink_(u) {
+            return /^line:/i.test(u) || /^https?:\/\/([\w-]+\.)*(line\.me|lin\.ee)\//i.test(u);
+        }
+        // 預約按鈕使用的網址：優先用「預約私訊引導網址」，沒填則用社群連結裡的 LINE
+        function getContactUrl_() {
+            const own = normalizeUrl_(state.lineUrl);
+            if (own && !isLineHome_(own)) return own;
+            const l = (state.socialLinks || []).find(x => x.icon === 'message-circle' && x.url && !isLineHome_(x.url));
+            return l ? normalizeUrl_(l.url) : '';
+        }
+        // 前台連結：示範用的 line.me 換成店家自己的 LINE；店家沒設定就不顯示，避免把客人帶去 LINE 官網
+        function getFrontLinks_() {
+            const contact = getContactUrl_();
+            return (state.socialLinks || []).map(l => {
+                if (!isLineHome_(l.url)) return { ...l, url: normalizeUrl_(l.url) };
+                if (isLineLink_(contact)) return { ...l, url: contact };
+                return CARD_SLUG === 'demo' ? l : null;
+            }).filter(Boolean);
+        }
+
+        // 呼叫資料庫函式，統一回傳 { ok, message, ... }
+        async function callRpc_(fn, args) {
+            const { data, error } = await supabaseClient.rpc(fn, args);
+            if (error) return { ok: false, message: error.message };
+            return data || { ok: false, message: '資料庫沒有回應' };
+        }
+
         async function initApp() {
             const localSaved = localStorage.getItem(`sibyl_intro_${CARD_SLUG}`);
             if (localSaved) {
                 try {
                     const parsed = JSON.parse(localSaved);
-                    delete parsed.adminPin; // 管理密碼一律以資料庫為準，不讀瀏覽器暫存
+                    delete parsed.adminPin; // 清掉舊版暫存裡的管理密碼
                     state = { ...state, ...parsed, titles: { ...state.titles, ...(parsed.titles || {}) } };
                 } catch (e) {}
             }
-            delete state.adminPin;
-            pinLoaded = false;
 
             if (supabaseClient) {
-                const { data, error } = await supabaseClient.from('pro_cards').select('*').eq('slug', CARD_SLUG).single();
+                const { data: res, error } = await supabaseClient.rpc('pro_public_get', { p_slug: CARD_SLUG });
+                const data = res?.card;
                 if (error) console.warn('讀取品牌名片失敗：', error.message);
                 if (data) {
-                    pinLoaded = true;
                     state.themeColor = data.theme_color || state.themeColor;
                     state.avatarUrl = data.avatar_url || '';
                     state.brandName = data.brand_name || state.brandName;
@@ -800,11 +839,6 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
                     if (data.sales_modules) Object.assign(state, data.sales_modules);
                     // 場次以資料庫為準：沒有存過場次就是沒有，不顯示內建示範日期
                     if (!Array.isArray(data.sales_modules?.schedules)) state.schedules = [];
-                    state.adminPin = data.admin_pin || '8888';
-                } else {
-                    // 範本頁（尚無開通資料）預設密碼 8888
-                    pinLoaded = true;
-                    state.adminPin = '8888';
                 }
             }
 
@@ -879,11 +913,12 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
 
         function renderFrontLinks() {
             const container = document.getElementById('frontLinksContainer');
-            if (!state.socialLinks?.length) return container.classList.add('hidden');
+            const links = getFrontLinks_();
+            if (!links.length) return container.classList.add('hidden');
             container.classList.remove('hidden');
 
-            const iconOnly = state.socialLinks.filter(l => l.style === 'icon_only');
-            const blocks = state.socialLinks.filter(l => l.style !== 'icon_only');
+            const iconOnly = links.filter(l => l.style === 'icon_only');
+            const blocks = links.filter(l => l.style !== 'icon_only');
             let html = '';
 
             if (blocks.length) {
@@ -959,7 +994,7 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
             const statsGrid = document.getElementById('frontStatsGrid');
             statsGrid.classList.toggle('hidden', !state.enableStats);
             if (state.enableStats) {
-                statsGrid.innerHTML = state.stats.map(st => `
+                statsGrid.innerHTML = state.stats.filter(st => st.num || st.label).map(st => `
                     <div class="glass-3d-card rounded-2xl p-3.5 text-center">
                         <p class="text-base font-bold theme-text-primary">${st.num}</p>
                         <p class="text-[11px] theme-text-muted mt-0.5">${st.label}</p>
@@ -1168,18 +1203,21 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
             el.classList.add('hidden'); el.classList.remove('flex');
         }
 
-        function verifyPin() {
-            if (!pinLoaded || !state.adminPin) {
-                document.getElementById('pinError').textContent = '無法讀取管理密碼，請確認網址的 id 是否正確後重新整理';
-                document.getElementById('pinError').classList.remove('hidden');
+        async function verifyPin() {
+            const errEl = document.getElementById('pinError');
+            const emailEl = document.getElementById('pinEmail');
+            const auth = { p_slug: CARD_SLUG, p_pin: document.getElementById('pinInput').value.trim(), p_email: emailEl.value.trim() };
+            errEl.classList.add('hidden');
+            const res = await callRpc_('pro_admin_login', auth);
+            if (!res.ok) {
+                if (res.need_email) emailEl.classList.remove('hidden'); // 訂閱版店家另需信箱
+                errEl.textContent = res.message;
+                errEl.classList.remove('hidden');
                 return;
             }
-            if (document.getElementById('pinInput').value.trim() === state.adminPin) {
-                closeModal('authModal');
-                openAdminDrawer();
-            } else {
-                document.getElementById('pinError').classList.remove('hidden');
-            }
+            adminAuth = auth;
+            closeModal('authModal');
+            openAdminDrawer();
         }
 
         function openAdminDrawer() {
@@ -1191,7 +1229,7 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
             document.getElementById('editTagline').value = state.tagline;
             document.getElementById('editBio').value = state.bio;
             document.getElementById('editLineUrl').value = state.lineUrl || '';
-            document.getElementById('editAdminPin').value = state.adminPin;
+            document.getElementById('editAdminPin').value = '';
 
             if (state.avatarUrl) {
                 document.getElementById('adminAvatarPreview').src = state.avatarUrl;
@@ -1211,7 +1249,8 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
 
             // 數據牆與說服模組
             document.getElementById('enableStats').checked = state.enableStats;
-            document.getElementById('adminStatsInputs').innerHTML = state.stats.map((st, i) => `
+            // 固定產生 3 格：新開通店家的 stats 是空陣列，少了輸入框會讓儲存中斷
+            document.getElementById('adminStatsInputs').innerHTML = [0, 1, 2].map(i => state.stats?.[i] || { num: '', label: '' }).map((st, i) => `
                 <div class="grid grid-cols-2 gap-2">
                     <input type="text" id="statNum_${i}" value="${st.num}" placeholder="數字/關鍵字" class="px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-bold">
                     <input type="text" id="statLabel_${i}" value="${st.label}" placeholder="說明文字" class="px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs">
@@ -1322,18 +1361,27 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
             renderAdminFolder();
         }
 
-        // 圖片壓縮與上傳
-        function compressImage(file, maxWidth = 900) {
-            return new Promise((resolve) => {
+        // 圖片壓縮與上傳（壓縮後隨「儲存並更新前台」寫入 Supabase 的 pro_cards）
+        // square = true 時自動置中裁成正方形，任何比例的照片都能用
+        function compressImage(file, maxWidth = 900, square = false) {
+            return new Promise((resolve, reject) => {
                 const reader = new FileReader();
+                reader.onerror = () => reject(new Error('無法讀取檔案'));
                 reader.onload = (e) => {
                     const img = new Image();
+                    img.onerror = () => reject(new Error('不支援的圖片格式'));
                     img.onload = () => {
+                        const side = Math.min(img.width, img.height);
+                        const sw = square ? side : img.width, sh = square ? side : img.height;
+                        const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
+                        const scale = Math.min(1, maxWidth / sw);
                         const canvas = document.createElement('canvas');
-                        let w = img.width, h = img.height;
-                        if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
-                        canvas.width = w; canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        canvas.width = Math.max(1, Math.round(sw * scale));
+                        canvas.height = Math.max(1, Math.round(sh * scale));
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF'; // 透明背景 PNG 轉 JPG 時補白底，避免變黑
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
                         resolve(canvas.toDataURL('image/jpeg', 0.82));
                     };
                     img.src = e.target.result;
@@ -1342,12 +1390,53 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
             });
         }
 
+        async function handleAvatarUpload(event) {
+            const input = event.target;
+            const file = input.files[0];
+            if (!file) return;
+            try {
+                state.avatarUrl = await compressImage(file, 480, true);
+                const preview = document.getElementById('adminAvatarPreview');
+                preview.src = state.avatarUrl;
+                preview.classList.remove('hidden');
+                document.getElementById('adminAvatarIcon').classList.add('hidden');
+                alert('大頭貼已載入，請按右上角「儲存並更新前台」才會生效');
+            } catch (e) {
+                alert('這張照片無法讀取，請改用 JPG 或 PNG 格式再試一次');
+            } finally {
+                input.value = ''; // 清空後才能重選同一張
+            }
+        }
+
+        const MAX_CAROUSEL = 10;
+        async function handleCarouselUpload(event) {
+            const input = event.target;
+            const files = Array.from(input.files);
+            if (!files.length) return;
+            const room = MAX_CAROUSEL - state.carouselItems.length;
+            let failed = 0;
+            for (const file of files.slice(0, Math.max(0, room))) {
+                try {
+                    state.carouselItems.push({ url: await compressImage(file, 900) });
+                } catch (e) { failed++; }
+            }
+            input.value = '';
+            renderAdminCarousel();
+            lucide.createIcons();
+            const notes = [];
+            if (files.length > room) notes.push(`輪播圖最多 ${MAX_CAROUSEL} 張，超過的沒有加入。`);
+            if (failed) notes.push(`有 ${failed} 張無法讀取，請改用 JPG 或 PNG。`);
+            notes.push('請按右上角「儲存並更新前台」才會生效。');
+            alert(notes.join(''));
+        }
+
         function addSocialLink() {
             const icon = document.getElementById('newLinkIcon').value;
             const style = document.getElementById('newLinkStyle').value;
             const label = document.getElementById('newLinkLabel').value.trim();
-            const url = document.getElementById('newLinkUrl').value.trim();
+            const url = normalizeUrl_(document.getElementById('newLinkUrl').value);
             if (!label || !url) return alert('請填寫名稱與網址');
+            if (isLineHome_(url)) return alert('這是 LINE 官網首頁，請貼上您自己的官方 LINE 加好友連結');
             state.socialLinks.push({ icon, style, label, url });
             document.getElementById('newLinkLabel').value = '';
             document.getElementById('newLinkUrl').value = '';
@@ -1361,7 +1450,7 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
                 <div class="p-2.5 rounded-xl bg-white border border-stone-200 flex items-center justify-between gap-2 text-xs">
                     <div class="truncate">
                         <p class="font-bold truncate">${l.label} <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 font-normal">${styleMap[l.style]}</span></p>
-                        <p class="text-[10px] text-stone-400 truncate">${l.url}</p>
+                        <p class="text-[10px] text-stone-400 truncate">${isLineHome_(l.url) ? '自動使用「品牌與配色」填寫的 LINE 網址，未填則不顯示' : l.url}</p>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                         <button onclick="if(${idx}>0){[state.socialLinks[${idx}],state.socialLinks[${idx}-1]]=[state.socialLinks[${idx}-1],state.socialLinks[${idx}]];renderAdminLinks();lucide.createIcons();}" class="p-1 text-stone-500"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
@@ -1448,23 +1537,23 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
         async function submitWish() {
             const content = document.getElementById('wishInput').value.trim();
             if (!content) return alert('請輸入許願內容');
-            if (supabaseClient) {
-                await supabaseClient.from('feature_wishes').insert([{ source_tool: 'basic_intro_card', brand_name: state.brandName, wish_content: content }]);
-            }
+            const res = await callRpc_('pro_submit_wish', { p_slug: CARD_SLUG, p_tool: 'basic_intro_card', p_content: content });
+            if (!res.ok) return alert('許願送出失敗：' + res.message);
             document.getElementById('wishInput').value = '';
             document.getElementById('wishFeedback').classList.remove('hidden');
             setTimeout(() => document.getElementById('wishFeedback').classList.add('hidden'), 3500);
         }
 
         async function saveAllSettings() {
+            if (!adminAuth) return alert('請先登入店家後台');
             state.brandName = document.getElementById('editBrandName').value.trim() || state.brandName;
             state.tagline = document.getElementById('editTagline').value.trim();
             state.bio = document.getElementById('editBio').value.trim();
-            state.lineUrl = document.getElementById('editLineUrl').value.trim();
+            const lineVal = normalizeUrl_(document.getElementById('editLineUrl').value);
+            if (isLineHome_(lineVal)) return alert('預約私訊引導網址目前是 LINE 官網首頁，請改貼您自己的官方 LINE 加好友連結');
+            state.lineUrl = lineVal;
             const pinVal = document.getElementById('editAdminPin').value.trim();
             if (pinVal && !/^\d{4,8}$/.test(pinVal)) return alert('管理密碼請輸入 4–8 位數字');
-            state.adminPin = pinVal || state.adminPin;
-            if (!state.adminPin) return alert('無法讀取目前的管理密碼，請重新整理後再儲存');
 
             // 儲存全站自訂標題
             state.titles = {
@@ -1496,11 +1585,15 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
 
             state.enableFolder = document.getElementById('enableFolder').checked;
 
-            const { adminPin, ...stateNoPin } = state;
-            localStorage.setItem(`sibyl_intro_${CARD_SLUG}`, JSON.stringify(stateNoPin));
+            try {
+                localStorage.setItem(`sibyl_intro_${CARD_SLUG}`, JSON.stringify(state));
+            } catch (e) {
+                // 圖片較多時會超過瀏覽器暫存上限；資料以資料庫為準，不可因此中斷儲存
+                localStorage.removeItem(`sibyl_intro_${CARD_SLUG}`);
+            }
 
-            if (supabaseClient) {
-                const { error: saveErr } = await supabaseClient.from('pro_cards').update({
+            {
+                const res = await callRpc_('pro_admin_save', { ...adminAuth, p_new_pin: pinVal || null, p_patch: {
                     theme_color: state.themeColor,
                     avatar_url: state.avatarUrl,
                     brand_name: state.brandName,
@@ -1509,8 +1602,8 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
                     carousel_ratio: state.carouselRatio,
                     carousel_items: state.carouselItems,
                     social_links: state.socialLinks,
-                    admin_pin: state.adminPin,
                     sales_modules: {
+                        lineUrl: state.lineUrl,
                         schedules: state.schedules,
                         titles: state.titles,
                         enableStats: state.enableStats,
@@ -1526,14 +1619,13 @@ input[type=checkbox]{accent-color:#8C7355;width:16px;height:16px;}
                         folderTabs: state.folderTabs,
                         folderItems: state.folderItems,
                         faqs: state.faqs
-                    },
-                    updated_at: new Date().toISOString()
-                }).eq('slug', CARD_SLUG);
-                if (saveErr) {
-                    alert('儲存失敗，資料未寫入資料庫：' + saveErr.message);
+                    }
+                } });
+                if (!res.ok) {
+                    alert('儲存失敗，資料未寫入資料庫：' + res.message);
                     return;
                 }
-                pinLoaded = true;
+                if (pinVal) adminAuth.p_pin = pinVal;
             }
 
             renderFrontAll();
@@ -1553,7 +1645,7 @@ function fallbackCopy_(text) {
 function triggerLineBooking(msg) {
   const old = document.getElementById('lineGuideModal');
   if (old) old.remove();
-  const url = (state.lineUrl || '').trim();
+  const url = getContactUrl_();
   const wrap = document.createElement('div');
   wrap.id = 'lineGuideModal';
   wrap.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(41,37,36,.45);display:flex;align-items:center;justify-content:center;padding:20px;';

@@ -1100,7 +1100,7 @@
           <i class="fa-solid fa-cart-shopping text-brand-500"></i>
           <span>確認您的選購清單（支援多選）</span>
         </h2>
-        <p class="text-xs text-brand-500 mt-0.5">先登記開通資料，再到商城結帳；<b>付款完成後系統自動開通並寄信</b>，不用等人工</p>
+        <p class="text-xs text-brand-500 mt-0.5">先登記開通資料，再到商城結帳；<b>付款後由我們確認並開通</b>，開通信會寄到您的信箱</p>
       </div>
 
       <div id="cart-items-display" class="space-y-2 text-xs">
@@ -1111,7 +1111,7 @@
       <div class="grid grid-cols-3 gap-2 text-center text-[11px] text-brand-700 font-bold">
         <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-brand-500 text-base mb-0.5"><i class="fa-solid fa-pen"></i></div>1. 填資料送出</div>
         <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-emerald-600 text-base mb-0.5"><i class="fa-solid fa-cart-shopping"></i></div>2. 到商城結帳</div>
-        <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-brand-500 text-base mb-0.5"><i class="fa-solid fa-circle-check"></i></div>3. 付款後自動開通</div>
+        <div class="p-2.5 rounded-xl bg-brand-50 border border-brand-200"><div class="text-brand-500 text-base mb-0.5"><i class="fa-solid fa-circle-check"></i></div>3. 確認後開通</div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
@@ -1189,7 +1189,7 @@
       <details class="faq"><summary>「終身買斷」是什麼意思？</summary>
         <div class="faq-a">單項工具一次付費後長期使用，不用按月續費。工具內容由您在後台自行編輯上架（不含代上架服務）。</div></details>
       <details class="faq"><summary>怎麼付款？多久開通？</summary>
-        <div class="faq-a">在本頁選好工具、填好開通資料送出後，前往商城選購同樣的工具並以統一金流 PAYUNi 付款（信用卡、ATM 皆可）。<b>付款完成後系統會自動開通</b>，網址與管理密碼會寄到您填的信箱，通常幾分鐘內完成；若超過 10 分鐘沒收到信，請到官方 LINE（@480kqjoj）告訴我們。<br><span class="text-[11px] text-brand-500">請務必使用與開通資料相同的信箱或手機結帳，系統才能自動對應。</span></div></details>
+        <div class="faq-a">在本頁選好工具、填好開通資料送出後，前往商城選購同樣的工具並以統一金流 PAYUNi 付款（信用卡、ATM 皆可）。<b>我們收到付款通知後會確認並為您開通</b>，網址與管理密碼會寄到您填的信箱；若久未收到，請到官方 LINE（@480kqjoj）告訴我們。<br><span class="text-[11px] text-brand-500">請務必使用與開通資料相同的信箱或手機結帳，系統才能自動對應。</span></div></details>
       <details class="faq"><summary>可以先試用嗎？</summary>
         <div class="faq-a">可以。點頁面上的「免費試用」，到官方 LINE 傳「微工具試用」即可領取實機試用連結，先玩過再決定。</div></details>
       <details class="faq"><summary>我不會設定，會很難嗎？</summary>
@@ -1545,7 +1545,7 @@
             "apikey": TOOLS_SUPABASE_ANON_KEY,
             "Authorization": `Bearer ${TOOLS_SUPABASE_ANON_KEY}`,
             "Content-Type": "application/json",
-            "Prefer": "return=representation"
+            "Prefer": "return=minimal"
           },
           body: JSON.stringify(payload)
         });

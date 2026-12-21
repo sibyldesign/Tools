@@ -1147,30 +1147,10 @@
         </div>
 
         <!-- 電子發票資訊（選填） -->
-        <div class="md:col-span-2 p-4 bg-brand-50 rounded-2xl border border-brand-200 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div class="font-bold text-brand-900 text-xs flex items-center gap-1.5">
-              <i class="fa-solid fa-receipt text-brand-500"></i>
-              <span>電子發票資訊（選填）</span>
-            </div>
-            <span class="text-[10px] text-brand-500">僅開立電子發票</span>
-          </div>
-          <div>
-            <label class="block text-[11px] text-brand-700 mb-1">手機條碼載具</label>
-            <input type="text" id="order-mobile-barcode" maxlength="8" autocomplete="off" placeholder="/XXXXXXX 斜線+7碼" class="w-full p-2.5 rounded-xl border border-brand-200 bg-white text-xs outline-none focus:border-brand-500 font-mono" style="text-transform:uppercase">
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] text-brand-700 mb-1">統一編號（開三聯式）</label>
-              <input type="text" id="order-company-tax-id" maxlength="8" autocomplete="off" inputmode="numeric" placeholder="8 碼數字" class="w-full p-2.5 rounded-xl border border-brand-200 bg-white text-xs outline-none focus:border-brand-500 font-mono">
-            </div>
-            <div>
-              <label class="block text-[11px] text-brand-700 mb-1">公司抬頭（填統編時必填）</label>
-              <input type="text" id="order-company-title" autocomplete="off" placeholder="公司抬頭" class="w-full p-2.5 rounded-xl border border-brand-200 bg-white text-xs outline-none focus:border-brand-500">
-            </div>
-          </div>
-          <p class="text-[10.5px] text-brand-500 leading-relaxed">
-            未填 → 發票存入您的 email 會員載具；依規定開立電子發票，統編一經開立無法修改
+        <div class="md:col-span-2 p-3 bg-brand-50 rounded-xl border border-brand-200">
+          <p class="text-[11px] text-brand-700 leading-relaxed">
+            <i class="fa-solid fa-receipt text-brand-500 mr-1"></i>
+            <b class="text-brand-900">電子發票：</b>進入 PayUni 付款頁後，系統會請您填寫發票載具或統編，依規定合法開立電子發票，寄至您填寫的信箱。
           </p>
         </div>
       </div>
@@ -1537,31 +1517,6 @@
         return Swal.fire('電子信箱格式不正確', '確認信會寄到這個信箱，請再確認一次', 'warning');
       }
 
-      // 發票資訊（選填）
-      const mobileBarcode = document.getElementById('order-mobile-barcode').value.trim().toUpperCase();
-      const companyTaxId  = document.getElementById('order-company-tax-id').value.trim();
-      const companyTitle  = document.getElementById('order-company-title').value.trim();
-      if (mobileBarcode && !/^\/[0-9A-Z\.\-\+]{7}$/.test(mobileBarcode)) {
-        return Swal.fire('手機條碼格式不正確', '格式為「/」加 7 碼（數字、大寫英文、. - +）', 'warning');
-      }
-      if (companyTaxId && !/^\d{8}$/.test(companyTaxId)) {
-        return Swal.fire('統一編號格式不正確', '請輸入 8 碼數字', 'warning');
-      }
-      if (companyTaxId && !companyTitle) {
-        return Swal.fire('公司抬頭為必填', '填寫統編時，公司抬頭必填', 'warning');
-      }
-      let carrierType = 'email';
-      if (companyTaxId) carrierType = 'company';
-      else if (mobileBarcode) carrierType = 'mobile_barcode';
-      const invoiceInfo = {
-        carrier_type: carrierType,
-        mobile_barcode: mobileBarcode || null,
-        company_tax_id: companyTaxId || null,
-        company_title: companyTitle || null,
-        invoice_number: null,
-        issued_at: null
-      };
-
       if (!/^[a-z0-9_-]{3,20}$/.test(slug)) {
         return Swal.fire('專屬代碼格式不符', '代碼長度需在 3～20 字元之間，僅限純英文小寫、數字與橫線', 'warning');
       }
@@ -1598,8 +1553,7 @@
           is_active: false,
           plan_status: 'pending',
           admin_pin: String(Math.floor(1000 + Math.random() * 9000)),
-          admin_token: secureToken,
-          invoice_info: invoiceInfo
+          admin_token: secureToken
         };
 
         const res = await fetch(`${TOOLS_SUPABASE_URL}/rest/v1/tool_stores`, {
@@ -1661,8 +1615,7 @@
       unlockOrder();
       cart = {};
       renderCartUI();
-      ['order-store-name', 'order-store-slug', 'order-owner-name', 'order-phone', 'order-line-name', 'order-email',
-       'order-mobile-barcode', 'order-company-tax-id', 'order-company-title'].forEach(id => {
+      ['order-store-name', 'order-store-slug', 'order-owner-name', 'order-phone', 'order-line-name', 'order-email'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });

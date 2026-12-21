@@ -1130,6 +1130,10 @@
           </div>
         </div>
         <div>
+          <label class="block font-bold text-brand-800 text-xs mb-1">負責人員姓名 *　<span class="text-[10px] text-brand-500 font-normal">（統一金流發票開立必填）</span></label>
+          <input type="text" id="order-owner-name" autocomplete="name" placeholder="請填實際姓名" class="w-full p-2.5 rounded-xl border border-brand-200 bg-brand-50/50 text-xs outline-none focus:border-brand-500 font-bold">
+        </div>
+        <div>
           <label class="block font-bold text-brand-800 text-xs mb-1">負責人員手機號碼 *</label>
           <input type="tel" id="order-phone" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="0912345678" class="w-full p-2.5 rounded-xl border border-brand-200 bg-brand-50/50 text-xs outline-none focus:border-brand-500 font-mono font-bold">
         </div>
@@ -1511,6 +1515,7 @@
 
       const store = document.getElementById('order-store-name').value.trim();
       const slug = document.getElementById('order-store-slug').value.trim().toLowerCase();
+      const ownerName = document.getElementById('order-owner-name').value.trim();
       const phone = document.getElementById('order-phone').value.trim();
       const lineName = document.getElementById('order-line-name').value.trim();
       const email = document.getElementById('order-email').value.trim();
@@ -1518,6 +1523,9 @@
       if (isSubmittingOrder) return;
       if (!store || !slug || !phone || !email) {
         return Swal.fire('請完整填寫品牌名稱、專屬短網址代碼、手機與信箱！', '', 'warning');
+      }
+      if (!ownerName) {
+        return Swal.fire('請填寫負責人員姓名', '統一金流開立發票必填', 'warning');
       }
       if (!lineName) {
         return Swal.fire('請填寫負責人員 LINE 稱呼 / ID', '方便我們與您聯繫開通與付款事宜', 'warning');
@@ -1580,6 +1588,7 @@
         const payload = {
           store_name: store,
           store_slug: slug,
+          owner_name: ownerName,
           owner_phone: phone,
           owner_line_name: lineName || '',
           owner_email: email,
@@ -1652,7 +1661,7 @@
       unlockOrder();
       cart = {};
       renderCartUI();
-      ['order-store-name', 'order-store-slug', 'order-phone', 'order-line-name', 'order-email',
+      ['order-store-name', 'order-store-slug', 'order-owner-name', 'order-phone', 'order-line-name', 'order-email',
        'order-mobile-barcode', 'order-company-tax-id', 'order-company-title'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';

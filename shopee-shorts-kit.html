@@ -42,60 +42,269 @@
 
   /* Hero */
   .hero{
-    padding:60px 20px 40px;
+    padding:32px 20px 48px;
     text-align:center;
     position:relative;
     background:linear-gradient(180deg,var(--cream-2) 0%,var(--cream) 100%);
+    overflow:hidden;
+    isolation:isolate;
   }
-  .hero-badge{
-    display:inline-block;
-    font-size:12px;
-    letter-spacing:.2em;
-    color:var(--tan-dark);
-    padding:6px 16px;
-    border:1px solid var(--line);
-    border-radius:100px;
-    background:rgba(255,251,245,.6);
-    margin-bottom:20px;
-    backdrop-filter:blur(8px);
+  .hero .container{position:relative;z-index:2;}
+
+  /* Animated background blobs + grid */
+  .hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
+  .blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;animation:blobFloat 22s ease-in-out infinite;}
+  .blob-1{width:260px;height:260px;background:radial-gradient(circle,var(--tan-light) 0%,transparent 70%);top:-80px;left:-60px;}
+  .blob-2{width:220px;height:220px;background:radial-gradient(circle,#D4B896 0%,transparent 70%);top:180px;right:-70px;animation-delay:-7s;}
+  .blob-3{width:200px;height:200px;background:radial-gradient(circle,#C9A77C 0%,transparent 70%);bottom:-60px;left:30%;animation-delay:-14s;}
+  @keyframes blobFloat{
+    0%,100%{transform:translate(0,0) scale(1);}
+    33%{transform:translate(20px,-20px) scale(1.08);}
+    66%{transform:translate(-15px,15px) scale(.95);}
   }
-  h1{
-    font-size:28px;
-    font-weight:800;
-    line-height:1.35;
-    margin:0 0 20px;
-    letter-spacing:-.01em;
-    color:var(--ink);
-  }
-  .hook{
-    font-size:16px;
-    line-height:1.9;
-    color:var(--ink-2);
-    margin:0 0 28px;
-    max-width:480px;
-    margin-left:auto;
-    margin-right:auto;
-  }
-  .hook strong{color:var(--ink);font-weight:700}
-  .fine-print{
-    font-size:12px;
-    color:var(--tan-dark);
-    opacity:.75;
-    margin-top:16px;
-    font-style:italic;
+  .hero-grid{
+    position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(139,111,71,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(139,111,71,.06) 1px,transparent 1px);
+    background-size:36px 36px;
+    -webkit-mask-image:radial-gradient(ellipse at center,black 20%,transparent 75%);
+    mask-image:radial-gradient(ellipse at center,black 20%,transparent 75%);
   }
 
-  /* Price pill in hero */
+  /* Floating decorative stickers */
+  .sticker{
+    position:absolute;z-index:3;
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:14px;padding:7px 11px;
+    font-size:10.5px;font-weight:700;color:var(--ink);
+    box-shadow:0 8px 20px rgba(93,70,50,.14);
+    display:flex;align-items:center;gap:5px;
+    white-space:nowrap;
+    animation:stickerFloat 5.5s ease-in-out infinite;
+  }
+  .sticker .dot{width:5px;height:5px;border-radius:50%;background:var(--tan);display:inline-block;}
+  .sticker-1{top:46px;left:4px;--r:-8deg;animation-delay:-.4s;}
+  .sticker-2{top:88px;right:6px;--r:7deg;animation-delay:-2.1s;}
+  .sticker-3{top:310px;left:0;--r:-5deg;animation-delay:-3.6s;}
+  .sticker-4{top:280px;right:4px;--r:9deg;animation-delay:-1.2s;}
+  @keyframes stickerFloat{
+    0%,100%{transform:translateY(0) rotate(var(--r,0deg));}
+    50%{transform:translateY(-8px) rotate(var(--r,0deg));}
+  }
+
+  /* Status chip with live dot */
+  .status-chip{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:6px 14px;border-radius:100px;
+    background:rgba(255,251,245,.75);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--line);
+    font-size:11px;color:var(--tan-dark);font-weight:700;
+    letter-spacing:.08em;
+    box-shadow:0 2px 10px rgba(93,70,50,.08);
+    margin-bottom:22px;
+  }
+  .status-chip .live{
+    width:7px;height:7px;border-radius:50%;background:#E8604C;
+    box-shadow:0 0 0 4px rgba(232,96,76,.2);
+    animation:livePulse 1.6s ease-in-out infinite;
+  }
+  @keyframes livePulse{
+    0%,100%{box-shadow:0 0 0 4px rgba(232,96,76,.2);}
+    50%{box-shadow:0 0 0 7px rgba(232,96,76,.05);}
+  }
+
+  h1{
+    font-size:30px;font-weight:800;line-height:1.3;
+    margin:0 0 4px;letter-spacing:-.01em;color:var(--ink);
+  }
+  .accent-word{
+    background-image:linear-gradient(transparent 62%,rgba(201,167,124,.55) 62%,rgba(201,167,124,.55) 94%,transparent 94%);
+    padding:0 6px;display:inline-block;
+  }
+
+  /* Interactive phone mockup */
+  .phone-mock{
+    position:relative;
+    width:190px;height:340px;
+    margin:24px auto 10px;
+    border-radius:28px;
+    background:linear-gradient(180deg,#2A2017 0%,#1A1310 100%);
+    padding:7px;
+    box-shadow:0 30px 60px -20px rgba(93,70,50,.4),0 0 0 1px rgba(255,251,245,.08),inset 0 2px 0 rgba(255,251,245,.1);
+    animation:phoneFloat 4.5s ease-in-out infinite;
+    cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  .phone-mock:active{animation-play-state:paused;transform:scale(.97);}
+  @keyframes phoneFloat{
+    0%,100%{transform:translateY(0) rotate(-2deg);}
+    50%{transform:translateY(-8px) rotate(2deg);}
+  }
+  .phone-screen{
+    width:100%;height:100%;border-radius:22px;overflow:hidden;position:relative;
+  }
+  .phone-notch{
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:52px;height:12px;background:#000;
+    border-bottom-left-radius:10px;border-bottom-right-radius:10px;
+    z-index:5;
+  }
+  .reel-slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:24px 14px 14px;color:#fff;
+    opacity:0;transition:opacity .6s;
+  }
+  .reel-slide.active{opacity:1;}
+  .reel-slide[data-i="1"]{background:linear-gradient(135deg,#8B6F47 0%,#3D2E1E 100%);}
+  .reel-slide[data-i="2"]{background:linear-gradient(135deg,#6B4E35 0%,#2A2017 100%);}
+  .reel-slide[data-i="3"]{background:linear-gradient(135deg,#A67C52 0%,#5A4632 100%);}
+  .reel-top{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:9px;opacity:.85;font-weight:700;letter-spacing:.1em;
+  }
+  .reel-top .rec{display:flex;align-items:center;gap:4px;}
+  .reel-top .rec::before{content:"";width:5px;height:5px;border-radius:50%;background:#E8604C;}
+  .reel-caption{position:relative;}
+  .reel-sub{
+    font-size:10px;opacity:.9;font-weight:600;
+    text-shadow:0 1px 2px rgba(0,0,0,.4);margin-bottom:4px;
+    letter-spacing:.05em;
+  }
+  .reel-title{
+    font-size:17px;font-weight:900;line-height:1.3;
+    text-shadow:0 2px 6px rgba(0,0,0,.5);letter-spacing:-.01em;
+  }
+  .reel-title .hl{
+    color:#FFD9A8;display:inline-block;padding:0 4px;
+    background:rgba(232,96,76,.3);border-radius:4px;
+  }
+  .reel-actions{
+    position:absolute;right:4px;bottom:46px;
+    display:flex;flex-direction:column;gap:12px;
+    font-size:9px;text-align:center;
+  }
+  .reel-action{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;}
+  .reel-action-ic{
+    width:26px;height:26px;border-radius:50%;
+    background:rgba(255,255,255,.22);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;
+  }
+
+  /* Progress dots under phone */
+  .phone-dots{
+    display:flex;justify-content:center;gap:5px;margin-top:4px;
+  }
+  .phone-dots span{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--line);transition:all .3s;cursor:pointer;
+  }
+  .phone-dots span.active{
+    background:var(--tan);width:18px;border-radius:3px;
+  }
+  .phone-hint{
+    display:inline-block;margin-top:8px;font-size:10px;color:var(--tan-dark);
+    opacity:.6;letter-spacing:.1em;font-weight:700;
+    text-decoration:none;transition:opacity .2s;
+  }
+  .phone-hint:hover{opacity:.95;}
+
+  .hook{
+    font-size:14.5px;line-height:1.85;color:var(--ink-2);
+    margin:20px auto 0;max-width:440px;
+  }
+  .hook strong{color:var(--ink);font-weight:700;}
+  .hook .flow{
+    display:inline-block;color:var(--tan-dark);font-weight:700;padding:0 4px;
+  }
+
+  /* Stat strip */
+  .stat-strip{
+    display:flex;justify-content:center;gap:6px;flex-wrap:wrap;
+    margin:16px auto 6px;max-width:360px;
+  }
+  .stat-chip{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:6px 11px;border-radius:12px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:11px;color:var(--ink);font-weight:700;
+    box-shadow:0 2px 6px rgba(93,70,50,.06);
+  }
+  .stat-chip .ic{color:var(--tan);font-size:9px;}
+
+  /* Price pill with shimmer + launch tag (wrapped so tag is not clipped) */
+  .price-wrap{display:inline-block;position:relative;margin-top:28px;}
+  .price-wrap .launch{
+    position:absolute;top:-12px;right:-10px;
+    background:#E8604C;color:#fff;
+    padding:4px 10px;border-radius:10px;font-size:9.5px;
+    letter-spacing:.14em;font-weight:900;
+    transform:rotate(8deg);
+    box-shadow:0 6px 14px rgba(232,96,76,.45);
+    z-index:4;white-space:nowrap;
+  }
   .price-pill{
     display:inline-flex;align-items:baseline;gap:10px;
-    background:var(--ink);color:var(--cream);
+    background:linear-gradient(135deg,#3D2E1E 0%,#5A4632 100%);
+    color:var(--cream);
     padding:14px 26px;border-radius:100px;
-    font-weight:700;margin-top:10px;
-    box-shadow:var(--shadow-lg);
+    font-weight:700;
+    box-shadow:0 12px 30px rgba(61,46,30,.3),0 0 0 1px rgba(255,251,245,.08);
+    position:relative;overflow:hidden;
   }
-  .price-pill .was{font-size:13px;text-decoration:line-through;opacity:.5;font-weight:400}
-  .price-pill .now{font-size:22px}
-  .price-pill .currency{font-size:14px;opacity:.7}
+  .price-pill::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent 30%,rgba(255,251,245,.22) 50%,transparent 70%);
+    animation:shimmer 3.2s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes shimmer{
+    0%{transform:translateX(-100%);}
+    100%{transform:translateX(100%);}
+  }
+  .price-pill .was{font-size:13px;text-decoration:line-through;opacity:.5;font-weight:400;position:relative;z-index:1;}
+  .price-pill .now{font-size:22px;position:relative;z-index:1;}
+  .price-pill .currency{font-size:14px;opacity:.7;position:relative;z-index:1;}
+
+  /* Phone embed (video or YouTube iframe) */
+  .phone-video{
+    width:100%;height:100%;object-fit:cover;display:block;background:#1A1310;
+  }
+  .phone-iframe{
+    width:100%;height:100%;border:0;display:block;background:#1A1310;
+  }
+
+  .fine-print{
+    font-size:12px;color:var(--tan-dark);
+    opacity:.75;margin-top:16px;font-style:italic;
+    max-width:380px;margin-left:auto;margin-right:auto;
+    line-height:1.7;
+  }
+
+  /* Scroll indicator */
+  .scroll-ind{
+    margin:28px auto 0;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    color:var(--tan-dark);
+    font-size:10px;letter-spacing:.3em;font-weight:700;
+    opacity:.55;
+  }
+  .scroll-ind .line{
+    width:1px;height:28px;overflow:hidden;position:relative;
+  }
+  .scroll-ind .line::after{
+    content:"";position:absolute;inset:0;background:var(--tan-dark);
+    animation:scrollDown 2.2s ease-in-out infinite;
+  }
+  @keyframes scrollDown{
+    0%,100%{transform:translateY(-100%);}
+    50%{transform:translateY(0);}
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    .blob,.sticker,.phone-mock,.price-pill::before,.scroll-ind .line::after,.status-chip .live{animation:none;}
+  }
 
   /* Sections */
   section{padding:48px 0;position:relative;z-index:2}
@@ -190,15 +399,28 @@
   .muse-code{
     background:rgba(255,251,245,.12);
     border:1px dashed rgba(255,251,245,.35);
-    padding:14px;border-radius:12px;
+    padding:12px 14px;border-radius:12px;
     display:flex;align-items:center;justify-content:space-between;
-    gap:12px;margin-bottom:12px;
+    gap:10px;margin-bottom:12px;
+    cursor:pointer;color:inherit;font-family:inherit;width:100%;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .2s, border-color .2s, transform .15s;
   }
-  .muse-code span{font-size:12px;opacity:.7;letter-spacing:.1em}
+  .muse-code:hover{background:rgba(255,251,245,.18);}
+  .muse-code:active{transform:scale(.98);}
+  .muse-code.copied{background:rgba(142,229,185,.22);border-color:rgba(142,229,185,.6);border-style:solid;}
+  .muse-code .label{font-size:12px;opacity:.7;letter-spacing:.1em;}
   .muse-code code{
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-    font-size:18px;font-weight:700;letter-spacing:.1em;
+    font-size:18px;font-weight:700;letter-spacing:.15em;flex:1;text-align:left;
+    padding-left:4px;
   }
+  .muse-code .copy-ic{
+    background:rgba(255,251,245,.2);padding:6px 12px;border-radius:100px;
+    font-size:10.5px;font-weight:700;letter-spacing:.08em;white-space:nowrap;
+    transition:all .25s;display:inline-flex;align-items:center;gap:4px;
+  }
+  .muse-code.copied .copy-ic{background:#8EE5B9;color:#1A1310;}
   .muse-link{
     display:inline-block;
     color:var(--cream);text-decoration:none;
@@ -480,25 +702,72 @@
 
 <!-- Hero -->
 <header class="hero">
+  <div class="hero-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="hero-grid"></div>
+  </div>
+
+  <!-- Floating stickers -->
+  <div class="sticker sticker-1"><span class="dot"></span>0 消耗額度</div>
+  <div class="sticker sticker-2"><span class="dot"></span>18 秒直式</div>
+  <div class="sticker sticker-3"><span class="dot"></span>繁中字幕</div>
+  <div class="sticker sticker-4"><span class="dot"></span>Muse 剪輯</div>
+
   <div class="container">
-    <span class="hero-badge reveal">SIBYL.DESIGN × MUSE</span>
-    <h1 class="reveal">蝦皮短影音技能包<br>不會剪輯<br>也能一天上架好幾支</h1>
-    <p class="hook reveal">
-      我用 <strong>Muse</strong> 一天上架好幾支蝦皮短影音<br>
-      而且 <strong>0 消耗額度</strong><br><br>
-      不想剪輯或是不會剪輯真的會需要<br>
-      Muse 就是你的剪輯師和文案專家<br>
-      成品影片跟文案一整批給你<br><br>
-      我把這套方法做成技能包<br>
-      貼到你的 Muse 就能用<br>
-      你只要負責找產品跟上傳
-    </p>
-    <div class="price-pill reveal">
-      <span class="was">NT$599</span>
-      <span class="currency">NT$</span>
-      <span class="now">399</span>
+    <div class="status-chip reveal">
+      <span class="live"></span>
+      <span>SIBYL.DESIGN × MUSE 首發上架</span>
     </div>
+
+    <h1 class="reveal">
+      蝦皮短影音技能包<br>
+      <span class="accent-word">不會剪輯</span><br>
+      也能一天上架好幾支
+    </h1>
+
+    <!-- Interactive phone mockup with YouTube Short -->
+    <div class="phone-mock" id="phoneMock" aria-label="實機剪輯示範影片">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <iframe class="phone-iframe"
+          src="https://www.youtube.com/embed/EkRflBzSZO0?autoplay=1&mute=1&loop=1&playlist=EkRflBzSZO0&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1"
+          title="實機剪輯示範"
+          frameborder="0"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen
+          loading="lazy"></iframe>
+      </div>
+    </div>
+    <a href="https://youtu.be/EkRflBzSZO0" target="_blank" rel="noopener" class="phone-hint" id="phoneHint">實機剪輯示範 · 開啟 YouTube Short →</a>
+
+    <p class="hook reveal">
+      <strong>實拍產品</strong>丟進去 <span class="flow">→</span> Muse 配字幕、音效、文案<br>
+      成品一整批回來　你只負責找產品跟上傳
+    </p>
+
+    <div class="stat-strip reveal">
+      <span class="stat-chip"><span class="ic">◆</span>18 秒直式</span>
+      <span class="stat-chip"><span class="ic">◆</span>字幕自動配色</span>
+      <span class="stat-chip"><span class="ic">◆</span>文案依產品輪替</span>
+    </div>
+
+    <div class="price-wrap">
+      <span class="launch">LAUNCH</span>
+      <div class="price-pill">
+        <span class="was">NT$599</span>
+        <span class="currency">NT$</span>
+        <span class="now">399</span>
+      </div>
+    </div>
+
     <p class="fine-print reveal">※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，來回對話仍會消耗額度</p>
+
+    <div class="scroll-ind">
+      <span>SCROLL</span>
+      <span class="line"></span>
+    </div>
   </div>
 </header>
 
@@ -516,7 +785,7 @@
       </div>
       <div class="clarify-row">
         <span class="clarify-mark">✦</span>
-        <div>目前試做階段 0 消耗生成額度，因為不用生成新畫面</div>
+        <div>目前試做階段 0 消耗生成額度（因為不用生成新畫面），但來回對話仍會消耗額度</div>
       </div>
     </div>
 
@@ -649,10 +918,11 @@
       <p>快來試試個人 AI 助理 Muse<br>
       加入後 48 小時內至「設定」兌換代碼<br>
       我們就能各自獲得 10 億個 Muse 符元</p>
-      <div class="muse-code">
-        <span>代碼</span>
+      <button type="button" class="muse-code" id="museCodeBtn" onclick="copyMuseCode(this)">
+        <span class="label">代碼</span>
         <code>LHRNE8</code>
-      </div>
+        <span class="copy-ic">點擊複製</span>
+      </button>
       <a href="https://muse.ai/join" class="muse-link" target="_blank" rel="noopener">前往 muse.ai/join →</a>
     </div>
   </div>
@@ -726,7 +996,7 @@
       </details>
       <details>
         <summary>會消耗額度嗎？</summary>
-        <div class="faq-body">目前試做階段以此方式產片不消耗生成額度。實際依平台規則為準，之後若平台改規則會在頁面更新。</div>
+        <div class="faq-body">目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，來回對話仍會消耗額度。之後若平台改規則會在頁面更新。</div>
       </details>
       <details>
         <summary>字體、顏色、位置能改嗎？</summary>
@@ -850,6 +1120,45 @@
   const btn = document.getElementById('buyBtn');
   const successBox = document.getElementById('successBox');
   const emailEcho = document.getElementById('emailEcho');
+
+  // === Phone video mute toggle ===
+  function togglePhoneMute(){
+    const v = document.getElementById('phoneVideo');
+    const ind = document.getElementById('phoneMuteInd');
+    const hint = document.getElementById('phoneHint');
+    if (!v) return;
+    v.muted = !v.muted;
+    if (ind) ind.textContent = v.muted ? '🔇' : '🔊';
+    if (hint) hint.textContent = v.muted ? '實機剪輯示範 · 點手機開聲音' : '實機剪輯示範 · 點手機靜音';
+    if (!v.muted) v.play().catch(()=>{});
+  }
+
+  // === Copy Muse code ===
+  function copyMuseCode(btn){
+    const code = 'LHRNE8';
+    const ic = btn.querySelector('.copy-ic');
+    const done = ()=>{
+      btn.classList.add('copied');
+      if (ic) ic.textContent = '已複製 ✓';
+      setTimeout(()=>{
+        btn.classList.remove('copied');
+        if (ic) ic.textContent = '點擊複製';
+      }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(done).catch(()=>{
+        const t = document.createElement('textarea');
+        t.value = code; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); } catch(e){}
+        document.body.removeChild(t); done();
+      });
+    } else {
+      const t = document.createElement('textarea');
+      t.value = code; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(t); done();
+    }
+  }
 
   form.addEventListener('submit', async (e)=>{
     e.preventDefault();

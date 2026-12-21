@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>蝦皮短影音技能包 商品頁</title>
+<style>
+  :root{
+    --cream:#F5EFE6;
+    --cream-2:#EFE6D8;
+    --paper:#FFFBF5;
+    --ink:#3D2E1E;
+    --ink-2:#5A4632;
+    --tan:#A67C52;
+    --tan-light:#C9A77C;
+    --tan-dark:#8B6F47;
+    --accent:#B8865A;
+    --line:rgba(139,111,71,.18);
+    --shadow:0 2px 20px rgba(93,70,50,.08);
+    --shadow-lg:0 10px 40px rgba(93,70,50,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    line-height:1.7;
+    font-size:16px;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .container{max-width:640px;margin:0 auto;padding:0 20px}
+
+  /* Subtle noise texture */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;
+    background-image:radial-gradient(circle at 20% 30%,rgba(166,124,82,.06) 0,transparent 40%),
+                     radial-gradient(circle at 80% 70%,rgba(201,167,124,.08) 0,transparent 45%);
+  }
+
+  /* Hero */
+  .hero{
+    padding:60px 20px 40px;
+    text-align:center;
+    position:relative;
+    background:linear-gradient(180deg,var(--cream-2) 0%,var(--cream) 100%);
+  }
+  .hero-badge{
+    display:inline-block;
+    font-size:12px;
+    letter-spacing:.2em;
+    color:var(--tan-dark);
+    padding:6px 16px;
+    border:1px solid var(--line);
+    border-radius:100px;
+    background:rgba(255,251,245,.6);
+    margin-bottom:20px;
+    backdrop-filter:blur(8px);
+  }
+  h1{
+    font-size:28px;
+    font-weight:800;
+    line-height:1.35;
+    margin:0 0 20px;
+    letter-spacing:-.01em;
+    color:var(--ink);
+  }
+  .hook{
+    font-size:16px;
+    line-height:1.9;
+    color:var(--ink-2);
+    margin:0 0 28px;
+    max-width:480px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .hook strong{color:var(--ink);font-weight:700}
+  .fine-print{
+    font-size:12px;
+    color:var(--tan-dark);
+    opacity:.75;
+    margin-top:16px;
+    font-style:italic;
+  }
+
+  /* Price pill in hero */
+  .price-pill{
+    display:inline-flex;align-items:baseline;gap:10px;
+    background:var(--ink);color:var(--cream);
+    padding:14px 26px;border-radius:100px;
+    font-weight:700;margin-top:10px;
+    box-shadow:var(--shadow-lg);
+  }
+  .price-pill .was{font-size:13px;text-decoration:line-through;opacity:.5;font-weight:400}
+  .price-pill .now{font-size:22px}
+  .price-pill .currency{font-size:14px;opacity:.7}
+
+  /* Sections */
+  section{padding:48px 0;position:relative;z-index:2}
+  .section-head{text-align:center;margin-bottom:32px}
+  h2{
+    font-size:22px;font-weight:800;margin:0 0 8px;color:var(--ink);letter-spacing:-.005em;
+  }
+  .section-sub{color:var(--ink-2);font-size:14px;margin:0}
+
+  /* Two-task cards */
+  .task-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .task-card{
+    background:var(--paper);
+    border-radius:18px;padding:24px 16px;
+    text-align:center;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .task-card:active{transform:scale(.97)}
+  .task-num{
+    font-size:11px;letter-spacing:.3em;color:var(--tan);font-weight:600;
+    margin-bottom:12px;
+  }
+  .task-icon{margin-bottom:10px;display:flex;justify-content:center;color:var(--tan-dark)}
+  .task-icon svg{width:34px;height:34px;stroke-width:1.4}
+  .task-label{font-size:16px;font-weight:700;color:var(--ink)}
+
+  /* Divider line */
+  .divider-text{
+    display:flex;align-items:center;gap:16px;
+    color:var(--tan-dark);font-size:13px;letter-spacing:.15em;
+    margin:28px 0;
+  }
+  .divider-text::before,.divider-text::after{
+    content:"";flex:1;height:1px;background:var(--line);
+  }
+
+  /* Features list */
+  .feature-list{
+    background:var(--paper);
+    border-radius:20px;padding:28px 24px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+  }
+  .feature-list p{margin:0 0 16px;line-height:1.75}
+  .feature-list p:last-child{margin-bottom:0}
+  .feature-list .dim{color:var(--ink-2);font-size:14px}
+
+  /* "說X就改X" examples */
+  .change-examples{
+    display:grid;gap:10px;margin:20px 0;
+  }
+  .change-row{
+    display:flex;align-items:center;gap:12px;
+    background:var(--cream-2);padding:12px 16px;border-radius:12px;
+    font-size:14px;
+  }
+  .change-row .arrow{color:var(--tan);font-weight:700}
+  .change-row .cmd{color:var(--ink-2)}
+  .change-row .result{color:var(--ink);font-weight:600}
+
+  /* Steps */
+  .steps{counter-reset:step}
+  .step{
+    display:flex;gap:16px;margin-bottom:20px;
+    background:var(--paper);padding:20px;border-radius:16px;
+    border:1px solid var(--line);
+  }
+  .step-num{
+    counter-increment:step;
+    min-width:32px;height:32px;
+    background:var(--ink);color:var(--cream);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:14px;
+  }
+  .step-num::before{content:counter(step)}
+  .step-body{flex:1}
+  .step-title{font-weight:700;margin-bottom:4px;font-size:15px}
+  .step-desc{font-size:14px;color:var(--ink-2);line-height:1.6}
+
+  /* Muse referral */
+  .muse-box{
+    background:linear-gradient(135deg,var(--ink) 0%,var(--tan-dark) 100%);
+    color:var(--cream);
+    padding:28px 24px;border-radius:20px;
+    text-align:center;
+    box-shadow:var(--shadow-lg);
+  }
+  .muse-box h3{margin:0 0 8px;font-size:17px}
+  .muse-box p{margin:0 0 20px;font-size:13px;opacity:.85;line-height:1.7}
+  .muse-code{
+    background:rgba(255,251,245,.12);
+    border:1px dashed rgba(255,251,245,.35);
+    padding:14px;border-radius:12px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;margin-bottom:12px;
+  }
+  .muse-code span{font-size:12px;opacity:.7;letter-spacing:.1em}
+  .muse-code code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:18px;font-weight:700;letter-spacing:.1em;
+  }
+  .muse-link{
+    display:inline-block;
+    color:var(--cream);text-decoration:none;
+    font-size:13px;padding:10px 20px;
+    border:1px solid rgba(255,251,245,.35);
+    border-radius:100px;
+    transition:background .2s;
+  }
+  .muse-link:active{background:rgba(255,251,245,.1)}
+
+  /* Fit/Not fit */
+  .fit-grid{display:grid;gap:14px}
+  .fit-card{
+    background:var(--paper);
+    border-radius:16px;padding:20px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+  }
+  .fit-card h3{
+    margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px;
+  }
+  .fit-card.yes h3{color:var(--tan-dark)}
+  .fit-card.no h3{color:#A05D52}
+  .fit-list{list-style:none;padding:0;margin:0}
+  .fit-list li{
+    padding:8px 0;font-size:14px;line-height:1.6;color:var(--ink-2);
+    display:flex;gap:10px;
+  }
+  .fit-list li::before{
+    content:"";flex-shrink:0;width:6px;height:6px;border-radius:50%;
+    background:var(--tan-light);margin-top:10px;
+  }
+  .fit-card.no .fit-list li::before{background:#D4A99F}
+
+  /* What you get */
+  .get-box{
+    background:var(--paper);border-radius:20px;padding:28px 24px;
+    border:1px solid var(--line);box-shadow:var(--shadow);
+  }
+  .get-box ul{list-style:none;padding:0;margin:0}
+  .get-box li{
+    padding:12px 0;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:12px;font-size:14.5px;
+  }
+  .get-box li:last-child{border-bottom:none}
+  .check{
+    flex-shrink:0;width:22px;height:22px;border-radius:50%;
+    background:var(--tan);color:var(--cream);
+    display:flex;align-items:center;justify-content:center;font-size:13px;
+  }
+  .get-note{
+    margin-top:16px;padding:14px;background:var(--cream-2);
+    border-radius:12px;font-size:13px;color:var(--ink-2);line-height:1.7;
+  }
+
+  /* FAQ */
+  .faq{background:var(--paper);border-radius:20px;overflow:hidden;
+    border:1px solid var(--line);box-shadow:var(--shadow);
+  }
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq details:last-child{border-bottom:none}
+  .faq summary{
+    padding:18px 20px;cursor:pointer;font-weight:600;font-size:15px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    list-style:none;
+  }
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{
+    content:"+";font-size:22px;color:var(--tan);font-weight:400;
+    transition:transform .3s;
+  }
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq-body{
+    padding:0 20px 18px;font-size:14px;color:var(--ink-2);line-height:1.8;
+  }
+
+  /* Pricing / CTA */
+  .pricing{
+    background:linear-gradient(180deg,var(--cream-2) 0%,var(--cream) 100%);
+    border-radius:24px;padding:36px 24px;text-align:center;
+    border:1px solid var(--line);box-shadow:var(--shadow-lg);
+    margin-top:12px;
+  }
+  .launch-tag{
+    display:inline-block;font-size:11px;letter-spacing:.25em;
+    color:var(--tan-dark);background:var(--paper);
+    padding:5px 14px;border-radius:100px;margin-bottom:16px;
+    border:1px solid var(--line);
+  }
+  .price-main{
+    display:flex;align-items:baseline;justify-content:center;gap:12px;
+    margin-bottom:6px;
+  }
+  .price-now{font-size:52px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1}
+  .price-now .nt{font-size:18px;opacity:.6;margin-right:2px}
+  .price-was{
+    font-size:16px;color:var(--ink-2);text-decoration:line-through;opacity:.55;
+  }
+  .price-meta{font-size:13px;color:var(--ink-2);margin:4px 0 24px}
+
+  .buy-form{text-align:left;margin-top:12px}
+  .buy-form label{
+    display:block;font-size:12px;color:var(--ink-2);
+    margin-bottom:6px;letter-spacing:.05em;
+  }
+  .buy-form input[type="email"]{
+    width:100%;padding:16px 18px;border-radius:14px;
+    border:1.5px solid var(--line);background:var(--paper);
+    font-size:16px;color:var(--ink);
+    font-family:inherit;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .buy-form input[type="email"]:focus{
+    outline:none;border-color:var(--tan);
+    box-shadow:0 0 0 4px rgba(166,124,82,.12);
+  }
+  .buy-form .form-hint{font-size:12px;color:var(--ink-2);opacity:.75;margin-top:8px;line-height:1.6}
+  .buy-form .sub-label{display:block;font-size:12px;color:var(--ink-2);margin:12px 0 6px;letter-spacing:.03em}
+  .buy-form input[type="text"]{
+    width:100%;padding:13px 16px;border-radius:12px;
+    border:1.5px solid var(--line);background:var(--paper);
+    font-size:15px;color:var(--ink);font-family:inherit;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .buy-form input[type="text"]:focus{
+    outline:none;border-color:var(--tan);
+    box-shadow:0 0 0 4px rgba(166,124,82,.12);
+  }
+  .invoice-block{
+    margin-top:20px;padding:18px;
+    background:var(--cream-2);border-radius:14px;
+    border:1px solid var(--line);
+  }
+  .invoice-head{
+    font-size:13px;font-weight:700;color:var(--ink);
+    margin-bottom:4px;display:flex;align-items:baseline;gap:8px;
+  }
+  .invoice-head .tag{font-size:11px;font-weight:400;color:var(--tan-dark);opacity:.9}
+  .buy-btn{
+    width:100%;padding:18px;margin-top:16px;
+    background:var(--ink);color:var(--cream);
+    border:none;border-radius:14px;
+    font-size:16px;font-weight:700;letter-spacing:.05em;
+    cursor:pointer;font-family:inherit;
+    box-shadow:0 8px 20px rgba(61,46,30,.25);
+    transition:transform .15s,box-shadow .2s;
+  }
+  .buy-btn:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(61,46,30,.25)}
+  .buy-btn:disabled{opacity:.6;cursor:not-allowed}
+  .buy-note{
+    font-size:11px;color:var(--ink-2);opacity:.7;margin-top:14px;line-height:1.7;
+  }
+  .success-box{
+    display:none;background:var(--paper);border:1px solid var(--tan-light);
+    padding:20px;border-radius:14px;text-align:center;
+  }
+  .success-box.show{display:block}
+  .success-box h4{margin:0 0 6px;color:var(--ink);font-size:16px}
+  .success-box p{margin:0;font-size:13px;color:var(--ink-2)}
+
+  /* Heads up */
+  .heads-up{
+    background:var(--paper);
+    border-radius:16px;padding:20px 22px;
+    margin-top:16px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+  }
+  .heads-up-title{
+    font-size:14px;font-weight:700;color:var(--ink);
+    margin-bottom:10px;letter-spacing:.03em;
+    display:flex;align-items:center;gap:8px;
+  }
+  .heads-up-title::before{
+    content:"";width:4px;height:14px;background:var(--tan);border-radius:2px;display:inline-block;
+  }
+  .heads-up ul{margin:0;padding:0;list-style:none}
+  .heads-up li{
+    padding:5px 0 5px 14px;font-size:14px;color:var(--ink-2);line-height:1.7;
+    position:relative;
+  }
+  .heads-up li::before{
+    content:"";position:absolute;left:0;top:14px;width:4px;height:4px;
+    background:var(--tan-light);border-radius:50%;
+  }
+
+  /* Closing */
+  .closing{
+    text-align:center;padding:48px 20px;
+    font-size:18px;color:var(--ink);font-weight:600;line-height:1.7;
+  }
+  .closing span{display:block;color:var(--ink-2);font-size:14px;font-weight:400;margin-top:8px}
+
+  /* Footer */
+  footer{
+    background:var(--ink);color:var(--cream);
+    padding:36px 20px 28px;text-align:center;font-size:12px;
+  }
+  footer a{color:var(--cream);text-decoration:none;border-bottom:1px solid rgba(245,239,230,.3)}
+  footer .brand{font-size:14px;font-weight:700;margin-bottom:8px;letter-spacing:.05em}
+  footer .line{opacity:.7;margin:4px 0;line-height:1.7}
+  footer .copy{opacity:.5;font-size:11px;margin-top:16px;letter-spacing:.05em}
+
+  /* Sticky mobile CTA */
+  .sticky-cta{
+    position:fixed;left:16px;right:16px;bottom:16px;
+    background:var(--ink);color:var(--cream);
+    padding:14px 20px;border-radius:100px;
+    display:none;align-items:center;justify-content:space-between;gap:12px;
+    box-shadow:0 10px 30px rgba(61,46,30,.3);
+    z-index:100;cursor:pointer;
+    animation:slideUp .4s cubic-bezier(.2,.8,.2,1);
+  }
+  .sticky-cta.show{display:flex}
+  .sticky-cta .label{font-size:13px;opacity:.8}
+  .sticky-cta .price{font-weight:800;font-size:16px}
+  .sticky-cta .arrow{font-size:18px}
+  @keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+
+  /* Scroll reveal */
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:translateY(0)}
+
+  /* Summary section */
+  .summary-section-wrap{background:var(--cream-2);padding:44px 0;position:relative;z-index:2}
+  .clarify-list{margin-bottom:24px}
+  .clarify-row{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:14px 18px;
+    background:var(--paper);
+    border-radius:12px;
+    margin-bottom:10px;
+    border:1px solid var(--line);
+    font-size:14.5px;line-height:1.7;
+    color:var(--ink);
+  }
+  .clarify-mark{
+    color:var(--tan);font-weight:700;font-size:16px;line-height:1.5;flex-shrink:0;
+  }
+  .summary-blocks{display:grid;gap:12px}
+  .summary-block{
+    background:var(--paper);
+    border-radius:16px;padding:20px 22px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+  }
+  .summary-block-head{
+    font-size:15px;font-weight:700;color:var(--ink);
+    margin-bottom:12px;padding-left:12px;position:relative;
+  }
+  .summary-block-head::before{
+    content:"";position:absolute;left:0;top:5px;
+    width:4px;height:14px;background:var(--tan);border-radius:2px;
+  }
+  .summary-block ul{list-style:none;padding:0;margin:0}
+  .summary-block li{
+    padding:5px 0 5px 16px;font-size:14px;color:var(--ink-2);line-height:1.7;position:relative;
+  }
+  .summary-block li::before{
+    content:"";position:absolute;left:4px;top:14px;width:4px;height:4px;
+    background:var(--tan-light);border-radius:50%;
+  }
+  .summary-block li strong{color:var(--ink);font-weight:700}
+  .fine-notes{
+    margin-top:22px;padding:16px 18px;
+    border-top:1px dashed var(--line);
+  }
+  .fine-notes p{
+    margin:4px 0;font-size:12px;color:var(--ink-2);opacity:.85;line-height:1.7;
+  }
+
+  @media(min-width:500px){
+    h1{font-size:32px}
+    .hero{padding:80px 20px 50px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="container">
+    <span class="hero-badge reveal">SIBYL.DESIGN × MUSE</span>
+    <h1 class="reveal">蝦皮短影音技能包<br>不會剪輯<br>也能一天上架好幾支</h1>
+    <p class="hook reveal">
+      我用 <strong>Muse</strong> 一天上架好幾支蝦皮短影音<br>
+      而且 <strong>0 消耗額度</strong><br><br>
+      不想剪輯或是不會剪輯真的會需要<br>
+      Muse 就是你的剪輯師和文案專家<br>
+      成品影片跟文案一整批給你<br><br>
+      我把這套方法做成技能包<br>
+      貼到你的 Muse 就能用<br>
+      你只要負責找產品跟上傳
+    </p>
+    <div class="price-pill reveal">
+      <span class="was">NT$599</span>
+      <span class="currency">NT$</span>
+      <span class="now">399</span>
+    </div>
+    <p class="fine-print reveal">※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準</p>
+  </div>
+</header>
+
+<!-- Summary / Clarify -->
+<section class="summary-section-wrap">
+  <div class="container">
+    <div class="clarify-list reveal">
+      <div class="clarify-row">
+        <span class="clarify-mark">✦</span>
+        <div>先講清楚：這不是 AI 生成人像介紹商品的影音</div>
+      </div>
+      <div class="clarify-row">
+        <span class="clarify-mark">✦</span>
+        <div>你自己實拍產品，Muse 幫你剪輯、上字幕、寫文案</div>
+      </div>
+      <div class="clarify-row">
+        <span class="clarify-mark">✦</span>
+        <div>目前試做階段 0 消耗生成額度，因為不用生成新畫面</div>
+      </div>
+    </div>
+
+    <div class="summary-blocks reveal">
+      <div class="summary-block">
+        <div class="summary-block-head">你卡住的是不是這些</div>
+        <ul>
+          <li>文案想半天，字幕調半天</li>
+          <li>剪完一支就累了</li>
+          <li>想做蝦皮分潤，卻卡在產片</li>
+        </ul>
+      </div>
+
+      <div class="summary-block">
+        <div class="summary-block-head">這套技能包幫你省下</div>
+        <ul>
+          <li><strong>剪輯的力氣：</strong>素材丟進去，成品回來</li>
+          <li><strong>上字幕的力氣：</strong>字體、顏色、位置都設定好</li>
+          <li><strong>寫文案的力氣：</strong>上片文案一整批給你</li>
+          <li>你只要負責找產品、實拍、上傳</li>
+        </ul>
+      </div>
+
+      <div class="summary-block">
+        <div class="summary-block-head">內容包含</div>
+        <ul>
+          <li>完整設定步驟（下載、兌換、建聊天室）</li>
+          <li>拍素材與上架蝦皮流程</li>
+          <li>常見問題與卡關解法</li>
+          <li>後續調整講法範例</li>
+        </ul>
+      </div>
+
+      <div class="summary-block">
+        <div class="summary-block-head">購買須知</div>
+        <ul>
+          <li>買斷使用，非訂閱；小更新免費</li>
+          <li>自助使用，不提供一對一教學</li>
+          <li>一人一份，請勿轉傳轉賣</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="fine-notes reveal">
+      <p>※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，來回對話仍會消耗額度</p>
+      <p>※ 非蝦皮與 Muse 官方產品，不保證流量、訂單與收入</p>
+    </div>
+  </div>
+</section>
+
+<!-- Two tasks -->
+<section>
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>你只要做兩件事</h2>
+      <p class="section-sub">中間最花時間的都幫你搞定了</p>
+    </div>
+    <div class="task-grid reveal">
+      <div class="task-card">
+        <div class="task-num">01</div>
+        <span class="task-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <div class="task-label">找產品</div>
+      </div>
+      <div class="task-card">
+        <div class="task-num">02</div>
+        <span class="task-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></span>
+        <div class="task-label">上傳發布</div>
+      </div>
+    </div>
+
+    <div class="divider-text reveal"><span>中間那些最花時間的</span></div>
+
+    <div class="feature-list reveal">
+      <p><strong>分鏡、字幕、文案、配樂音效</strong><br>技能包都先幫你設定好了<br>貼上就能開始</p>
+      <p class="dim">買完把技能包貼到你的 Muse 新對話<br>照它回的步驟傳素材就好</p>
+    </div>
+  </div>
+</section>
+
+<!-- No editing needed -->
+<section style="background:var(--cream-2)">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>不用學剪輯軟體</h2>
+      <p class="section-sub">想改 用講的就好</p>
+    </div>
+    <div class="change-examples reveal">
+      <div class="change-row"><span class="cmd">字幕太細</span><span class="arrow">→</span><span class="result">說改粗一點</span></div>
+      <div class="change-row"><span class="cmd">字體想換</span><span class="arrow">→</span><span class="result">說換標楷體</span></div>
+      <div class="change-row"><span class="cmd">顏色不喜歡</span><span class="arrow">→</span><span class="result">說換粉色</span></div>
+      <div class="change-row"><span class="cmd">位置擋到</span><span class="arrow">→</span><span class="result">說往上移</span></div>
+      <div class="change-row"><span class="cmd">音效太大聲</span><span class="arrow">→</span><span class="result">說小聲一點</span></div>
+    </div>
+    <p style="text-align:center;color:var(--ink-2);font-size:14px;margin:16px 0 0">不用懂參數　講人話它就照改</p>
+  </div>
+</section>
+
+<!-- How to start -->
+<section>
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>怎麼開始用</h2>
+    </div>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <div class="step-title">在 Muse 點左上角</div>
+          <div class="step-desc">打開後點右下角新增副聊天室</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <div class="step-title">在新對話貼上技能包內容</div>
+          <div class="step-desc">此聊天室可命名為「蝦皮短影音製作」</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <div class="step-title">之後素材都丟這個聊天室就好</div>
+          <div class="step-desc">照它回的步驟傳產品素材，影片跟文案一整批出來</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="muse-box reveal" style="margin-top:28px">
+      <h3>還沒加入 Muse？</h3>
+      <p>快來試試個人 AI 助理 Muse<br>
+      加入後 48 小時內至「設定」兌換代碼<br>
+      我們就能各自獲得 10 億個 Muse 符元</p>
+      <div class="muse-code">
+        <span>代碼</span>
+        <code>LHRNE8</code>
+      </div>
+      <a href="https://muse.ai/join" class="muse-link" target="_blank" rel="noopener">前往 muse.ai/join →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Fit / Not fit -->
+<section style="background:var(--cream-2)">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>這包適合誰</h2>
+    </div>
+    <div class="fit-grid reveal">
+      <div class="fit-card yes">
+        <h3>✓ 適合你 如果你是</h3>
+        <ul class="fit-list">
+          <li>想做蝦皮分潤短影音的新手</li>
+          <li>會拍產品 但卡在剪輯跟文案</li>
+          <li>不想一支一支慢慢剪的人</li>
+          <li>想省生成額度的人</li>
+          <li>想一天多上幾支 測試哪支跑得起來的人</li>
+        </ul>
+      </div>
+      <div class="fit-card no">
+        <h3>✗ 不適合你 如果你</h3>
+        <ul class="fit-list">
+          <li>期待買了就保證有流量或訂單</li>
+          <li>想拿 AI 生成的假產品圖掛商品標籤</li>
+          <li>完全不想拍任何素材</li>
+        </ul>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--ink-2);font-size:13px;margin-top:20px;line-height:1.7">
+      技能包幫你省的是產片時間<br>
+      產品要自己拍 這樣掛標籤才對得上實品
+    </p>
+  </div>
+</section>
+
+<!-- What you get -->
+<section>
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>買到什麼</h2>
+    </div>
+    <div class="get-box reveal">
+      <ul>
+        <li><span class="check">✓</span>蝦皮短影音技能包一份</li>
+        <li><span class="check">✓</span>貼上 Muse 就能用的完整設定</li>
+        <li><span class="check">✓</span>後續調整的講法範例</li>
+      </ul>
+      <div class="get-note">
+        付款完成後自動寄到你的信箱<br>
+        信件標題：<strong>【希貝兒設計所】你的蝦皮短影音技能包</strong><br>
+        沒收到先看垃圾郵件匣<br>
+        再找不到私訊我補寄
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section style="background:var(--cream-2)">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>常見問題</h2>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>需要會剪輯嗎？</summary>
+        <div class="faq-body">不用。你負責找產品跟上傳就好。</div>
+      </details>
+      <details>
+        <summary>會消耗額度嗎？</summary>
+        <div class="faq-body">目前試做階段以此方式產片不消耗生成額度。實際依平台規則為準，之後若平台改規則會在頁面更新。</div>
+      </details>
+      <details>
+        <summary>字體、顏色、位置能改嗎？</summary>
+        <div class="faq-body">可以。用講的調整就好，不用自己改設定。</div>
+      </details>
+      <details>
+        <summary>文案會每支都一樣嗎？</summary>
+        <div class="faq-body">不會。開頭會輪替，每支依產品跟情境寫。你也可以叫它換一種開頭重寫。</div>
+      </details>
+      <details>
+        <summary>可以拿去轉賣或分享給朋友嗎？</summary>
+        <div class="faq-body">不行。這份是買給你自己用的，一人一份，不要轉傳轉賣或公開分享。朋友需要請他自己買一份，這樣我才有辦法繼續更新維護。</div>
+      </details>
+      <details>
+        <summary>之後有更新版怎麼辦？</summary>
+        <div class="faq-body">小更新免費補給你。我會用你購買的聯絡方式通知。大改版會另外公告，老買家有優惠價。</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing / CTA -->
+<section id="buy">
+  <div class="container">
+    <div class="pricing reveal">
+      <span class="launch-tag">FIRST LAUNCH 首發價</span>
+      <div class="price-main">
+        <div class="price-now"><span class="nt">NT$</span>399</div>
+      </div>
+      <div class="price-was">原價 NT$599</div>
+      <p class="price-meta">買斷使用　不是訂閱</p>
+
+      <form class="buy-form" id="buyForm" novalidate>
+        <label for="email">填入你的信箱　付款完成後自動寄送技能包</label>
+        <input type="email" id="email" name="email" placeholder="your@email.com" required autocomplete="email">
+        <p class="form-hint">僅用於寄送技能包與未來的版本更新通知<br>不會用於其他用途、不會轉給第三方</p>
+
+        <div class="invoice-block">
+          <div class="invoice-head">發票資訊<span class="tag">僅開立電子發票</span></div>
+          <label for="mobileBarcode" class="sub-label">手機條碼載具（選填）</label>
+          <input type="text" id="mobileBarcode" name="mobile_barcode" placeholder="/XXXXXXX　斜線 + 7 碼" maxlength="8" autocomplete="off" style="text-transform:uppercase">
+          <label for="companyTaxId" class="sub-label">統一編號（選填，開立公司三聯式發票）</label>
+          <input type="text" id="companyTaxId" name="company_tax_id" placeholder="8 碼統一編號" maxlength="8" autocomplete="off" inputmode="numeric">
+          <input type="text" id="companyTitle" name="company_title" placeholder="公司抬頭（填統編時必填）" autocomplete="off" style="margin-top:8px">
+          <p class="form-hint" style="margin-top:10px">未填載具與統編 → 發票將存入你的 email 會員載具<br>依規定開立電子發票　統編一經開立無法修改</p>
+        </div>
+
+        <button type="submit" class="buy-btn" id="buyBtn">前往付款 NT$399</button>
+        <p class="buy-note">
+          數位商品寄出後不退費　買之前先確認你有在用 Muse<br>
+          技能包裡有完整步驟和常見問題　照著做就好<br>
+          數位產品合法開立發票　發票將寄送至同一信箱
+        </p>
+      </form>
+
+      <div class="success-box" id="successBox">
+        <h4>信箱已登記 ✓</h4>
+        <p>正在開啟付款頁面…<br>付款完成後技能包會寄到 <strong id="emailEcho"></strong></p>
+      </div>
+    </div>
+
+    <div class="heads-up reveal">
+      <div class="heads-up-title">買之前先知道</div>
+      <ul>
+        <li>這是自助使用的技能包</li>
+        <li>步驟和常見問題都在技能包裡寫清楚了</li>
+        <li>照著做就能開始　不提供一對一教學</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Closing -->
+<div class="closing reveal">
+  先上架幾支看看<br>
+  <span>比一直想怎麼剪有用多了</span>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="brand">希貝兒設計所</div>
+  <div class="line"><a href="https://heysibyl.com" target="_blank" rel="noopener">heysibyl.com</a></div>
+  <div class="line">統一編號 61347275</div>
+  <div class="line">數位商品合法開立電子發票</div>
+  <div class="copy">© 2026 SIBYL.DESIGN All Rights Reserved</div>
+</footer>
+
+<!-- Sticky mobile CTA -->
+<a href="#buy" class="sticky-cta" id="stickyCta">
+  <span class="label">首發價</span>
+  <span class="price">NT$399</span>
+  <span class="arrow">→</span>
+</a>
+
+<script>
+  // === 填這兩個常數即可串接 ===
+  const SUPER_TOOLS_ENDPOINT = 'https://your-super-tools-endpoint.example/orders'; // 總管接收 POST 的網址
+  const PAYMENT_URL = 'https://payment.example.com/your-link';                       // 金流付款連結（固定 399）
+  const PRODUCT_ID = 'shopee-shorts-kit';
+  const PRICE = 399;
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); observer.unobserve(e.target); }});
+  },{threshold:.12, rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+  // Sticky CTA after hero
+  const sticky = document.getElementById('stickyCta');
+  const hero = document.querySelector('.hero');
+  const buySection = document.getElementById('buy');
+  window.addEventListener('scroll', ()=>{
+    const past = window.scrollY > hero.offsetHeight + 200;
+    const buyTop = buySection.getBoundingClientRect().top;
+    const nearBuy = buyTop < window.innerHeight;
+    sticky.classList.toggle('show', past && !nearBuy);
+  }, {passive:true});
+
+  // Form submission
+  const form = document.getElementById('buyForm');
+  const btn = document.getElementById('buyBtn');
+  const successBox = document.getElementById('successBox');
+  const emailEcho = document.getElementById('emailEcho');
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      alert('請填寫正確的信箱格式');
+      return;
+    }
+    const mobileBarcode = document.getElementById('mobileBarcode').value.trim().toUpperCase();
+    const companyTaxId  = document.getElementById('companyTaxId').value.trim();
+    const companyTitle  = document.getElementById('companyTitle').value.trim();
+
+    if(mobileBarcode && !/^\/[0-9A-Z\.\-\+]{7}$/.test(mobileBarcode)){
+      alert('手機條碼格式為「/」加 7 碼（數字、大寫英文、. - +）');
+      return;
+    }
+    if(companyTaxId && !/^\d{8}$/.test(companyTaxId)){
+      alert('統一編號為 8 碼數字');
+      return;
+    }
+    if(companyTaxId && !companyTitle){
+      alert('填寫統編時，公司抬頭為必填');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '處理中…';
+
+    let invoiceType = 'email_carrier';
+    if(companyTaxId) invoiceType = 'company';
+    else if(mobileBarcode) invoiceType = 'mobile_barcode';
+
+    const payload = {
+      email,
+      product: PRODUCT_ID,
+      price: PRICE,
+      ordered_at: new Date().toISOString(),
+      source: 'landing_page',
+      invoice:{
+        type: invoiceType,
+        mobile_barcode: mobileBarcode || null,
+        company_tax_id: companyTaxId || null,
+        company_title: companyTitle || null
+      }
+    };
+
+    try{
+      // 記錄到 super_tools 總管（信箱 + 下單時間）
+      await fetch(SUPER_TOOLS_ENDPOINT, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(payload),
+        mode:'cors'
+      }).catch(()=>{ /* 即使 super_tools 失敗也讓買家能付款 */ });
+    } finally {
+      // 顯示成功 + 導向金流
+      form.style.display='none';
+      successBox.classList.add('show');
+      emailEcho.textContent = email;
+      setTimeout(()=>{
+        window.location.href = PAYMENT_URL + (PAYMENT_URL.includes('?')?'&':'?') + 'email=' + encodeURIComponent(email);
+      }, 1200);
+    }
+  });
+</script>
+</body>
+</html>

@@ -943,21 +943,15 @@
         <input type="email" id="email" name="email" placeholder="your@email.com" required autocomplete="email">
         <p class="form-hint">僅用於寄送技能包與未來的版本更新通知，不會用於其他用途，也不會轉給第三方。</p>
 
-        <div class="invoice-block">
-          <div class="invoice-head">發票資訊<span class="tag">僅開立電子發票</span></div>
-          <label for="mobileBarcode" class="sub-label">手機條碼載具（選填）</label>
-          <input type="text" id="mobileBarcode" name="mobile_barcode" placeholder="/XXXXXXX　斜線 + 7 碼" maxlength="8" autocomplete="off" style="text-transform:uppercase">
-          <label for="companyTaxId" class="sub-label">統一編號（選填，開立公司三聯式發票）</label>
-          <input type="text" id="companyTaxId" name="company_tax_id" placeholder="8 碼統一編號" maxlength="8" autocomplete="off" inputmode="numeric">
-          <input type="text" id="companyTitle" name="company_title" placeholder="公司抬頭（填統編時必填）" autocomplete="off" style="margin-top:8px">
-          <p class="form-hint" style="margin-top:10px">未填載具與統編，發票將存入你的 email 會員載具。<br>依規定開立電子發票，統編一經開立無法修改。</p>
+        <div style="margin-top:16px;padding:14px 16px;background:var(--cream-2);border-radius:12px;border:1px solid var(--line);font-size:12px;color:var(--ink-2);line-height:1.75;">
+          <b style="color:var(--ink)">電子發票說明</b>　進入付款頁後，PayUni 會請你填寫發票載具或統編，依規定合法開立電子發票，寄至你上面填的信箱。
         </div>
 
         <button type="submit" class="buy-btn" id="buyBtn">前往付款 NT$399</button>
         <p class="buy-note">
           數位商品寄出後不退費，買之前先確認你有在用 Muse。<br>
           技能包裡有完整步驟和常見問題，照著做就好。<br>
-          數位產品合法開立發票，發票將寄送至同一信箱。
+          一人一份，請勿轉傳轉賣。
         </p>
       </form>
 
@@ -1053,7 +1047,7 @@
     }
   }
 
-  form.addEventListener('submit', (e)=>{
+  form.addEventListener('submit', async (e)=>{
     e.preventDefault();
     const buyerName = document.getElementById('buyerName').value.trim();
     const email = document.getElementById('email').value.trim();
@@ -1065,61 +1059,48 @@
       alert('請填寫正確的信箱格式');
       return;
     }
-    const mobileBarcode = document.getElementById('mobileBarcode').value.trim().toUpperCase();
-    const companyTaxId  = document.getElementById('companyTaxId').value.trim();
-    const companyTitle  = document.getElementById('companyTitle').value.trim();
-
-    if(mobileBarcode && !/^\/[0-9A-Z\.\-\+]{7}$/.test(mobileBarcode)){
-      alert('手機條碼格式為「/」加 7 碼（數字、大寫英文、. - +）');
-      return;
-    }
-    if(companyTaxId && !/^\d{8}$/.test(companyTaxId)){
-      alert('統一編號為 8 碼數字');
-      return;
-    }
-    if(companyTaxId && !companyTitle){
-      alert('填寫統編時，公司抬頭為必填');
-      return;
-    }
 
     btn.disabled = true;
     btn.textContent = '處理中…';
 
-    let carrierType = 'email';
-    if(companyTaxId) carrierType = 'company';
-    else if(mobileBarcode) carrierType = 'mobile_barcode';
-
-    const invoiceInfo = {
-      carrier_type: carrierType,
-      mobile_barcode: mobileBarcode || null,
-      company_tax_id: companyTaxId || null,
-      company_title: companyTitle || null,
-      invoice_number: null,
-      issued_at: null
-    };
     const orderedAt = new Date().toISOString();
 
-    // 1. 背景寫入 Supabase kit_buyers
-    fetch(`${SUPABASE_URL}/rest/v1/kit_buyers`, {
-      method:'POST',
-      headers:{
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-        'Content-Type':'application/json',
-        'Prefer':'return=minimal'
-      },
-      body: JSON.stringify({
-        product_slug: PRODUCT_SLUG,
-        email,
-        buyer_name: buyerName,
-        price: PRICE,
-        ordered_at: orderedAt,
-        invoice_info: invoiceInfo,
-        source: 'landing_page'
-      })
-    }).catch(()=>{});
+    // 1. 寫入 Supabase kit_buyers（await 以便偵錯，寫不進去就不要進付款）
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/kit_buyers`, {
+        method:'POST',
+        headers:{
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type':'application/json',
+          'Prefer':'return=minimal'
+        },
+        body: JSON.stringify({
+          product_slug: PRODUCT_SLUG,
+          email,
+          buyer_name: buyerName,
+          price: PRICE,
+          ordered_at: orderedAt,
+          source: 'landing_page'
+        })
+      });
+      if (!r.ok) {
+        const errText = await r.text();
+        console.error('Supabase insert failed:', r.status, errText);
+        alert('訂單登記失敗 (HTTP ' + r.status + ')。\n請透過官方 LINE @480kqjoj 聯繫我們。');
+        btn.disabled = false;
+        btn.textContent = '前往付款 NT$399';
+        return;
+      }
+    } catch(err) {
+      console.error('Supabase insert error:', err);
+      alert('網路連線異常，請稍後重試。');
+      btn.disabled = false;
+      btn.textContent = '前往付款 NT$399';
+      return;
+    }
 
-    // 2. 通知賣家有新訂單
+    // 2. 背景通知：賣家收新訂單信 + 買家收下單確認信
     fetch(GAS_API_URL, {
       method:'POST', mode:'no-cors',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -1128,7 +1109,6 @@
         buyerEmail: email,
         buyerName: buyerName,
         price: PRICE,
-        invoice: invoiceInfo,
         orderedAt
       })
     }).catch(()=>{});

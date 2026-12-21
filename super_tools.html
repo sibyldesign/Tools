@@ -821,7 +821,6 @@
                   <div class="text-gray-600">負責人：<b>${esc(s.owner_name || '未填')}</b> ｜ 手機：<b>${esc(s.owner_phone || '未填')}</b> ｜ 信箱：<b>${esc(s.owner_email || '未填')}</b> ｜ LINE：<b>${esc(s.owner_line_name || '未填')}</b></div>
                   <div class="text-[11px]"><b>專屬代碼：</b><span class="font-mono text-brand-700 font-bold">${esc(s.store_slug || '未設定')}</span> ｜ ${superOrderTag(superOrderForTool(s))}</div>
                   <div class="text-brand-700 font-bold">選購項目：${esc(tools)} ｜ 應收金額：<span class="font-mono text-sm text-rose-700">NT$ ${Number(s.total_paid || 0).toLocaleString()}</span></div>
-                  <div class="text-[11px]"><b class="text-brand-700">發票載具：</b>${invoiceCarrierText_(s)}</div>
                   ${(() => { const po = Array.isArray(s.paid_orders) ? s.paid_orders : []; if (!po.length) return '<div class="text-[11px] text-gray-500">尚無已付款訂單（應收為表單金額）</div>'; const seen = {}; const dup = new Set(); po.forEach(p => (p.tools || []).forEach(t => { if (seen[t]) dup.add(t); seen[t] = 1; })); const nm = k => esc(toolName_(k)); return `<div class="text-[11px] space-y-0.5 bg-white/60 rounded-lg p-2 border border-amber-200">${po.map(p => `<div>• 訂單 <span class="font-mono">${esc(p.order_id)}</span>｜NT$ ${Number(p.amount || 0).toLocaleString()}｜${(p.tools || []).map(nm).join('、')}</div>`).join('')}${dup.size ? `<div class="text-rose-700 font-bold">⚠️ 疑似重複付款：${[...dup].map(nm).join('、')} 同時出現在多筆訂單，請到金流核對後再開通</div>` : ''}</div>`; })()}
                 </div>
                 <button type="button" onclick="activateStoreById('${s.id}')" class="px-4 py-2 bg-[#8C7355] hover:bg-[#7A6246] text-white text-xs font-bold rounded-xl transition shadow-xs shrink-0">
@@ -971,8 +970,8 @@
                     ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">已開立</span>'
                     : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">未開立</span>'}
                 </div>
-                <div class="text-brand-700">載具：${invoiceCarrierText_(s)}</div>
-                <div class="text-brand-700 mt-0.5">發票號碼：<b class="font-mono">${esc(inv.invoice_number || '未填')}</b>${invIssuedAt ? ` <span class="text-brand-400 text-[10px]">${invIssuedAt}</span>` : ''}</div>
+                <div class="text-brand-700">發票號碼：<b class="font-mono">${esc(inv.invoice_number || '未填')}</b>${invIssuedAt ? ` <span class="text-brand-400 text-[10px]">${invIssuedAt}</span>` : ''}</div>
+                <div class="text-brand-400 text-[10px] mt-0.5">※ 載具／統編由客戶在 PayUni 付款頁填寫</div>
               </div>
               <div class="flex gap-1.5 shrink-0">
                 <button type="button" onclick="editInvoiceNumber_('${s.id}')" class="px-2.5 py-1.5 bg-white text-brand-700 border border-brand-200 rounded-lg font-bold text-[11px]">編輯發票號碼</button>
@@ -1522,11 +1521,6 @@
         </div>
         ${list.map(b => {
           const inv = b.invoice_info || {};
-          const invText = inv.carrier_type === 'company'
-            ? `統編 ${esc(inv.company_tax_id || '')}（${esc(inv.company_title || '')}）`
-            : inv.carrier_type === 'mobile_barcode'
-            ? `手機條碼 ${esc(inv.mobile_barcode || '')}`
-            : 'Email 會員載具';
           const isPaid = b.payment_status === 'paid';
           const notified = b.version_delivered === kitProduct.current_version;
           return `
@@ -1539,7 +1533,7 @@
                   ${isPaid ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold ${notified ? 'bg-sky-100 text-sky-800' : 'bg-rose-100 text-rose-800'}">${notified ? '已收 ' + esc(kitProduct.current_version) : '未收最新版'}</span>` : ''}
                 </div>
                 <div class="text-[11px] text-brand-500">下單 ${esc((b.ordered_at || '').replace('T', ' ').substring(0, 16))}${b.paid_at ? ' ｜ 付款 ' + esc(b.paid_at.replace('T', ' ').substring(0, 16)) : ''}</div>
-                <div class="text-[11px] text-brand-700">載具：${invText}${inv.invoice_number ? ' ｜ 發票 <b class="font-mono">' + esc(inv.invoice_number) + '</b>' : ''}</div>
+                <div class="text-[11px] text-brand-700">發票：<b class="font-mono">${esc(inv.invoice_number || '未開立')}</b> <span class="text-brand-400 text-[10px]">載具由 PayUni 填寫</span></div>
               </div>
               <div class="flex flex-col gap-1 shrink-0">
                 ${isPaid

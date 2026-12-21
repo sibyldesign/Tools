@@ -68,7 +68,7 @@
     </div>
   </div>
 
-  <!-- 頂部 抬頭 -->
+  <!-- 頂部抬頭 -->
   <header class="bg-white border-b border-brand-200 px-4 py-3 sticky top-0 z-30 shadow-xs flex justify-between items-center max-w-4xl mx-auto w-full">
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs shadow-2xs">
@@ -314,6 +314,80 @@
       </div>
     </div>
 
+    <!-- [分頁 7] 蝦皮技能包：版本管理 + 買家名冊 + 發信 -->
+    <div id="page-kits" class="super-panel space-y-4 hidden">
+
+      <!-- 版本管理 -->
+      <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
+        <div class="flex items-center justify-between pb-2 border-b border-brand-100">
+          <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-film text-[#8C7355]"></i> 蝦皮短影音技能包・版本管理
+          </span>
+          <button type="button" onclick="loadKitData()" class="p-1.5 text-brand-500 hover:bg-brand-50 rounded-lg transition" title="重新整理"><i class="fa-solid fa-rotate-right text-xs"></i></button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-brand-900 mb-1">當前版本號</label>
+            <input type="text" id="kit-version" class="w-full p-2.5 bg-brand-50 rounded-xl border border-brand-200 text-xs font-mono font-bold outline-none focus:border-[#8C7355]" placeholder="v1.0">
+          </div>
+          <div>
+            <label class="block font-bold text-brand-900 mb-1">下載連結（Google Drive）</label>
+            <input type="url" id="kit-download-url" class="w-full p-2.5 bg-brand-50 rounded-xl border border-brand-200 text-xs font-mono outline-none focus:border-[#8C7355]" placeholder="https://drive.google.com/...">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-brand-900 mb-1">這版更新了什麼（自己備忘用）</label>
+            <textarea id="kit-changelog" rows="2" class="w-full p-2.5 bg-brand-50 rounded-xl border border-brand-200 text-xs outline-none focus:border-[#8C7355]"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="saveKitVersion()" class="px-4 py-2 bg-[#8C7355] hover:bg-[#7A6246] text-white rounded-xl font-bold text-xs">儲存版本資訊</button>
+        </div>
+      </div>
+
+      <!-- 買家名冊 -->
+      <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
+        <div class="flex items-center justify-between pb-2 border-b border-brand-100 gap-2">
+          <div>
+            <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5"><i class="fa-solid fa-users text-[#8C7355]"></i> 買家名冊</span>
+            <p class="text-[10px] text-brand-400 mt-0.5">下單自動列入；PayUni 付款後請勾選「已付款」</p>
+          </div>
+          <span class="font-mono text-emerald-700 font-bold" id="kit-buyers-badge">共 0 位</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="kit-filter-chips"></div>
+        <div class="relative w-full">
+          <input type="text" id="kit-search-kw" oninput="renderKitBuyers()" placeholder="搜尋信箱..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-brand-200 bg-brand-50/50 outline-none">
+          <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-brand-400 text-xs"></i>
+        </div>
+        <div id="kit-buyers-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 發送信件 -->
+      <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
+        <div class="pb-2 border-b border-brand-100">
+          <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5"><i class="fa-solid fa-envelope-open-text text-[#8C7355]"></i> 發送信件給買家</span>
+          <p class="text-[10px] text-brand-400 mt-0.5">勾選上方買家 → 寫信件內容 → 送出。信件底部會自動加下載按鈕</p>
+        </div>
+        <div>
+          <label class="block font-bold text-brand-900 mb-1">信件標題</label>
+          <input type="text" id="kit-mail-subject" class="w-full p-2.5 bg-brand-50 rounded-xl border border-brand-200 text-xs outline-none focus:border-[#8C7355]" placeholder="【希貝兒設計所】蝦皮短影音技能包 v1.1 已更新">
+        </div>
+        <div>
+          <label class="block font-bold text-brand-900 mb-1">信件內容（純文字，底部會自動加下載按鈕）</label>
+          <textarea id="kit-mail-body" rows="12" class="w-full p-2.5 bg-brand-50 rounded-xl border border-brand-200 text-xs outline-none focus:border-[#8C7355] font-sans leading-relaxed"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-brand-100 flex-wrap gap-2">
+          <div class="text-[11px] text-brand-500">將寄給 <span class="font-bold text-brand-900" id="kit-mail-count">0</span> 位勾選的買家</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="loadKitTemplate('welcome')" class="px-3 py-1.5 bg-brand-50 text-brand-700 border border-brand-200 rounded-xl font-bold text-[11px]">套購買信範本</button>
+            <button type="button" onclick="loadKitTemplate('update')" class="px-3 py-1.5 bg-brand-50 text-brand-700 border border-brand-200 rounded-xl font-bold text-[11px]">套更新信範本</button>
+            <button type="button" onclick="sendKitBatch()" class="px-4 py-2 bg-[#8C7355] hover:bg-[#7A6246] text-white rounded-xl font-bold text-xs">寄出信件</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+
     </div>
 
   </main>
@@ -321,7 +395,7 @@
   <!-- 底部固定導覽列 -->
   <div class="fixed bottom-0 left-0 right-0 z-40 flex justify-center bg-white/95 backdrop-blur-md border-t border-brand-200 shadow-xl pb-[env(safe-area-inset-bottom,12px)] px-2">
     <div class="max-w-4xl w-full flex items-center min-h-[64px]">
-      <nav class="flex-1 grid grid-cols-6 gap-0.5 items-center" id="super-bottom-nav">
+      <nav class="flex-1 grid grid-cols-7 gap-0.5 items-center" id="super-bottom-nav">
         <button class="super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition bg-brand-50 text-brand-500 font-bold" onclick="switchSuperTab('page-stores', this)">
           <i class="fa-solid fa-store text-base"></i><span class="text-[10px] mt-1">客戶名冊</span>
         </button>
@@ -339,6 +413,9 @@
         </button>
         <button class="super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-brand-400 font-medium" onclick="switchSuperTab('page-tenants', this)">
           <i class="fa-solid fa-users-gear text-base"></i><span class="text-[10px] mt-1">商城用戶</span>
+        </button>
+        <button class="super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-brand-400 font-medium" onclick="switchSuperTab('page-kits', this)">
+          <i class="fa-solid fa-film text-base"></i><span class="text-[10px] mt-1">技能包</span>
         </button>
       </nav>
     </div>
@@ -520,7 +597,7 @@
       if (silent && superRefreshing) return;
       superRefreshing = true;
       try {
-        await Promise.all([loadToolsStores(), loadTenants(), loadToolFeedbacks(), loadToolMaintenanceStatus()]);
+        await Promise.all([loadToolsStores(), loadTenants(), loadToolFeedbacks(), loadToolMaintenanceStatus(), loadKitData()]);
         if (!document.getElementById('page-shop').classList.contains('hidden')) await loadShopConsole();
         if (!silent) superToast_('資料已更新');
       } catch (e) {
@@ -546,6 +623,7 @@
       if (pageId === 'page-feedbacks') loadToolFeedbacks();
       if (pageId === 'page-shop') loadShopConsole();
       if (pageId === 'page-tenants') loadTenants();
+      if (pageId === 'page-kits') loadKitData();
     }
 
     let cardPinMap = {};
@@ -740,7 +818,7 @@
               <div class="py-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                 <div class="space-y-1 text-xs">
                   <div class="font-bold text-base text-brand-900">${esc(s.store_name)}</div>
-                  <div class="text-gray-600">手機：<b>${esc(s.owner_phone || '未填')}</b> ｜ 信箱：<b>${esc(s.owner_email || '未填')}</b> ｜ LINE：<b>${esc(s.owner_line_name || '未填')}</b></div>
+                  <div class="text-gray-600">負責人：<b>${esc(s.owner_name || '未填')}</b> ｜ 手機：<b>${esc(s.owner_phone || '未填')}</b> ｜ 信箱：<b>${esc(s.owner_email || '未填')}</b> ｜ LINE：<b>${esc(s.owner_line_name || '未填')}</b></div>
                   <div class="text-[11px]"><b>專屬代碼：</b><span class="font-mono text-brand-700 font-bold">${esc(s.store_slug || '未設定')}</span> ｜ ${superOrderTag(superOrderForTool(s))}</div>
                   <div class="text-brand-700 font-bold">選購項目：${esc(tools)} ｜ 應收金額：<span class="font-mono text-sm text-rose-700">NT$ ${Number(s.total_paid || 0).toLocaleString()}</span></div>
                   <div class="text-[11px]"><b class="text-brand-700">發票載具：</b>${invoiceCarrierText_(s)}</div>
@@ -877,6 +955,7 @@
             </div>
 
             <div class="p-3 bg-white rounded-2xl border border-brand-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+              <div class="flex justify-between"><span>姓名：<b>${esc(s.owner_name || '未填')}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_name', '姓名')" class="text-blue-600 underline text-[10px]">修改</button></div>
               <div class="flex justify-between"><span>手機：<b>${esc(s.owner_phone || '未填')}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_phone', '手機')" class="text-blue-600 underline text-[10px]">修改</button></div>
               <div class="flex justify-between"><span>LINE：<b>${esc(s.owner_line_name || '未填')}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_line_name', 'LINE')" class="text-blue-600 underline text-[10px]">修改</button></div>
               <div class="flex justify-between"><span>代碼：<b class="font-mono text-brand-700">${esc(s.store_slug || '未設')}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'store_slug', '代碼')" class="text-blue-600 underline text-[10px]">修改</button></div>
@@ -1221,6 +1300,7 @@
             <div><label class="font-bold">品牌/店家名稱 *：</label><input id="modal-name" class="swal2-input text-xs" placeholder="例: Silvia 靈性學院"></div>
             <div><label class="font-bold">專屬短網址代碼 *：</label><input id="modal-slug" class="swal2-input text-xs font-mono" placeholder="例: silvia"></div>
             <div><label class="font-bold">負責人手機 *：</label><input id="modal-phone" class="swal2-input text-xs" placeholder="0912345678"></div>
+            <div><label class="font-bold">負責人姓名 *：</label><input id="modal-owner-name" class="swal2-input text-xs" placeholder="請填實際姓名"></div>
             <div><label class="font-bold">LINE 稱呼：</label><input id="modal-line" class="swal2-input text-xs" placeholder="Silvia"></div>
             <div><label class="font-bold">電子信箱 *：</label><input id="modal-email" class="swal2-input text-xs" placeholder="owner@gmail.com"></div>
             <div><label class="font-bold">實收金額 (NT$)：</label><input id="modal-paid" type="number" class="swal2-input text-xs font-mono" value="680"></div>
@@ -1233,6 +1313,7 @@
         preConfirm: () => {
           const name = document.getElementById('modal-name').value.trim();
           const slug = document.getElementById('modal-slug').value.trim().toLowerCase();
+          const ownerName = document.getElementById('modal-owner-name').value.trim();
           const phone = document.getElementById('modal-phone').value.trim();
           const line = document.getElementById('modal-line').value.trim();
           const email = document.getElementById('modal-email').value.trim();
@@ -1240,7 +1321,7 @@
           const tools = Array.from(document.querySelectorAll('.modal-tool:checked')).map(x => x.value);
           if (!name || !slug || !phone || !email) { Swal.showValidationMessage('請完整填寫必填欄位！'); return false; }
           if (!tools.length) { Swal.showValidationMessage('請至少勾選一個要開通的工具'); return false; }
-          return { name, slug, phone, line, email, paid, tools };
+          return { name, slug, ownerName, phone, line, email, paid, tools };
         }
       }).then(async r => {
         if (r.isConfirmed && r.value) {
@@ -1250,6 +1331,7 @@
           const ins = await sbFetch_('tool_stores', 'POST', {
             store_name: v.name,
             store_slug: v.slug,
+            owner_name: v.ownerName || '',
             owner_phone: v.phone,
             owner_line_name: v.line,
             owner_email: v.email,
@@ -1370,6 +1452,288 @@
       }
       document.getElementById('disp-gen-key').innerText = key;
     }
+
+    // ====================== 蝦皮短影音技能包 ======================
+    const KIT_SLUG = 'shopee_shorts_kit';
+    let kitProduct = { current_version: 'v1.0', download_url: '', changelog: '' };
+    let kitBuyers = [];
+    let kitFilter = 'paid';
+    let kitSelectedIds = new Set();
+
+    async function loadKitData() {
+      if (!isMasterAuthenticated) return;
+      const p = await sbFetch_(`kit_products?kit_slug=eq.${encodeURIComponent(KIT_SLUG)}&select=*`, 'GET');
+      if (p.ok && p.data && p.data[0]) {
+        kitProduct = p.data[0];
+        const vEl = document.getElementById('kit-version'); if (vEl) vEl.value = kitProduct.current_version || '';
+        const uEl = document.getElementById('kit-download-url'); if (uEl) uEl.value = kitProduct.download_url || '';
+        const cEl = document.getElementById('kit-changelog'); if (cEl) cEl.value = kitProduct.changelog || '';
+      }
+      const b = await sbFetch_(`kit_buyers?product_slug=eq.${encodeURIComponent(KIT_SLUG)}&order=ordered_at.desc&limit=500`, 'GET');
+      if (b.ok && Array.isArray(b.data)) kitBuyers = b.data;
+      renderKitFilterChips();
+      renderKitBuyers();
+    }
+
+    function renderKitFilterChips() {
+      const el = document.getElementById('kit-filter-chips'); if (!el) return;
+      const stats = {
+        all: kitBuyers.length,
+        paid: kitBuyers.filter(x => x.payment_status === 'paid').length,
+        pending: kitBuyers.filter(x => x.payment_status === 'pending').length,
+        unnotified: kitBuyers.filter(x => x.payment_status === 'paid' && x.version_delivered !== kitProduct.current_version).length
+      };
+      const chips = [['paid', `已付款 ${stats.paid}`], ['pending', `未付款 ${stats.pending}`], ['unnotified', `已付未收最新版 ${stats.unnotified}`], ['all', `全部 ${stats.all}`]];
+      el.innerHTML = chips.map(([k, l]) =>
+        `<button type="button" onclick="kitFilter='${k}';renderKitFilterChips();renderKitBuyers()" class="px-3 py-1 rounded-full text-[11px] font-bold border ${kitFilter === k ? 'bg-[#8C7355] text-white border-[#8C7355]' : 'bg-white text-brand-800 border-brand-200'}">${l}</button>`
+      ).join('');
+    }
+
+    function kitFilteredBuyers() {
+      const kw = (document.getElementById('kit-search-kw')?.value || '').trim().toLowerCase();
+      return kitBuyers.filter(b => {
+        if (kitFilter === 'paid' && b.payment_status !== 'paid') return false;
+        if (kitFilter === 'pending' && b.payment_status !== 'pending') return false;
+        if (kitFilter === 'unnotified' && (b.payment_status !== 'paid' || b.version_delivered === kitProduct.current_version)) return false;
+        if (!kw) return true;
+        return (b.email || '').toLowerCase().includes(kw);
+      });
+    }
+
+    function renderKitBuyers() {
+      const list = kitFilteredBuyers();
+      const badge = document.getElementById('kit-buyers-badge');
+      if (badge) badge.innerText = `顯示 ${list.length}（總 ${kitBuyers.length}）`;
+      const box = document.getElementById('kit-buyers-list');
+      if (!box) return;
+      if (list.length === 0) {
+        box.innerHTML = '<div class="text-center py-6 text-brand-400">目前沒有符合的買家</div>';
+        updateKitMailCount();
+        return;
+      }
+      const allSelected = list.length && list.every(b => kitSelectedIds.has(b.id));
+      box.innerHTML = `
+        <div class="flex items-center justify-between pb-2 text-[11px]">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" onchange="kitSelectAll(this.checked)" ${allSelected ? 'checked' : ''}>
+            <span class="font-bold text-brand-700">全選顯示中的 ${list.length} 位</span>
+          </label>
+          <span class="text-brand-500">已勾選 <span class="font-bold text-brand-800" id="kit-selected-count">${kitSelectedIds.size}</span> 位</span>
+        </div>
+        ${list.map(b => {
+          const inv = b.invoice_info || {};
+          const invText = inv.carrier_type === 'company'
+            ? `統編 ${esc(inv.company_tax_id || '')}（${esc(inv.company_title || '')}）`
+            : inv.carrier_type === 'mobile_barcode'
+            ? `手機條碼 ${esc(inv.mobile_barcode || '')}`
+            : 'Email 會員載具';
+          const isPaid = b.payment_status === 'paid';
+          const notified = b.version_delivered === kitProduct.current_version;
+          return `
+            <div class="p-3 rounded-2xl border ${isPaid ? 'border-brand-200 bg-brand-50/40' : 'border-amber-200 bg-amber-50/30'} flex items-start gap-2">
+              <input type="checkbox" class="mt-1" ${kitSelectedIds.has(b.id) ? 'checked' : ''} onchange="kitToggleSelect('${b.id}', this.checked)">
+              <div class="flex-1 min-w-0 space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-brand-900 text-[12px]">${esc(b.buyer_name || '未填')}</span><span class="font-mono text-brand-600 text-[11px]">${esc(b.email)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isPaid ? '已付款' : '未付款'}</span>
+                  ${isPaid ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold ${notified ? 'bg-sky-100 text-sky-800' : 'bg-rose-100 text-rose-800'}">${notified ? '已收 ' + esc(kitProduct.current_version) : '未收最新版'}</span>` : ''}
+                </div>
+                <div class="text-[11px] text-brand-500">下單 ${esc((b.ordered_at || '').replace('T', ' ').substring(0, 16))}${b.paid_at ? ' ｜ 付款 ' + esc(b.paid_at.replace('T', ' ').substring(0, 16)) : ''}</div>
+                <div class="text-[11px] text-brand-700">載具：${invText}${inv.invoice_number ? ' ｜ 發票 <b class="font-mono">' + esc(inv.invoice_number) + '</b>' : ''}</div>
+              </div>
+              <div class="flex flex-col gap-1 shrink-0">
+                ${isPaid
+                  ? `<button type="button" onclick="kitTogglePaid('${b.id}', false)" class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg font-bold text-[10.5px]">改未付款</button>`
+                  : `<button type="button" onclick="kitTogglePaid('${b.id}', true)" class="px-2.5 py-1 bg-[#8C7355] text-white rounded-lg font-bold text-[10.5px]">標記已付款</button>`}
+                <button type="button" onclick="kitEditInvoice('${b.id}')" class="px-2.5 py-1 bg-white border border-brand-200 text-brand-700 rounded-lg font-bold text-[10.5px]">發票號碼</button>
+                <button type="button" onclick="kitDelete('${b.id}')" class="px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg font-bold text-[10.5px]">刪除</button>
+              </div>
+            </div>`;
+        }).join('')}
+      `;
+      updateKitMailCount();
+    }
+
+    function kitToggleSelect(id, checked) {
+      if (checked) kitSelectedIds.add(id); else kitSelectedIds.delete(id);
+      updateKitMailCount();
+      const c = document.getElementById('kit-selected-count');
+      if (c) c.innerText = kitSelectedIds.size;
+    }
+
+    function kitSelectAll(checked) {
+      const ids = kitFilteredBuyers().map(b => b.id);
+      if (checked) ids.forEach(id => kitSelectedIds.add(id));
+      else ids.forEach(id => kitSelectedIds.delete(id));
+      renderKitBuyers();
+    }
+
+    function updateKitMailCount() {
+      const el = document.getElementById('kit-mail-count');
+      if (el) el.innerText = kitSelectedIds.size;
+    }
+
+    async function kitTogglePaid(id, paid) {
+      const body = { payment_status: paid ? 'paid' : 'pending', paid_at: paid ? new Date().toISOString() : null };
+      const r = await sbFetch_(`kit_buyers?id=eq.${id}`, 'PATCH', body, { "Prefer": "return=minimal" });
+      if (!r.ok) return Swal.fire('更新失敗', 'HTTP ' + r.status, 'error');
+      loadKitData();
+      superToast_(paid ? '已標記為已付款' : '已改為未付款');
+    }
+
+    async function kitEditInvoice(id) {
+      const b = kitBuyers.find(x => x.id === id);
+      if (!b) return;
+      const inv = b.invoice_info || {};
+      const { value: num, isConfirmed } = await Swal.fire({
+        title: '輸入發票號碼',
+        html: '<div class="text-xs text-brand-600 mb-2">例：AA12345678（留空清除）</div>',
+        input: 'text',
+        inputValue: inv.invoice_number || '',
+        showCancelButton: true,
+        confirmButtonText: '儲存',
+        inputValidator: v => {
+          const t = String(v || '').trim().toUpperCase();
+          if (!t) return null;
+          if (!/^[A-Z]{2}\d{8}$/.test(t)) return '格式應為 2 碼英文 + 8 碼數字';
+          return null;
+        }
+      });
+      if (!isConfirmed) return;
+      const cleaned = String(num || '').trim().toUpperCase();
+      const nextInv = Object.assign({}, inv, {
+        invoice_number: cleaned || null,
+        issued_at: cleaned ? new Date().toISOString() : null
+      });
+      const r = await sbFetch_(`kit_buyers?id=eq.${id}`, 'PATCH', { invoice_info: nextInv }, { "Prefer": "return=minimal" });
+      if (!r.ok) return Swal.fire('儲存失敗', 'HTTP ' + r.status, 'error');
+      loadKitData();
+      superToast_('發票號碼已儲存');
+    }
+
+    async function kitDelete(id) {
+      const b = kitBuyers.find(x => x.id === id);
+      if (!b) return;
+      const ok = await Swal.fire({ title: '刪除這筆買家資料？', text: b.email, icon: 'warning', showCancelButton: true, confirmButtonText: '刪除' });
+      if (!ok.isConfirmed) return;
+      await fetch(`${SUPABASE_URL}/rest/v1/kit_buyers?id=eq.${id}`, {
+        method: 'DELETE',
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      kitSelectedIds.delete(id);
+      loadKitData();
+    }
+
+    async function saveKitVersion() {
+      const version = document.getElementById('kit-version').value.trim();
+      const url = document.getElementById('kit-download-url').value.trim();
+      const changelog = document.getElementById('kit-changelog').value.trim();
+      if (!version) return Swal.fire('請填版本號', '', 'warning');
+      if (url && !/^https?:\/\//.test(url)) return Swal.fire('下載連結格式不正確', '要以 http(s):// 開頭', 'warning');
+      const r = await sbFetch_(`kit_products?kit_slug=eq.${encodeURIComponent(KIT_SLUG)}`, 'PATCH', {
+        current_version: version, download_url: url, changelog
+      }, { "Prefer": "return=minimal" });
+      if (!r.ok) return Swal.fire('儲存失敗', 'HTTP ' + r.status, 'error');
+      kitProduct.current_version = version;
+      kitProduct.download_url = url;
+      kitProduct.changelog = changelog;
+      renderKitFilterChips();
+      renderKitBuyers();
+      Swal.fire('已儲存', '', 'success');
+    }
+
+    function loadKitTemplate(type) {
+      const version = document.getElementById('kit-version').value.trim() || kitProduct.current_version || 'v1.0';
+      if (type === 'welcome') {
+        document.getElementById('kit-mail-subject').value = `你的蝦皮短影音技能包 ${version}`;
+        document.getElementById('kit-mail-body').value =
+`謝謝你購買蝦皮短影音技能包
+
+下載連結在下方按鈕（永遠指向最新版，建議先存起來）
+
+開始使用只要三步：
+1. 在 Muse 點左上角，打開後點右下角新增副聊天室
+2. 在新對話貼上技能包內容，聊天室命名為「蝦皮短影音製作」
+3. 把產品影片素材丟進去，照它回的步驟做
+
+產品這樣拍就好：正面錄 3-5 秒、背面錄 3-5 秒
+成品和文案它會一整批給你，你負責上傳
+
+卡關先看技能包裡的「常見問題」，答案都在裡面
+
+※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，來回對話仍會消耗額度
+
+這份技能包一人一份，請不要轉傳轉賣，謝謝你
+希貝兒設計所`;
+      } else if (type === 'update') {
+        document.getElementById('kit-mail-subject').value = `蝦皮短影音技能包 ${version} 已更新`;
+        document.getElementById('kit-mail-body').value =
+`你的技能包更新了
+
+這次更新了什麼：
+（在這裡寫更新內容）
+
+下載連結一樣是這個，點開就是最新版
+舊信裡的連結也會指向新版，不用找新連結
+
+更新方式：把新版內容重新貼到你的副聊天室，取代舊的就好
+
+不用重新買，老買家免費更新
+希貝兒設計所`;
+      }
+    }
+
+    async function sendKitBatch() {
+      if (kitSelectedIds.size === 0) return Swal.fire('請勾選至少一位買家', '', 'warning');
+      const subject = document.getElementById('kit-mail-subject').value.trim();
+      const body = document.getElementById('kit-mail-body').value.trim();
+      if (!subject || !body) return Swal.fire('請填信件標題與內容', '', 'warning');
+
+      const sentIds = kitBuyers.filter(b => kitSelectedIds.has(b.id)).map(b => b.id);
+      const recipients = kitBuyers.filter(b => kitSelectedIds.has(b.id)).map(b => b.email);
+      const version = kitProduct.current_version || '';
+      const downloadUrl = kitProduct.download_url || '';
+
+      const ok = await Swal.fire({
+        title: `確定寄給 ${recipients.length} 位買家？`,
+        html: `<div class="text-xs text-left bg-brand-50 p-3 rounded-xl space-y-1">
+          <div><b>主旨：</b>${esc(subject)}</div>
+          <div><b>版本：</b>${esc(version)}</div>
+          <div><b>下載連結：</b><span class="font-mono text-[10.5px]">${esc(downloadUrl.substring(0, 60))}${downloadUrl.length > 60 ? '...' : ''}</span></div>
+        </div>`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: '確定寄出'
+      });
+      if (!ok.isConfirmed) return;
+
+      Swal.fire({ title: '寄送中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sendKitVersionBatch',
+            recipients, subject,
+            bodyText: body,
+            version, downloadUrl
+          })
+        });
+        await Promise.all(sentIds.map(id =>
+          sbFetch_(`kit_buyers?id=eq.${id}`, 'PATCH', {
+            version_delivered: version,
+            last_notified_at: new Date().toISOString()
+          }, { "Prefer": "return=minimal" })
+        ));
+        Swal.fire('已寄出', `共 ${recipients.length} 封（詳細結果請到 GAS 執行記錄查看）`, 'success');
+        kitSelectedIds.clear();
+        loadKitData();
+      } catch (e) {
+        Swal.fire('寄送失敗', e.message || '請確認 GAS 已更新並重新部署', 'error');
+      }
+    }
+
     // ====================== 商城管理 ======================
     const SHOP_MASTER_GAS = "https://script.google.com/macros/s/AKfycbxnR6FWbp729CAom_b4L5K9zLecQkN5g8gVSiXEU3NT-1vY5cgimwSU4K8wiXu1UsM/exec";
     const SHOP_FRONT_URL = "https://shop.heysibyl.com/";

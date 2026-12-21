@@ -623,6 +623,66 @@
     function pinShown_(s) { return cardPinMap[s.store_slug || s.id] || s.admin_pin || ''; }
     function pinMismatch_(s) { const c = cardPinMap[s.store_slug || s.id]; return !!c && c !== s.admin_pin; }
 
+    // ===== 發票管理 =====
+    function invoiceCarrierText_(s) {
+      const inv = s.invoice_info || {};
+      if (inv.carrier_type === 'company') return `統編 <b class="font-mono">${esc(inv.company_tax_id || '')}</b>（${esc(inv.company_title || '')}）`;
+      if (inv.carrier_type === 'mobile_barcode') return `手機條碼 <b class="font-mono">${esc(inv.mobile_barcode || '')}</b>`;
+      return 'Email 會員載具';
+    }
+
+    async function editInvoiceNumber_(id) {
+      const s = allToolStores.find(x => x.id === id);
+      if (!s) return;
+      const inv = s.invoice_info || {};
+      const { value: num, isConfirmed } = await Swal.fire({
+        title: '輸入電子發票號碼',
+        html: '<div class="text-xs text-brand-600 mb-2">例：AA12345678（輸入後自動標記為已開立；留空則清除）</div>',
+        input: 'text',
+        inputValue: inv.invoice_number || '',
+        inputPlaceholder: 'AA12345678',
+        showCancelButton: true,
+        confirmButtonText: '儲存',
+        inputValidator: v => {
+          const t = String(v || '').trim().toUpperCase();
+          if (!t) return null;
+          if (!/^[A-Z]{2}\d{8}$/.test(t)) return '格式應為 2 碼英文 + 8 碼數字';
+          return null;
+        }
+      });
+      if (!isConfirmed) return;
+      const cleaned = String(num || '').trim().toUpperCase();
+      const nextInv = Object.assign({}, inv, {
+        invoice_number: cleaned || null,
+        issued_at: cleaned ? new Date().toISOString() : null
+      });
+      const r = await sbFetch_(`tool_stores?id=eq.${id}`, 'PATCH', { invoice_info: nextInv }, { "Prefer": "return=minimal" });
+      if (!r.ok) return Swal.fire('儲存失敗', 'HTTP ' + r.status, 'error');
+      s.invoice_info = nextInv;
+      renderStoresList();
+      renderPendingOrdersZone();
+      superToast_(cleaned ? '已標記為已開立' : '已清除發票號碼');
+    }
+
+    async function toggleInvoiceIssued_(id) {
+      const s = allToolStores.find(x => x.id === id);
+      if (!s) return;
+      const inv = s.invoice_info || {};
+      if (inv.invoice_number) {
+        const ok = await Swal.fire({ title: '標記為未開立？', text: '將清除發票號碼，可之後再重新輸入', icon: 'warning', showCancelButton: true, confirmButtonText: '確定清除' });
+        if (!ok.isConfirmed) return;
+        const nextInv = Object.assign({}, inv, { invoice_number: null, issued_at: null });
+        const r = await sbFetch_(`tool_stores?id=eq.${id}`, 'PATCH', { invoice_info: nextInv }, { "Prefer": "return=minimal" });
+        if (!r.ok) return Swal.fire('儲存失敗', 'HTTP ' + r.status, 'error');
+        s.invoice_info = nextInv;
+        renderStoresList();
+        renderPendingOrdersZone();
+        superToast_('已標記為未開立');
+      } else {
+        editInvoiceNumber_(id);
+      }
+    }
+
     async function loadToolsStores() {
       if (!isMasterAuthenticated) return;
       await loadSuperOrders_();
@@ -683,6 +743,7 @@
                   <div class="text-gray-600">手機：<b>${esc(s.owner_phone || '未填')}</b> ｜ 信箱：<b>${esc(s.owner_email || '未填')}</b> ｜ LINE：<b>${esc(s.owner_line_name || '未填')}</b></div>
                   <div class="text-[11px]"><b>專屬代碼：</b><span class="font-mono text-brand-700 font-bold">${esc(s.store_slug || '未設定')}</span> ｜ ${superOrderTag(superOrderForTool(s))}</div>
                   <div class="text-brand-700 font-bold">選購項目：${esc(tools)} ｜ 應收金額：<span class="font-mono text-sm text-rose-700">NT$ ${Number(s.total_paid || 0).toLocaleString()}</span></div>
+                  <div class="text-[11px]"><b class="text-brand-700">發票載具：</b>${invoiceCarrierText_(s)}</div>
                   ${(() => { const po = Array.isArray(s.paid_orders) ? s.paid_orders : []; if (!po.length) return '<div class="text-[11px] text-gray-500">尚無已付款訂單（應收為表單金額）</div>'; const seen = {}; const dup = new Set(); po.forEach(p => (p.tools || []).forEach(t => { if (seen[t]) dup.add(t); seen[t] = 1; })); const nm = k => esc(toolName_(k)); return `<div class="text-[11px] space-y-0.5 bg-white/60 rounded-lg p-2 border border-amber-200">${po.map(p => `<div>• 訂單 <span class="font-mono">${esc(p.order_id)}</span>｜NT$ ${Number(p.amount || 0).toLocaleString()}｜${(p.tools || []).map(nm).join('、')}</div>`).join('')}${dup.size ? `<div class="text-rose-700 font-bold">⚠️ 疑似重複付款：${[...dup].map(nm).join('、')} 同時出現在多筆訂單，請到金流核對後再開通</div>` : ''}</div>`; })()}
                 </div>
                 <button type="button" onclick="activateStoreById('${s.id}')" class="px-4 py-2 bg-[#8C7355] hover:bg-[#7A6246] text-white text-xs font-bold rounded-xl transition shadow-xs shrink-0">
@@ -779,6 +840,10 @@
         else if (s.plan_status === 'merged') statusBadge = '<span class="px-2 py-0.5 bg-stone-200 text-stone-700 text-[10px] font-bold rounded-md">已併入原店家</span>';
         else if (s.plan_status === 'abandoned') statusBadge = '<span class="px-2 py-0.5 bg-stone-200 text-stone-700 text-[10px] font-bold rounded-md">已棄單</span>';
 
+        const inv = s.invoice_info || {};
+        const invIssued = !!inv.invoice_number;
+        const invIssuedAt = inv.issued_at ? esc(String(inv.issued_at).replace('T', ' ').substring(0, 16)) : '';
+
         return `
           <div class="p-4 ${isPending ? 'bg-amber-50/40 border-2 border-amber-300' : 'bg-brand-50/70 border border-brand-200'} rounded-3xl space-y-3 shadow-xs mb-3">
             <div class="flex justify-between items-start">
@@ -816,6 +881,24 @@
               <div class="flex justify-between"><span>LINE：<b>${esc(s.owner_line_name || '未填')}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_line_name', 'LINE')" class="text-blue-600 underline text-[10px]">修改</button></div>
               <div class="flex justify-between"><span>代碼：<b class="font-mono text-brand-700">${esc(s.store_slug || '未設')}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'store_slug', '代碼')" class="text-blue-600 underline text-[10px]">修改</button></div>
               <div class="flex justify-between"><span>信箱：<b>${esc(s.owner_email || '未填')}</b></span><button type="button" onclick="editStoreFieldPrompt('${s.id}', 'owner_email', '信箱')" class="text-blue-600 underline text-[10px]">修改</button></div>
+            </div>
+
+            <div class="p-3 rounded-2xl border border-brand-200 bg-brand-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+              <div class="min-w-0">
+                <div class="font-bold text-brand-900 flex items-center gap-1.5 mb-0.5">
+                  <i class="fa-solid fa-receipt text-brand-500"></i>
+                  <span>電子發票</span>
+                  ${invIssued
+                    ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">已開立</span>'
+                    : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">未開立</span>'}
+                </div>
+                <div class="text-brand-700">載具：${invoiceCarrierText_(s)}</div>
+                <div class="text-brand-700 mt-0.5">發票號碼：<b class="font-mono">${esc(inv.invoice_number || '未填')}</b>${invIssuedAt ? ` <span class="text-brand-400 text-[10px]">${invIssuedAt}</span>` : ''}</div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" onclick="editInvoiceNumber_('${s.id}')" class="px-2.5 py-1.5 bg-white text-brand-700 border border-brand-200 rounded-lg font-bold text-[11px]">編輯發票號碼</button>
+                <button type="button" onclick="toggleInvoiceIssued_('${s.id}')" class="px-2.5 py-1.5 ${invIssued ? 'bg-amber-600 hover:bg-amber-700' : 'bg-[#8C7355] hover:bg-[#7A6246]'} text-white rounded-lg font-bold text-[11px]">${invIssued ? '標記未開立' : '標記已開立'}</button>
+              </div>
             </div>
 
             <div class="flex flex-wrap justify-between items-center pt-2 border-t border-brand-100 gap-2">

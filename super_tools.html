@@ -1579,30 +1579,64 @@
       const b = kitBuyers.find(x => x.id === id);
       if (!b) return;
       const inv = b.invoice_info || {};
-      const { value: num, isConfirmed } = await Swal.fire({
+      const { value: formValues, isConfirmed } = await Swal.fire({
         title: '輸入發票號碼',
-        html: '<div class="text-xs text-brand-600 mb-2">例：AA12345678（留空清除）</div>',
-        input: 'text',
-        inputValue: inv.invoice_number || '',
+        html: `
+          <div class="text-left text-xs space-y-2">
+            <div class="text-brand-600">例：AA12345678（留空清除）</div>
+            <input id="kit-inv-no" class="swal2-input" placeholder="發票號碼" value="${esc(inv.invoice_number || '')}" style="margin:0;text-transform:uppercase;font-family:monospace">
+            <label class="flex items-center gap-2 pt-1 cursor-pointer">
+              <input type="checkbox" id="kit-inv-notify" checked class="w-4 h-4">
+              <span>同步寄發票通知信給客人（${esc(b.email || '未填信箱')}）</span>
+            </label>
+            <div class="text-[10.5px] text-brand-400 leading-relaxed pt-1">
+              ※ 勾選後會寄一封含發票號碼 + 財政部查詢連結的通知信，像一般電商那樣。
+            </div>
+          </div>
+        `,
+        focusConfirm: false,
         showCancelButton: true,
         confirmButtonText: '儲存',
-        inputValidator: v => {
-          const t = String(v || '').trim().toUpperCase();
-          if (!t) return null;
-          if (!/^[A-Z]{2}\d{8}$/.test(t)) return '格式應為 2 碼英文 + 8 碼數字';
-          return null;
+        preConfirm: () => {
+          const num = String(document.getElementById('kit-inv-no').value || '').trim().toUpperCase();
+          const notify = document.getElementById('kit-inv-notify').checked;
+          if (num && !/^[A-Z]{2}\d{8}$/.test(num)) {
+            Swal.showValidationMessage('格式應為 2 碼英文 + 8 碼數字');
+            return false;
+          }
+          return { num, notify };
         }
       });
-      if (!isConfirmed) return;
-      const cleaned = String(num || '').trim().toUpperCase();
+      if (!isConfirmed || !formValues) return;
+      const cleaned = formValues.num;
       const nextInv = Object.assign({}, inv, {
         invoice_number: cleaned || null,
         issued_at: cleaned ? new Date().toISOString() : null
       });
       const r = await sbFetch_(`kit_buyers?id=eq.${id}`, 'PATCH', { invoice_info: nextInv }, { "Prefer": "return=minimal" });
       if (!r.ok) return Swal.fire('儲存失敗', 'HTTP ' + r.status, 'error');
+
+      // 開票後寄通知信給買家
+      if (cleaned && formValues.notify && b.email) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'sendInvoiceIssuedNotice',
+              buyerEmail: b.email,
+              buyerName: b.buyer_name || '',
+              orderRef: 'shopee_shorts_kit・' + (b.email || ''),
+              amount: Number(b.price || 399),
+              invoiceNo: cleaned,
+              issuedAt: nextInv.issued_at
+            })
+          });
+        } catch(e) {}
+      }
+
       loadKitData();
-      superToast_('發票號碼已儲存');
+      superToast_(cleaned && formValues.notify ? '發票號碼已儲存，通知信已寄出' : '發票號碼已儲存');
     }
 
     async function kitDelete(id) {
@@ -1788,7 +1822,7 @@
       if (!shopStores.some(s => s.store_id === shopCurrentStore)) shopStores.unshift({ store_id: shopCurrentStore, store_name: shopCurrentStore });
       document.getElementById("shop-store-select").innerHTML = shopStores.map(s => `<option value="${esc(s.store_id)}" ${s.store_id === shopCurrentStore ? "selected" : ""}>${esc(s.store_name || s.store_id)}（${esc(s.store_id)}）</option>`).join("");
 
-      const oRes = await shopGet(`shop_orders?store_id=eq.${encodeURIComponent(shopCurrentStore)}&select=order_id,customer_name,customer_phone,customer_email,items,grand_total,payment_status,order_status,payment_method,payuni_trade_no,invoice_no,created_at&order=created_at.desc&limit=300`);
+      const oRes = await shopGet(`shop_orders?store_id=eq.${encodeURIComponent(shopCurrentStore)}&select=order_id,customer_name,customer_phone,customer_email,items,grand_total,payment_status,order_status,payment_method,payuni_trade_no,invoice_no,invoice_type,carrier_type,carrier_num,buyer_ubn,buyer_title,created_at&order=created_at.desc&limit=300`);
       if (!oRes.ok) {
         shopOrders = [];
         err.innerText = `讀取商城訂單失敗（HTTP ${oRes.status}）。若是 401/403，代表資料表權限（RLS）不允許這個金鑰讀取訂單。`;
@@ -1890,38 +1924,151 @@
     }
 
     function renderShopFilters() {
-      const chips = [["all", "全部"], ["pending", "待付款"], ["paid", "已付款"], ["digital", "含微工具"]];
+      const chips = [["all", "全部"], ["pending", "待付款"], ["paid", "已付款"], ["digital", "含微工具"], ["invoice_todo", "待開發票"]];
       document.getElementById("shop-filter-chips").innerHTML = chips.map(([k, l]) =>
         `<button type="button" onclick="shopFilter='${k}';shopVisible=20;renderShopFilters();renderShopOrders()" class="px-3 py-1 rounded-full text-[11px] font-bold border ${shopFilter === k ? "bg-[#8C7355] text-white border-[#8C7355]" : "bg-white text-brand-800 border-brand-200"}">${l}</button>`).join("");
     }
+
+    // 商城訂單・發票載具摘要
+    function shopInvoiceCarrierText_(o) {
+      if (o.buyer_ubn) return `三聯統編 <b class="font-mono">${esc(o.buyer_ubn)}</b>（${esc(o.buyer_title || '未填抬頭')}）`;
+      if (o.carrier_num) return `手機載具 <b class="font-mono">${esc(o.carrier_num)}</b>`;
+      return 'Email 會員載具';
+    }
+
     function renderShopOrders() {
       const kw = (document.getElementById("shop-search-kw").value || "").trim().toLowerCase();
       let list = shopOrders.filter(o => {
         if (shopFilter === "pending" && shopIsPaid(o)) return false;
         if (shopFilter === "paid" && !shopIsPaid(o)) return false;
         if (shopFilter === "digital" && !shopOrderToolIds(o).length) return false;
+        if (shopFilter === "invoice_todo" && (!shopIsPaid(o) || o.invoice_no)) return false;
         if (!kw) return true;
-        return [o.order_id, o.customer_name, o.customer_phone, o.customer_email].join(" ").toLowerCase().includes(kw);
+        return [o.order_id, o.customer_name, o.customer_phone, o.customer_email, o.buyer_ubn, o.buyer_title, o.carrier_num, o.invoice_no].filter(Boolean).join(" ").toLowerCase().includes(kw);
       });
       const box = document.getElementById("shop-orders-list");
       if (!list.length) { box.innerHTML = '<div class="text-center py-6 text-brand-400">沒有符合的訂單</div>'; document.getElementById("shop-orders-more").innerHTML = ""; return; }
       box.innerHTML = list.slice(0, shopVisible).map(o => {
         const names = (Array.isArray(o.items) ? o.items : []).slice(0, 2).map(i => esc(i.prodName)).join("、") + ((o.items || []).length > 2 ? ` 等 ${(o.items || []).length} 項` : "");
         const paid = shopIsPaid(o);
-        return `<div class="p-3 rounded-2xl border border-brand-200 bg-brand-50/50 flex items-start justify-between gap-2">
-          <div class="min-w-0 space-y-0.5">
-            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-mono font-bold text-brand-900">${esc(o.order_id)}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${esc(o.payment_status || "")}</span>
-              <span class="text-[10px] text-brand-500">${esc(o.order_status || "")}</span></div>
-            <div class="text-brand-700">${esc(o.customer_name)}｜${esc(o.customer_phone)}｜<span class="font-mono">${esc(o.customer_email || "未填信箱")}</span></div>
-            <div class="text-[11px] text-brand-500 truncate">${names}</div>
-            <div class="text-[11px] flex flex-wrap gap-1.5 items-center">${superPayLine(o)} ${superTenantLine(o)}</div>
+        const invIssued = !!o.invoice_no;
+        const invBadge = invIssued
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">發票 ${esc(o.invoice_no)}</span>`
+          : (paid ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">待開立</span>` : `<span class="px-1.5 py-0.5 rounded bg-brand-100 text-brand-700 text-[10px] font-bold">未付款</span>`);
+        return `<div class="p-3 rounded-2xl border ${invIssued || !paid ? 'border-brand-200 bg-brand-50/50' : 'border-rose-200 bg-rose-50/40'} flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap"><span class="font-mono font-bold text-brand-900">${esc(o.order_id)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${esc(o.payment_status || "")}</span>
+                <span class="text-[10px] text-brand-500">${esc(o.order_status || "")}</span>
+                ${invBadge}
+              </div>
+              <div class="text-brand-700">${esc(o.customer_name)}｜${esc(o.customer_phone)}｜<span class="font-mono">${esc(o.customer_email || "未填信箱")}</span></div>
+              <div class="text-[11px] text-brand-500 truncate">${names}</div>
+              <div class="text-[11px] flex flex-wrap gap-1.5 items-center">${superPayLine(o)} ${superTenantLine(o)}</div>
+            </div>
+            <div class="text-right shrink-0"><div class="font-mono font-bold text-brand-700">${shopMoney(o.grand_total)}</div><div class="text-[10px] text-brand-400">${shopFmtDate(o.created_at)}</div></div>
           </div>
-          <div class="text-right shrink-0"><div class="font-mono font-bold text-brand-700">${shopMoney(o.grand_total)}</div><div class="text-[10px] text-brand-400">${shopFmtDate(o.created_at)}</div></div>
+          ${paid ? `
+            <div class="pt-2 border-t border-brand-100 flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-[11px] text-brand-700 min-w-0">
+                <span class="font-bold text-brand-500">發票載具：</span>${shopInvoiceCarrierText_(o)}
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" onclick="shopEditInvoice(${jsq_(o.order_id)})" class="px-2.5 py-1 bg-white border border-brand-200 text-brand-700 rounded-lg font-bold text-[10.5px]">${invIssued ? '改發票號碼' : '填發票號碼'}</button>
+                ${invIssued ? `<button type="button" onclick="shopClearInvoice(${jsq_(o.order_id)})" class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg font-bold text-[10.5px]">撤銷</button>` : ''}
+              </div>
+            </div>
+          ` : ''}
         </div>`;
       }).join("");
       document.getElementById("shop-orders-more").innerHTML = list.length > shopVisible
         ? `<button type="button" onclick="shopVisible+=20;renderShopOrders()" class="px-4 py-1.5 bg-white border border-brand-200 rounded-xl font-bold text-brand-800">再顯示 20 筆（共 ${list.length}）</button>` : "";
+    }
+
+    // 填寫或修改發票號碼（可同步寄通知信給客人）
+    async function shopEditInvoice(orderId) {
+      const o = shopOrders.find(x => x.order_id === orderId); if (!o) return;
+      const { value: formValues, isConfirmed } = await Swal.fire({
+        title: `填寫發票號碼`,
+        html: `
+          <div class="text-left text-xs space-y-2">
+            <div>訂單：<b class="font-mono">${esc(o.order_id)}</b>｜${shopMoney(o.grand_total)}</div>
+            <div>買家：${esc(o.customer_name)}｜<span class="font-mono">${esc(o.customer_email || '未填信箱')}</span></div>
+            <div>載具：${shopInvoiceCarrierText_(o)}</div>
+            <input id="shop-inv-no" class="swal2-input" placeholder="AA12345678（2 英文 + 8 數字）" value="${esc(o.invoice_no || '')}" style="margin:6px 0 0;text-transform:uppercase;font-family:monospace">
+            <label class="flex items-center gap-2 pt-1 cursor-pointer">
+              <input type="checkbox" id="shop-inv-notify" ${o.customer_email ? 'checked' : 'disabled'} class="w-4 h-4">
+              <span>同步寄發票通知信給客人${o.customer_email ? '' : '（無信箱，無法寄）'}</span>
+            </label>
+            <div class="text-[10.5px] text-brand-400 leading-relaxed pt-1">
+              ※ 勾選後會寄一封含發票號碼 + 財政部查詢連結的通知信，像一般電商做法。
+            </div>
+          </div>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: '儲存',
+        preConfirm: () => {
+          const num = String(document.getElementById('shop-inv-no').value || '').trim().toUpperCase();
+          const notifyBox = document.getElementById('shop-inv-notify');
+          const notify = notifyBox && !notifyBox.disabled && notifyBox.checked;
+          if (num && !/^[A-Z]{2}\d{8}$/.test(num)) {
+            Swal.showValidationMessage('格式應為 2 碼英文 + 8 碼數字');
+            return false;
+          }
+          return { num, notify };
+        }
+      });
+      if (!isConfirmed || !formValues) return;
+      const cleaned = formValues.num;
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/shop_orders?order_id=eq.${encodeURIComponent(orderId)}`, {
+        method: 'PATCH',
+        headers: shopHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+        body: JSON.stringify({ invoice_no: cleaned || null })
+      });
+      if (!r.ok) return Swal.fire('儲存失敗', `HTTP ${r.status}`, 'error');
+      o.invoice_no = cleaned || null;
+
+      // 寄開票通知信給客人
+      if (cleaned && formValues.notify && o.customer_email) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'sendInvoiceIssuedNotice',
+              buyerEmail: o.customer_email,
+              buyerName: o.customer_name || '',
+              orderRef: o.order_id,
+              amount: Number(o.grand_total || 0),
+              invoiceNo: cleaned,
+              issuedAt: new Date().toISOString(),
+              carrierSummary: o.buyer_ubn ? ('統編 ' + o.buyer_ubn + '（' + (o.buyer_title || '') + '）')
+                            : o.carrier_num ? ('手機載具 ' + o.carrier_num)
+                            : 'Email 會員載具'
+            })
+          });
+        } catch(e) {}
+      }
+
+      renderShopOrders();
+      Swal.fire({ icon: 'success', title: cleaned && formValues.notify ? '已記錄並寄出通知' : (cleaned ? '已記錄' : '已清除'), timer: 1400, showConfirmButton: false });
+    }
+
+    // 撤銷發票開立紀錄
+    async function shopClearInvoice(orderId) {
+      const o = shopOrders.find(x => x.order_id === orderId); if (!o) return;
+      const ok = await Swal.fire({ icon: 'warning', title: '撤銷此筆發票紀錄？', text: `訂單 ${orderId} 將標為未開立發票`, showCancelButton: true, confirmButtonText: '撤銷' });
+      if (!ok.isConfirmed) return;
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/shop_orders?order_id=eq.${encodeURIComponent(orderId)}`, {
+        method: 'PATCH',
+        headers: shopHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+        body: JSON.stringify({ invoice_no: null })
+      });
+      if (!r.ok) return Swal.fire('撤銷失敗', `HTTP ${r.status}`, 'error');
+      o.invoice_no = null;
+      renderShopOrders();
     }
 
     // ====================== 商城用戶（訂閱店家）======================

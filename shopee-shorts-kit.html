@@ -575,11 +575,19 @@
   }
   .success-box{
     display:none;background:var(--paper);border:1px solid var(--tan-light);
-    padding:20px;border-radius:14px;text-align:center;
+    padding:22px;border-radius:14px;text-align:center;
   }
   .success-box.show{display:block}
   .success-box h4{margin:0 0 6px;color:var(--ink);font-size:16px}
-  .success-box p{margin:0;font-size:13px;color:var(--ink-2)}
+  .success-box p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.8;}
+  .payment-link-fallback{
+    display:inline-block;margin-top:16px;padding:14px 28px;
+    background:var(--ink);color:var(--cream);text-decoration:none;
+    border-radius:12px;font-weight:700;font-size:14px;letter-spacing:.05em;
+    box-shadow:0 8px 20px rgba(61,46,30,.3);
+    transition:transform .15s;-webkit-tap-highlight-color:transparent;
+  }
+  .payment-link-fallback:active{transform:scale(.97);}
 
   /* Heads up */
   .heads-up{
@@ -723,8 +731,8 @@
 
     <h1 class="reveal">
       蝦皮短影音技能包<br>
-      <span class="accent-word">不會剪輯</span><br>
-      也能一天上架好幾支
+      <span class="accent-word">不會剪輯</span>也能<br>
+      一天上架好幾支
     </h1>
 
     <!-- Interactive phone mockup with YouTube Short -->
@@ -743,8 +751,8 @@
     <a href="https://youtu.be/EkRflBzSZO0" target="_blank" rel="noopener" class="phone-hint" id="phoneHint">實機剪輯示範 · 開啟 YouTube Short →</a>
 
     <p class="hook reveal">
-      <strong>實拍產品</strong>丟進去 <span class="flow">→</span> Muse 配字幕、音效、文案<br>
-      成品一整批回來　你只負責找產品跟上傳
+      <strong>實拍產品</strong>丟進去，Muse 自動配字幕、音效、文案；<br>
+      成品一整批回來，你只負責找產品與上傳。
     </p>
 
     <div class="stat-strip reveal">
@@ -774,18 +782,25 @@
 <!-- Summary / Clarify -->
 <section class="summary-section-wrap">
   <div class="container">
+    <div class="clarify-list reveal" style="margin-bottom:28px">
+      <div class="clarify-row" style="background:var(--cream);border-left:3px solid var(--tan);">
+        <span class="clarify-mark">!</span>
+        <div><strong>先說清楚，這包要付費的</strong><br>這不是 AI 人像生成，是要自己拍產品正反面各三秒；素材丟進 Muse，字幕、剪輯、文案一整批出來。</div>
+      </div>
+    </div>
+
     <div class="clarify-list reveal">
       <div class="clarify-row">
         <span class="clarify-mark">✦</span>
-        <div>先講清楚：這不是 AI 生成人像介紹商品的影音</div>
+        <div>不用自己剪 15 秒影片</div>
       </div>
       <div class="clarify-row">
         <span class="clarify-mark">✦</span>
-        <div>你自己實拍產品，Muse 幫你剪輯、上字幕、寫文案</div>
+        <div>不用想文案，不用剪輯上字幕</div>
       </div>
       <div class="clarify-row">
         <span class="clarify-mark">✦</span>
-        <div>目前試做階段 0 消耗生成額度（因為不用生成新畫面），但來回對話仍會消耗額度</div>
+        <div>目前產片不消耗生成額度</div>
       </div>
     </div>
 
@@ -793,29 +808,30 @@
       <div class="summary-block">
         <div class="summary-block-head">你卡住的是不是這些</div>
         <ul>
-          <li>文案想半天，字幕調半天</li>
-          <li>剪完一支就累了</li>
           <li>想做蝦皮分潤，卻卡在產片</li>
+          <li>文案想半天，字幕調半天</li>
+          <li>剪完一支就累了，一天上不了幾支</li>
+          <li>自己問 AI，每次都要重新交代，成品還不穩定</li>
         </ul>
       </div>
 
       <div class="summary-block">
-        <div class="summary-block-head">這套技能包幫你省下</div>
+        <div class="summary-block-head">為什麼不自己問 Muse 就好</div>
+        <ul>
+          <li>技能包就像你 Muse 的課本</li>
+          <li>它看課本習得知識，才能協助你</li>
+          <li>沒課本，它每次都要你重新教，還會亂猜</li>
+          <li><strong>你買的是我試錯完的設定，不是一段自己也要調半天的指令</strong></li>
+        </ul>
+      </div>
+
+      <div class="summary-block">
+        <div class="summary-block-head">這包幫你省下的</div>
         <ul>
           <li><strong>剪輯的力氣：</strong>素材丟進去，成品回來</li>
-          <li><strong>上字幕的力氣：</strong>字體、顏色、位置都設定好</li>
-          <li><strong>寫文案的力氣：</strong>上片文案一整批給你</li>
-          <li>你只要負責找產品、實拍、上傳</li>
-        </ul>
-      </div>
-
-      <div class="summary-block">
-        <div class="summary-block-head">內容包含</div>
-        <ul>
-          <li>完整設定步驟（下載、兌換、建聊天室）</li>
-          <li>拍素材與上架蝦皮流程</li>
-          <li>常見問題與卡關解法</li>
-          <li>後續調整講法範例</li>
+          <li><strong>上字幕的力氣：</strong>都設定好，不擋畫面</li>
+          <li><strong>寫文案的力氣：</strong>每支依產品情境寫，不模板化</li>
+          <li>你只要找產品、實拍、上傳</li>
         </ul>
       </div>
 
@@ -830,7 +846,7 @@
     </div>
 
     <div class="fine-notes reveal">
-      <p>※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，來回對話仍會消耗額度</p>
+      <p>※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度</p>
       <p>※ 非蝦皮與 Muse 官方產品，不保證流量、訂單與收入</p>
     </div>
   </div>
@@ -859,8 +875,8 @@
     <div class="divider-text reveal"><span>中間那些最花時間的</span></div>
 
     <div class="feature-list reveal">
-      <p><strong>分鏡、字幕、文案、配樂音效</strong><br>技能包都先幫你設定好了<br>貼上就能開始</p>
-      <p class="dim">買完把技能包貼到你的 Muse 新對話<br>照它回的步驟傳素材就好</p>
+      <p><strong>這些坑我都先踩過、試錯調好了</strong></p>
+      <p class="dim">你買的是我試錯完的設定，不是一段自己也要調半天的指令。<br>後續你希望它做什麼再跟它說，它就會更進步。<br>小更新免費，平台規則變了我跟著改。</p>
     </div>
   </div>
 </section>
@@ -969,15 +985,16 @@
     </div>
     <div class="get-box reveal">
       <ul>
-        <li><span class="check">✓</span>蝦皮短影音技能包一份</li>
+        <li><span class="check">✓</span>蝦皮短影音技能包一份（買家 PDF，操作教學都在裡面）</li>
         <li><span class="check">✓</span>貼上 Muse 就能用的完整設定</li>
-        <li><span class="check">✓</span>後續調整的講法範例</li>
+        <li><span class="check">✓</span>常見問題與卡關解法，自助照著做就能開始</li>
+        <li><span class="check">✓</span>後續更新版：同一個雲端連結就是新版，小更新免費</li>
       </ul>
       <div class="get-note">
         付款完成後自動寄到你的信箱<br>
         信件標題：<strong>【希貝兒設計所】你的蝦皮短影音技能包</strong><br>
-        沒收到先看垃圾郵件匣<br>
-        再找不到私訊我補寄
+        沒收到先看垃圾郵件匣與促銷內容分類<br>
+        搜尋信件標題就能找到
       </div>
     </div>
   </div>
@@ -992,27 +1009,23 @@
     <div class="faq reveal">
       <details>
         <summary>需要會剪輯嗎？</summary>
-        <div class="faq-body">不用。你負責找產品跟上傳就好。</div>
+        <div class="faq-body">不用。你負責找產品、實拍、上傳就好。</div>
       </details>
       <details>
         <summary>會消耗額度嗎？</summary>
-        <div class="faq-body">目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，來回對話仍會消耗額度。之後若平台改規則會在頁面更新。</div>
-      </details>
-      <details>
-        <summary>字體、顏色、位置能改嗎？</summary>
-        <div class="faq-body">可以。用講的調整就好，不用自己改設定。</div>
+        <div class="faq-body">目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度。</div>
       </details>
       <details>
         <summary>文案會每支都一樣嗎？</summary>
-        <div class="faq-body">不會。開頭會輪替，每支依產品跟情境寫。你也可以叫它換一種開頭重寫。</div>
+        <div class="faq-body">不會，每支依產品跟情境寫，成品先給你確認。</div>
       </details>
       <details>
-        <summary>可以拿去轉賣或分享給朋友嗎？</summary>
-        <div class="faq-body">不行。這份是買給你自己用的，一人一份，不要轉傳轉賣或公開分享。朋友需要請他自己買一份，這樣我才有辦法繼續更新維護。</div>
+        <summary>可以轉賣或分享給朋友嗎？</summary>
+        <div class="faq-body">不行，一人一份，請勿轉傳轉賣。朋友需要請他自己買一份，這樣我才有辦法繼續更新維護。</div>
       </details>
       <details>
         <summary>之後有更新版怎麼辦？</summary>
-        <div class="faq-body">小更新免費補給你。我會用你購買的聯絡方式通知。大改版會另外公告，老買家有優惠價。</div>
+        <div class="faq-body">小更新免費，信件通知，下載同一個連結就是新版，更新操作寫在技能包裡。</div>
       </details>
     </div>
   </div>
@@ -1030,31 +1043,29 @@
       <p class="price-meta">買斷使用　不是訂閱</p>
 
       <form class="buy-form" id="buyForm" novalidate>
-        <label for="email">填入你的信箱　付款完成後自動寄送技能包</label>
-        <input type="email" id="email" name="email" placeholder="your@email.com" required autocomplete="email">
-        <p class="form-hint">僅用於寄送技能包與未來的版本更新通知<br>不會用於其他用途、不會轉給第三方</p>
+        <label for="buyerName">您的姓名 <span style="color:#E8604C">*</span>（統一金流發票開立必填）</label>
+        <input type="text" id="buyerName" name="buyer_name" placeholder="請填實際姓名" required autocomplete="name" style="margin-bottom:14px;width:100%;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font-size:16px;color:var(--ink);font-family:inherit;">
 
-        <div class="invoice-block">
-          <div class="invoice-head">發票資訊<span class="tag">僅開立電子發票</span></div>
-          <label for="mobileBarcode" class="sub-label">手機條碼載具（選填）</label>
-          <input type="text" id="mobileBarcode" name="mobile_barcode" placeholder="/XXXXXXX　斜線 + 7 碼" maxlength="8" autocomplete="off" style="text-transform:uppercase">
-          <label for="companyTaxId" class="sub-label">統一編號（選填，開立公司三聯式發票）</label>
-          <input type="text" id="companyTaxId" name="company_tax_id" placeholder="8 碼統一編號" maxlength="8" autocomplete="off" inputmode="numeric">
-          <input type="text" id="companyTitle" name="company_title" placeholder="公司抬頭（填統編時必填）" autocomplete="off" style="margin-top:8px">
-          <p class="form-hint" style="margin-top:10px">未填載具與統編 → 發票將存入你的 email 會員載具<br>依規定開立電子發票　統編一經開立無法修改</p>
+        <label for="email">電子信箱 <span style="color:#E8604C">*</span>（付款完成後自動寄送技能包）</label>
+        <input type="email" id="email" name="email" placeholder="your@email.com" required autocomplete="email">
+        <p class="form-hint">僅用於寄送技能包與未來的版本更新通知，不會用於其他用途，也不會轉給第三方。</p>
+
+        <div style="margin-top:16px;padding:14px 16px;background:var(--cream-2);border-radius:12px;border:1px solid var(--line);font-size:12px;color:var(--ink-2);line-height:1.75;">
+          <b style="color:var(--ink)">電子發票說明</b>　進入付款頁後，PayUni 會請你填寫發票載具或統編，依規定合法開立電子發票，寄至你上面填的信箱。
         </div>
 
         <button type="submit" class="buy-btn" id="buyBtn">前往付款 NT$399</button>
         <p class="buy-note">
-          數位商品寄出後不退費　買之前先確認你有在用 Muse<br>
-          技能包裡有完整步驟和常見問題　照著做就好<br>
-          數位產品合法開立發票　發票將寄送至同一信箱
+          數位商品寄出後不退費，買之前先確認你有在用 Muse。<br>
+          技能包裡有完整步驟和常見問題，照著做就好。<br>
+          一人一份，請勿轉傳轉賣。
         </p>
       </form>
 
       <div class="success-box" id="successBox">
         <h4>信箱已登記 ✓</h4>
-        <p>正在開啟付款頁面…<br>付款完成後技能包會寄到 <strong id="emailEcho"></strong></p>
+        <p>付款完成後，技能包會寄到 <strong id="emailEcho"></strong></p>
+        <a href="https://api.payuni.com.tw/api/uop/receive_info/2/1/U072882813/RrI4wqXL3g4mt7dMdk2gK" target="_blank" rel="noopener" class="payment-link-fallback">點此前往 PayUni 付款 NT$399 →</a>
       </div>
     </div>
 
@@ -1092,10 +1103,12 @@
 </a>
 
 <script>
-  // === 填這兩個常數即可串接 ===
-  const SUPER_TOOLS_ENDPOINT = 'https://your-super-tools-endpoint.example/orders'; // 總管接收 POST 的網址
-  const PAYMENT_URL = 'https://payment.example.com/your-link';                       // 金流付款連結（固定 399）
-  const PRODUCT_ID = 'shopee-shorts-kit';
+  // === Supabase / GAS / PayUni ===
+  const SUPABASE_URL = "https://tzqpfnrpnfzzubofoqlt.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6cXBmbnJwbmZ6enVib2ZvcWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODQ5ODYsImV4cCI6MjEwODE2MDk4Nn0.B-ub7DCpzF3b2gjpTrM9jdW0SLOqRPillZTmoXPuNgk";
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycby44GCzrpN8ZpGSTNcVkI3IFMbyO7XhyE_Bf-cKMCTzDBbfYxDVaFD-pVcyc0vTykI-/exec";
+  const PAYMENT_URL = "https://api.payuni.com.tw/api/uop/receive_info/2/1/U072882813/RrI4wqXL3g4mt7dMdk2gK";
+  const PRODUCT_SLUG = "shopee_shorts_kit";
   const PRICE = 399;
 
   // Scroll reveal
@@ -1162,65 +1175,77 @@
 
   form.addEventListener('submit', async (e)=>{
     e.preventDefault();
+    const buyerName = document.getElementById('buyerName').value.trim();
     const email = document.getElementById('email').value.trim();
+    if(!buyerName){
+      alert('請填寫姓名（統一金流發票開立必填）');
+      return;
+    }
     if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
       alert('請填寫正確的信箱格式');
       return;
     }
-    const mobileBarcode = document.getElementById('mobileBarcode').value.trim().toUpperCase();
-    const companyTaxId  = document.getElementById('companyTaxId').value.trim();
-    const companyTitle  = document.getElementById('companyTitle').value.trim();
-
-    if(mobileBarcode && !/^\/[0-9A-Z\.\-\+]{7}$/.test(mobileBarcode)){
-      alert('手機條碼格式為「/」加 7 碼（數字、大寫英文、. - +）');
-      return;
-    }
-    if(companyTaxId && !/^\d{8}$/.test(companyTaxId)){
-      alert('統一編號為 8 碼數字');
-      return;
-    }
-    if(companyTaxId && !companyTitle){
-      alert('填寫統編時，公司抬頭為必填');
-      return;
-    }
-
     btn.disabled = true;
     btn.textContent = '處理中…';
 
-    let invoiceType = 'email_carrier';
-    if(companyTaxId) invoiceType = 'company';
-    else if(mobileBarcode) invoiceType = 'mobile_barcode';
+    const orderedAt = new Date().toISOString();
 
-    const payload = {
-      email,
-      product: PRODUCT_ID,
-      price: PRICE,
-      ordered_at: new Date().toISOString(),
-      source: 'landing_page',
-      invoice:{
-        type: invoiceType,
-        mobile_barcode: mobileBarcode || null,
-        company_tax_id: companyTaxId || null,
-        company_title: companyTitle || null
-      }
-    };
-
-    try{
-      // 記錄到 super_tools 總管（信箱 + 下單時間）
-      await fetch(SUPER_TOOLS_ENDPOINT, {
+    // 1. 寫入 Supabase kit_buyers（await 以便偵錯，寫不進去就不要進付款）
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/kit_buyers`, {
         method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify(payload),
-        mode:'cors'
-      }).catch(()=>{ /* 即使 super_tools 失敗也讓買家能付款 */ });
-    } finally {
-      // 顯示成功 + 導向金流
-      form.style.display='none';
-      successBox.classList.add('show');
-      emailEcho.textContent = email;
-      setTimeout(()=>{
-        window.location.href = PAYMENT_URL + (PAYMENT_URL.includes('?')?'&':'?') + 'email=' + encodeURIComponent(email);
-      }, 1200);
+        headers:{
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type':'application/json',
+          'Prefer':'return=minimal'
+        },
+        body: JSON.stringify({
+          product_slug: PRODUCT_SLUG,
+          email,
+          buyer_name: buyerName,
+          price: PRICE,
+          ordered_at: orderedAt,
+          source: 'landing_page'
+        })
+      });
+      if (!r.ok) {
+        const errText = await r.text();
+        console.error('Supabase insert failed:', r.status, errText);
+        alert('訂單登記失敗 (HTTP ' + r.status + ')。\n請透過官方 LINE @480kqjoj 聯繫我們。');
+        btn.disabled = false;
+        btn.textContent = '前往付款 NT$399';
+        return;
+      }
+    } catch(err) {
+      console.error('Supabase insert error:', err);
+      alert('網路連線異常，請稍後重試。');
+      btn.disabled = false;
+      btn.textContent = '前往付款 NT$399';
+      return;
+    }
+
+    // 2. 背景通知：賣家收新訂單信 + 買家收下單確認信
+    fetch(GAS_API_URL, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({
+        action: 'sendKitOrderNotice',
+        buyerEmail: email,
+        buyerName: buyerName,
+        price: PRICE,
+        orderedAt
+      })
+    }).catch(()=>{});
+
+    // 3. 立即彈出 PayUni 付款新分頁（保留 user gesture）
+    form.style.display='none';
+    successBox.classList.add('show');
+    emailEcho.textContent = email;
+    const paymentWin = window.open(PAYMENT_URL, '_blank', 'noopener');
+    if (!paymentWin) {
+      // 彈出被擋 → 對話框導向（user gesture 尚未過期）
+      try { window.location.href = PAYMENT_URL; } catch(e) {}
     }
   });
 </script>

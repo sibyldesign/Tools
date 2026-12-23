@@ -314,14 +314,26 @@
       </div>
     </div>
 
-    <!-- [分頁 7] 蝦皮技能包：版本管理 + 買家名冊 + 發信 -->
+    <!-- [分頁 7] 工具書：工具書選擇 + 版本管理 + 買家名冊 + 發信 -->
     <div id="page-kits" class="super-panel space-y-4 hidden">
+
+      <!-- 工具書選擇器（分類 chips + 工具書 chips） -->
+      <div class="bg-white p-4 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
+        <div class="flex items-center justify-between pb-2 border-b border-brand-100">
+          <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-book text-[#8C7355]"></i> 選擇工具書
+          </span>
+          <span class="text-[10px] text-brand-400" id="toolbook-now">—</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="toolbook-cat-chips"></div>
+        <div class="flex flex-wrap gap-1.5" id="toolbook-slug-chips"></div>
+      </div>
 
       <!-- 版本管理 -->
       <div class="bg-white p-5 rounded-3xl border border-brand-200 shadow-sm space-y-3 text-xs">
         <div class="flex items-center justify-between pb-2 border-b border-brand-100">
           <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5">
-            <i class="fa-solid fa-film text-[#8C7355]"></i> 蝦皮短影音技能包・版本管理
+            <i class="fa-solid fa-code-branch text-[#8C7355]"></i> <span id="toolbook-header-name">工具書</span>・版本管理
           </span>
           <button type="button" onclick="loadKitData()" class="p-1.5 text-brand-500 hover:bg-brand-50 rounded-lg transition" title="重新整理"><i class="fa-solid fa-rotate-right text-xs"></i></button>
         </div>
@@ -331,7 +343,7 @@
             <input type="text" id="kit-version" class="w-full p-2.5 bg-brand-50 rounded-xl border border-brand-200 text-xs font-mono font-bold outline-none focus:border-[#8C7355]" placeholder="v1.0">
           </div>
           <div>
-            <label class="block font-bold text-brand-900 mb-1">下載連結（Google Drive）</label>
+            <label class="block font-bold text-brand-900 mb-1">下載連結（Google Drive）<span class="text-rose-600">＊付款後自動寄這條</span></label>
             <input type="url" id="kit-download-url" class="w-full p-2.5 bg-brand-50 rounded-xl border border-brand-200 text-xs font-mono outline-none focus:border-[#8C7355]" placeholder="https://drive.google.com/...">
           </div>
           <div class="sm:col-span-2">
@@ -349,13 +361,13 @@
         <div class="flex items-center justify-between pb-2 border-b border-brand-100 gap-2">
           <div>
             <span class="font-bold text-brand-900 text-sm flex items-center gap-1.5"><i class="fa-solid fa-users text-[#8C7355]"></i> 買家名冊</span>
-            <p class="text-[10px] text-brand-400 mt-0.5">下單自動列入；PayUni 付款後請勾選「已付款」</p>
+            <p class="text-[10px] text-brand-400 mt-0.5">下單自動列入；付款後系統自動改成已付款、填好 UNI序號、寄出下載連結。「手動核對」只給舊固定連結的訂單用</p>
           </div>
           <span class="font-mono text-emerald-700 font-bold" id="kit-buyers-badge">共 0 位</span>
         </div>
         <div class="flex flex-wrap gap-1.5" id="kit-filter-chips"></div>
         <div class="relative w-full">
-          <input type="text" id="kit-search-kw" oninput="renderKitBuyers()" placeholder="搜尋信箱..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-brand-200 bg-brand-50/50 outline-none">
+          <input type="text" id="kit-search-kw" oninput="renderKitBuyers()" placeholder="搜尋信箱 / 姓名 / UNI序號 / 訂單編號..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-brand-200 bg-brand-50/50 outline-none">
           <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-brand-400 text-xs"></i>
         </div>
         <div id="kit-buyers-list" class="space-y-2"></div>
@@ -415,7 +427,7 @@
           <i class="fa-solid fa-users-gear text-base"></i><span class="text-[10px] mt-1">商城用戶</span>
         </button>
         <button class="super-nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-brand-400 font-medium" onclick="switchSuperTab('page-kits', this)">
-          <i class="fa-solid fa-film text-base"></i><span class="text-[10px] mt-1">技能包</span>
+          <i class="fa-solid fa-book text-base"></i><span class="text-[10px] mt-1">工具書</span>
         </button>
       </nav>
     </div>
@@ -623,7 +635,7 @@
       if (pageId === 'page-feedbacks') loadToolFeedbacks();
       if (pageId === 'page-shop') loadShopConsole();
       if (pageId === 'page-tenants') loadTenants();
-      if (pageId === 'page-kits') loadKitData();
+      if (pageId === 'page-kits') { renderToolbookSelector(); loadKitData(); }
     }
 
     let cardPinMap = {};
@@ -1452,23 +1464,88 @@
       document.getElementById('disp-gen-key').innerText = key;
     }
 
-    // ====================== 蝦皮短影音技能包 ======================
-    const KIT_SLUG = 'shopee_shorts_kit';
+    // ====================== 工具書系列 (Sibyl × Muse) ======================
+    // ★ slug 一律沿用蝦皮頁現有格式：底線 + _kit 結尾
+    const TOOLBOOK_LIST = [
+      { slug:'shopee_shorts_kit',   name:'蝦皮短影音',       cat:'REVENUE', tier:399, sold:true  },
+      { slug:'reels_viral_kit',     name:'Reels 爆款剪輯',    cat:'REVENUE', tier:499, sold:false },
+      { slug:'threads_demand_kit',  name:'Threads 需求撈文',  cat:'REVENUE', tier:399, sold:false },
+      { slug:'threads_copy_kit',    name:'Threads 帶貨文案',  cat:'REVENUE', tier:399, sold:false },
+      { slug:'muse_files_kit',      name:'Muse 檔案總覽',     cat:'MUSE',    tier:299, sold:false },
+      { slug:'muse_rules_kit',      name:'Muse 規則記憶',     cat:'MUSE',    tier:399, sold:false },
+      { slug:'muse_subs_kit',       name:'Muse 副聊天室分工', cat:'MUSE',    tier:299, sold:false },
+      { slug:'daily_scrape_kit',    name:'每日撈取自動化',    cat:'SOLO',    tier:499, sold:false },
+      { slug:'cs_reply_kit',        name:'客服回覆',         cat:'SOLO',    tier:399, sold:false },
+      { slug:'solo_dashboard_kit',  name:'一人公司總管',      cat:'SOLO',    tier:599, sold:false },
+      { slug:'mom_life_kit',        name:'媽媽日常',         cat:'LIFE',    tier:299, sold:false },
+      { slug:'travel_plan_kit',     name:'旅遊規劃',         cat:'LIFE',    tier:399, sold:false }
+    ];
+    const TOOLBOOK_CAT_LABELS = { ALL:'全部', REVENUE:'分潤賺錢', MUSE:'Muse 用法', SOLO:'一人公司', LIFE:'生活' };
+
+    // 當前選取（可切換）；蝦皮為預設
+    let currentToolSlug = 'shopee_shorts_kit';
+    let currentCat = 'ALL';
+    function KIT_SLUG(){ return currentToolSlug; }  // 兼容舊程式的函式呼叫
+    function currentToolbook(){ return TOOLBOOK_LIST.find(t => t.slug === currentToolSlug) || TOOLBOOK_LIST[0]; }
+
     let kitProduct = { current_version: 'v1.0', download_url: '', changelog: '' };
     let kitBuyers = [];
     let kitFilter = 'paid';
     let kitSelectedIds = new Set();
 
+    function renderToolbookSelector(){
+      const cats = ['ALL','REVENUE','MUSE','SOLO','LIFE'];
+      const catEl = document.getElementById('toolbook-cat-chips');
+      if (catEl) {
+        catEl.innerHTML = cats.map(c => {
+          const active = currentCat === c;
+          return `<button type="button" onclick="selectToolbookCat('${c}')" class="px-3 py-1 rounded-full text-[11px] font-bold border ${active ? 'bg-[#8C7355] text-white border-[#8C7355]' : 'bg-white text-brand-800 border-brand-200'}">${TOOLBOOK_CAT_LABELS[c]}</button>`;
+        }).join('');
+      }
+      const slugEl = document.getElementById('toolbook-slug-chips');
+      if (slugEl) {
+        const list = currentCat === 'ALL' ? TOOLBOOK_LIST : TOOLBOOK_LIST.filter(t => t.cat === currentCat);
+        slugEl.innerHTML = list.map(t => {
+          const active = currentToolSlug === t.slug;
+          const base = active
+            ? 'bg-brand-900 text-white border-brand-900'
+            : (t.sold ? 'bg-white text-brand-800 border-brand-200 hover:bg-brand-50' : 'bg-brand-50 text-brand-400 border-brand-100');
+          const soonTag = t.sold ? '' : ' <span class="text-[9px] opacity-70">尚未開放</span>';
+          return `<button type="button" onclick="selectToolbook('${t.slug}')" class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition ${base}">${t.name} <span class="opacity-70 font-mono">NT$${t.tier}</span>${soonTag}</button>`;
+        }).join('');
+      }
+      const now = currentToolbook();
+      const nowEl = document.getElementById('toolbook-now');
+      if (nowEl) nowEl.innerText = `當前：${now.name} · ${TOOLBOOK_CAT_LABELS[now.cat]} · NT$${now.tier}`;
+      const headerName = document.getElementById('toolbook-header-name');
+      if (headerName) headerName.innerText = now.name + '工具書';
+    }
+
+    function selectToolbookCat(cat){
+      currentCat = cat;
+      renderToolbookSelector();
+    }
+
+    function selectToolbook(slug){
+      if (!TOOLBOOK_LIST.find(t => t.slug === slug)) return;
+      currentToolSlug = slug;
+      kitSelectedIds = new Set();
+      renderToolbookSelector();
+      loadKitData();
+    }
+
     async function loadKitData() {
       if (!isMasterAuthenticated) return;
-      const p = await sbFetch_(`kit_products?kit_slug=eq.${encodeURIComponent(KIT_SLUG)}&select=*`, 'GET');
+      const p = await sbFetch_(`kit_products?kit_slug=eq.${encodeURIComponent(currentToolSlug)}&select=*`, 'GET');
+      kitProduct = { current_version: '', download_url: '', changelog: '' };
+      ['kit-version','kit-download-url','kit-changelog'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       if (p.ok && p.data && p.data[0]) {
         kitProduct = p.data[0];
         const vEl = document.getElementById('kit-version'); if (vEl) vEl.value = kitProduct.current_version || '';
         const uEl = document.getElementById('kit-download-url'); if (uEl) uEl.value = kitProduct.download_url || '';
         const cEl = document.getElementById('kit-changelog'); if (cEl) cEl.value = kitProduct.changelog || '';
       }
-      const b = await sbFetch_(`kit_buyers?product_slug=eq.${encodeURIComponent(KIT_SLUG)}&order=ordered_at.desc&limit=500`, 'GET');
+      const b = await sbFetch_(`kit_buyers?product_slug=eq.${encodeURIComponent(currentToolSlug)}&order=ordered_at.desc&limit=500`, 'GET');
       if (b.ok && Array.isArray(b.data)) kitBuyers = b.data;
       renderKitFilterChips();
       renderKitBuyers();
@@ -1495,7 +1572,9 @@
         if (kitFilter === 'pending' && b.payment_status !== 'pending') return false;
         if (kitFilter === 'unnotified' && (b.payment_status !== 'paid' || b.version_delivered === kitProduct.current_version)) return false;
         if (!kw) return true;
-        return (b.email || '').toLowerCase().includes(kw);
+        const inv = b.invoice_info || {};
+        return [b.email, b.buyer_name, inv.payuni_uni, inv.payuni_order_no]
+          .some(v => String(v || '').toLowerCase().includes(kw));
       });
     }
 
@@ -1533,12 +1612,19 @@
                   ${isPaid ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold ${notified ? 'bg-sky-100 text-sky-800' : 'bg-rose-100 text-rose-800'}">${notified ? '已收 ' + esc(kitProduct.current_version) : '未收最新版'}</span>` : ''}
                 </div>
                 <div class="text-[11px] text-brand-500">下單 ${esc((b.ordered_at || '').replace('T', ' ').substring(0, 16))}${b.paid_at ? ' ｜ 付款 ' + esc(b.paid_at.replace('T', ' ').substring(0, 16)) : ''}</div>
+                <div class="text-[11px] text-brand-700 flex flex-wrap gap-x-3 gap-y-0.5">
+                  <span>PayUni UNI序號：<b class="font-mono ${inv.payuni_uni ? 'text-brand-900' : 'text-amber-600'}">${esc(inv.payuni_uni || '未填')}</b></span>
+                  <span>訂單編號：<b class="font-mono ${inv.payuni_order_no ? 'text-brand-900' : 'text-amber-600'}">${esc(inv.payuni_order_no || '未填')}</b></span>
+                  <span>金額：<b>NT$${esc(String(b.price || currentToolbook().tier))}</b>${inv.pay_type ? ' ・' + esc(inv.pay_type) : ''}</span>
+                  ${inv.payuni_uni && inv.paid_amount ? '<span class="text-emerald-700 font-bold">PayUni 自動對帳</span>' : ''}
+                </div>
                 <div class="text-[11px] text-brand-700">發票：<b class="font-mono">${esc(inv.invoice_number || '未開立')}</b> <span class="text-brand-400 text-[10px]">載具由 PayUni 填寫</span></div>
               </div>
               <div class="flex flex-col gap-1 shrink-0">
                 ${isPaid
                   ? `<button type="button" onclick="kitTogglePaid('${b.id}', false)" class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg font-bold text-[10.5px]">改未付款</button>`
-                  : `<button type="button" onclick="kitTogglePaid('${b.id}', true)" class="px-2.5 py-1 bg-[#8C7355] text-white rounded-lg font-bold text-[10.5px]">標記已付款</button>`}
+                  : `<button type="button" onclick="kitEditPayuni('${b.id}', true)" class="px-2.5 py-1 bg-[#8C7355] text-white rounded-lg font-bold text-[10.5px]">手動核對</button>`}
+                <button type="button" onclick="kitEditPayuni('${b.id}', false)" class="px-2.5 py-1 bg-white border border-brand-200 text-brand-700 rounded-lg font-bold text-[10.5px]">PayUni 單號</button>
                 <button type="button" onclick="kitEditInvoice('${b.id}')" class="px-2.5 py-1 bg-white border border-brand-200 text-brand-700 rounded-lg font-bold text-[10.5px]">發票號碼</button>
                 <button type="button" onclick="kitDelete('${b.id}')" class="px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg font-bold text-[10.5px]">刪除</button>
               </div>
@@ -1573,6 +1659,48 @@
       if (!r.ok) return Swal.fire('更新失敗', 'HTTP ' + r.status, 'error');
       loadKitData();
       superToast_(paid ? '已標記為已付款' : '已改為未付款');
+    }
+
+    // PayUni 一頁式收款：拿 PayUni「付款成功」信裡的 UNI序號 + 訂單編號 來核對
+    async function kitEditPayuni(id, markPaid) {
+      const b = kitBuyers.find(x => x.id === id);
+      if (!b) return;
+      const inv = b.invoice_info || {};
+      const { value: v, isConfirmed } = await Swal.fire({
+        title: markPaid ? '核對付款並標記已付款' : 'PayUni 單號',
+        html: `
+          <div class="text-left text-xs space-y-2">
+            <div class="p-2.5 bg-brand-50 rounded-lg text-brand-700 leading-relaxed">
+              對照 PayUni「付款成功」信：<br>
+              買家 <b>${esc(b.buyer_name || '未填')}</b> ｜ ${esc(b.email || '')}<br>
+              金額 <b>NT$${esc(String(b.price || currentToolbook().tier))}</b> ｜ 下單 ${esc((b.ordered_at || '').replace('T',' ').substring(0,16))}
+            </div>
+            <label class="block font-bold">UNI序號（PayUni 交易序號）</label>
+            <input id="kit-pu-uni" class="swal2-input" style="margin:0;width:100%;font-family:monospace" placeholder="例：UNI1234567890" value="${esc(inv.payuni_uni || '')}">
+            <label class="block font-bold pt-1">訂單編號</label>
+            <input id="kit-pu-order" class="swal2-input" style="margin:0;width:100%;font-family:monospace" placeholder="PayUni 信上的訂單編號" value="${esc(inv.payuni_order_no || '')}">
+            ${markPaid ? '<div class="text-[10.5px] text-brand-400 pt-1">金額與姓名/信箱對得上再按確認。至少填 UNI序號。</div>' : ''}
+          </div>`,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: markPaid ? '確認已付款' : '儲存',
+        preConfirm: () => {
+          const uni = String(document.getElementById('kit-pu-uni').value || '').trim().toUpperCase();
+          const order = String(document.getElementById('kit-pu-order').value || '').trim();
+          if (markPaid && !uni) { Swal.showValidationMessage('請填 UNI序號再標記已付款'); return false; }
+          const dup = uni && kitBuyers.find(x => x.id !== id && (x.invoice_info || {}).payuni_uni === uni);
+          if (dup) { Swal.showValidationMessage('這個 UNI序號已用在 ' + (dup.email || '另一筆訂單')); return false; }
+          return { uni, order };
+        }
+      });
+      if (!isConfirmed || !v) return;
+      const nextInv = Object.assign({}, inv, { payuni_uni: v.uni || null, payuni_order_no: v.order || null });
+      const body = { invoice_info: nextInv };
+      if (markPaid) { body.payment_status = 'paid'; body.paid_at = new Date().toISOString(); }
+      const r = await sbFetch_(`kit_buyers?id=eq.${id}`, 'PATCH', body, { "Prefer": "return=minimal" });
+      if (!r.ok) return Swal.fire('儲存失敗', 'HTTP ' + r.status, 'error');
+      loadKitData();
+      superToast_(markPaid ? '已核對並標記已付款' : 'PayUni 單號已儲存');
     }
 
     async function kitEditInvoice(id) {
@@ -1626,8 +1754,8 @@
               action: 'sendInvoiceIssuedNotice',
               buyerEmail: b.email,
               buyerName: b.buyer_name || '',
-              orderRef: 'shopee_shorts_kit・' + (b.email || ''),
-              amount: Number(b.price || 399),
+              orderRef: (inv.payuni_order_no || inv.payuni_uni || (currentToolSlug + '・' + (b.email || ''))),
+              amount: Number(b.price || currentToolbook().tier),
               invoiceNo: cleaned,
               issuedAt: nextInv.issued_at
             })
@@ -1658,9 +1786,15 @@
       const changelog = document.getElementById('kit-changelog').value.trim();
       if (!version) return Swal.fire('請填版本號', '', 'warning');
       if (url && !/^https?:\/\//.test(url)) return Swal.fire('下載連結格式不正確', '要以 http(s):// 開頭', 'warning');
-      const r = await sbFetch_(`kit_products?kit_slug=eq.${encodeURIComponent(KIT_SLUG)}`, 'PATCH', {
+      // 每本工具書各存一筆；這本還沒有資料就新增
+      let r = await sbFetch_(`kit_products?kit_slug=eq.${encodeURIComponent(currentToolSlug)}`, 'PATCH', {
         current_version: version, download_url: url, changelog
-      }, { "Prefer": "return=minimal" });
+      }, { "Prefer": "return=representation" });
+      if (r.ok && Array.isArray(r.data) && r.data.length === 0) {
+        r = await sbFetch_('kit_products', 'POST', {
+          kit_slug: currentToolSlug, kit_name: currentToolbook().name + '工具書', current_version: version, download_url: url, changelog
+        }, { "Prefer": "return=minimal" });
+      }
       if (!r.ok) return Swal.fire('儲存失敗', 'HTTP ' + r.status, 'error');
       kitProduct.current_version = version;
       kitProduct.download_url = url;

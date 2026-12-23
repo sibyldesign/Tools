@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Sibyl x Muse 工具書總覽</title>
+<meta name="description" content="試錯完的 Muse 工具書。你拿到的是整本工作手冊，不是一段指令。">
+<style>
+  :root{
+    --cream:#F5EFE6;
+    --cream-2:#EFE6D8;
+    --paper:#FFFBF5;
+    --ink:#3D2E1E;
+    --ink-2:#5A4632;
+    --tan:#A67C52;
+    --tan-light:#C9A77C;
+    --tan-dark:#8B6F47;
+    --accent:#B8865A;
+    --line:rgba(139,111,71,.18);
+    --shadow:0 2px 20px rgba(93,70,50,.08);
+    --shadow-lg:0 10px 40px rgba(93,70,50,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    background:var(--cream);color:var(--ink);line-height:1.7;font-size:16px;
+    overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  }
+  .container{max-width:900px;margin:0 auto;padding:0 20px}
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;
+    background-image:radial-gradient(circle at 20% 30%,rgba(166,124,82,.06) 0,transparent 40%),
+                     radial-gradient(circle at 80% 70%,rgba(201,167,124,.08) 0,transparent 45%);
+  }
+
+  /* Hero */
+  .hero{
+    padding:32px 20px 42px;text-align:center;position:relative;
+    background:linear-gradient(180deg,var(--cream-2) 0%,var(--cream) 100%);
+    overflow:hidden;isolation:isolate;
+  }
+  .hero .container{position:relative;z-index:2;max-width:640px}
+  .hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
+  .blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;animation:blobFloat 22s ease-in-out infinite;}
+  .blob-1{width:260px;height:260px;background:radial-gradient(circle,var(--tan-light) 0%,transparent 70%);top:-80px;left:-60px;}
+  .blob-2{width:220px;height:220px;background:radial-gradient(circle,#D4B896 0%,transparent 70%);top:180px;right:-70px;animation-delay:-7s;}
+  .blob-3{width:200px;height:200px;background:radial-gradient(circle,#C9A77C 0%,transparent 70%);bottom:-60px;left:30%;animation-delay:-14s;}
+  @keyframes blobFloat{
+    0%,100%{transform:translate(0,0) scale(1);}
+    33%{transform:translate(20px,-20px) scale(1.08);}
+    66%{transform:translate(-15px,15px) scale(.95);}
+  }
+  .hero-grid{
+    position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(139,111,71,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(139,111,71,.06) 1px,transparent 1px);
+    background-size:36px 36px;
+    -webkit-mask-image:radial-gradient(ellipse at center,black 20%,transparent 75%);
+    mask-image:radial-gradient(ellipse at center,black 20%,transparent 75%);
+  }
+
+  /* Stickers */
+  .sticker{
+    position:absolute;z-index:3;
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:14px;padding:7px 11px;
+    font-size:10.5px;font-weight:700;color:var(--ink);
+    box-shadow:0 8px 20px rgba(93,70,50,.14);
+    display:flex;align-items:center;gap:5px;white-space:nowrap;
+    animation:stickerFloat 5.5s ease-in-out infinite;
+  }
+  .sticker .dot{width:5px;height:5px;border-radius:50%;background:var(--tan);display:inline-block;}
+  .sticker-1{top:50px;left:4px;--r:-8deg;animation-delay:-.4s;}
+  .sticker-2{top:92px;right:6px;--r:7deg;animation-delay:-2.1s;}
+  .sticker-3{top:220px;left:0;--r:-5deg;animation-delay:-3.6s;}
+  .sticker-4{top:200px;right:4px;--r:9deg;animation-delay:-1.2s;}
+  @keyframes stickerFloat{
+    0%,100%{transform:translateY(0) rotate(var(--r,0deg));}
+    50%{transform:translateY(-8px) rotate(var(--r,0deg));}
+  }
+
+  /* Status chip */
+  .status-chip{
+    display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:100px;
+    background:rgba(255,251,245,.75);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid var(--line);
+    font-size:11px;color:var(--tan-dark);font-weight:700;letter-spacing:.08em;
+    box-shadow:0 2px 10px rgba(93,70,50,.08);margin-bottom:22px;
+  }
+  .status-chip .live{
+    width:7px;height:7px;border-radius:50%;background:#E8604C;
+    box-shadow:0 0 0 4px rgba(232,96,76,.2);
+    animation:livePulse 1.6s ease-in-out infinite;
+  }
+  @keyframes livePulse{
+    0%,100%{box-shadow:0 0 0 4px rgba(232,96,76,.2);}
+    50%{box-shadow:0 0 0 7px rgba(232,96,76,.05);}
+  }
+
+  h1{font-size:30px;font-weight:800;line-height:1.3;margin:0 0 12px;letter-spacing:-.01em;color:var(--ink);}
+  .accent-word{
+    background-image:linear-gradient(transparent 62%,rgba(201,167,124,.55) 62%,rgba(201,167,124,.55) 94%,transparent 94%);
+    padding:0 6px;display:inline-block;
+  }
+  .hero-sub{font-size:14.5px;line-height:1.85;color:var(--ink-2);margin:14px auto 0;max-width:460px;}
+  .hero-sub strong{color:var(--ink);font-weight:700;}
+
+  /* Hero 3-cover editorial display */
+  .cover-display{
+    position:relative;
+    width:320px;height:260px;
+    margin:32px auto 8px;
+    perspective:1200px;
+    transform-style:preserve-3d;
+    animation:displayFloat 6s ease-in-out infinite;
+  }
+  @keyframes displayFloat{
+    0%,100%{transform:translateY(0) rotateX(2deg);}
+    50%{transform:translateY(-7px) rotateX(-1deg);}
+  }
+  .cover{
+    position:absolute;
+    left:50%;top:50%;
+    width:132px;height:196px;
+    transform-origin:center bottom;
+    border-radius:4px 10px 10px 4px;
+    padding:18px 15px 14px;
+    color:var(--cream);
+    display:flex;flex-direction:column;justify-content:space-between;
+    text-align:left;
+    overflow:hidden;
+    box-shadow:
+      0 24px 50px -8px rgba(61,46,30,.45),
+      0 2px 6px rgba(61,46,30,.2),
+      inset 0 0 0 1px rgba(255,251,245,.1),
+      inset 0 1.5px 0 rgba(255,251,245,.18);
+  }
+  /* Soft paper texture + gradient depth */
+  .cover::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse 80% 40% at 30% 0%,rgba(255,251,245,.22),transparent 60%),
+      linear-gradient(135deg,transparent 60%,rgba(0,0,0,.25));
+  }
+  /* Book spine shadow (left edge) */
+  .cover::after{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
+    background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.08) 60%,transparent);
+  }
+  .cover > *{position:relative;z-index:1;}
+
+  .cover .c-num{
+    font-family:ui-serif,"Noto Serif TC",Georgia,serif;
+    font-size:11px;letter-spacing:.3em;opacity:.65;font-weight:600;
+    font-style:italic;
+  }
+  .cover .c-rule{
+    width:28px;height:1px;background:rgba(255,251,245,.5);
+    margin:10px 0 14px;
+  }
+  .cover .c-title{
+    font-family:"Noto Serif TC",ui-serif,Georgia,serif;
+    font-size:17px;font-weight:800;line-height:1.3;
+    letter-spacing:.01em;
+  }
+  .cover .c-sub{
+    font-size:10px;line-height:1.55;opacity:.78;
+    margin-top:6px;letter-spacing:.02em;
+  }
+  .cover .c-foot{
+    font-size:8px;letter-spacing:.3em;font-weight:700;
+    opacity:.55;text-transform:uppercase;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .cover .c-emblem{
+    font-size:11px;opacity:.75;
+  }
+
+  .cover-left{
+    transform:translate(-50%,-50%) translate3d(-78px,10px,-60px) rotateY(32deg) scale(.95);
+    background:linear-gradient(135deg,#C9A77C 0%,#8B6F47 100%);
+    z-index:1;
+  }
+  .cover-right{
+    transform:translate(-50%,-50%) translate3d(78px,10px,-60px) rotateY(-32deg) scale(.95);
+    background:linear-gradient(135deg,#A67C52 0%,#6B4E35 100%);
+    z-index:1;
+  }
+  .cover-center{
+    transform:translate(-50%,-50%) translateY(-6px);
+    background:linear-gradient(135deg,#5A4632 0%,#2A2017 100%);
+    width:142px;height:210px;
+    z-index:3;
+  }
+  .cover-center::before{
+    background:
+      radial-gradient(ellipse 80% 40% at 30% 0%,rgba(255,217,168,.22),transparent 60%),
+      linear-gradient(135deg,transparent 60%,rgba(0,0,0,.28));
+  }
+  .cover-center .c-title{font-size:19px;}
+  .cover-center .c-ribbon{
+    position:absolute;top:14px;right:-6px;
+    background:#E8604C;color:#fff;
+    padding:4px 10px 4px 8px;font-size:8.5px;font-weight:800;letter-spacing:.14em;
+    border-radius:3px 0 0 3px;
+    box-shadow:0 4px 10px rgba(232,96,76,.5);
+    z-index:4;
+  }
+  .cover-center .c-ribbon::after{
+    content:"";position:absolute;right:0;top:100%;
+    border-left:6px solid transparent;
+    border-top:3px solid #B84A38;
+  }
+
+  /* Decorative under-caption */
+  .display-caption{
+    text-align:center;font-size:10.5px;letter-spacing:.3em;
+    color:var(--tan-dark);font-weight:700;margin-top:4px;
+    opacity:.6;
+  }
+  .display-caption .dot{display:inline-block;margin:0 10px;opacity:.5;}
+
+  /* Stat strip */
+  .stat-strip{
+    display:flex;justify-content:center;gap:6px;flex-wrap:wrap;
+    margin:18px auto 0;max-width:360px;
+  }
+  .stat-chip{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:6px 11px;border-radius:12px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:11px;color:var(--ink);font-weight:700;
+    box-shadow:0 2px 6px rgba(93,70,50,.06);
+  }
+  .stat-chip .ic{color:var(--tan);font-size:9px;}
+
+  /* Why-box */
+  .why-box{
+    background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--tan);
+    border-radius:14px;padding:20px 22px;margin:28px auto 0;max-width:520px;text-align:left;
+    box-shadow:var(--shadow);
+  }
+  .why-box .why-head{font-size:13px;font-weight:800;color:var(--tan-dark);letter-spacing:.06em;margin-bottom:8px;}
+  .why-box p{font-size:14px;color:var(--ink-2);line-height:1.8;}
+  .why-box strong{color:var(--ink);}
+
+  @media(prefers-reduced-motion:reduce){
+    .blob,.sticker,.status-chip .live{animation:none;}
+  }
+
+  /* Sticky nav */
+  .nav{
+    position:sticky;top:0;z-index:40;
+    background:rgba(245,239,230,.92);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    padding:12px 0;
+  }
+  .nav-inner{
+    display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+    padding:0 20px;max-width:900px;margin:0 auto;
+  }
+  .nav-inner::-webkit-scrollbar{display:none;}
+  .nav-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:100px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:12.5px;color:var(--ink-2);font-weight:700;
+    text-decoration:none;white-space:nowrap;
+    transition:all .25s;
+  }
+  .nav-chip:hover{border-color:var(--tan);}
+  .nav-chip.active{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+  .nav-chip .cnt{
+    font-size:10.5px;background:var(--cream-2);color:var(--tan-dark);
+    padding:2px 7px;border-radius:999px;font-weight:800;
+  }
+  .nav-chip.active .cnt{background:rgba(255,251,245,.2);color:var(--cream);}
+
+  /* Sections */
+  section.cat{padding:48px 0 20px;scroll-margin-top:70px;position:relative;z-index:2;}
+  .cat-head{text-align:center;margin-bottom:28px;}
+  .cat-label{
+    display:inline-block;font-size:10.5px;letter-spacing:.3em;color:var(--tan-dark);font-weight:800;
+    padding:4px 12px;border:1px solid var(--line);border-radius:100px;background:var(--paper);
+    margin-bottom:12px;
+  }
+  .cat-head h2{font-size:24px;font-weight:800;margin:0 0 6px;color:var(--ink);letter-spacing:-.005em;}
+  .cat-head p{color:var(--ink-2);font-size:13.5px;max-width:420px;margin:0 auto;}
+
+  /* Card grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+  .card{
+    position:relative;
+    background:var(--paper);border:1px solid var(--line);border-radius:18px;
+    padding:22px 20px 20px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:12px;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .35s;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--tan-light);}
+  .card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .card-cat{
+    font-size:10.5px;letter-spacing:.14em;color:var(--tan-dark);font-weight:800;
+    text-transform:uppercase;
+  }
+  .badge{
+    font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:3px 9px;border-radius:100px;
+  }
+  .badge.sold{background:#8EE5B9;color:#1A3D2A;position:relative;}
+  .badge.sold::before{
+    content:"";width:5px;height:5px;border-radius:50%;background:#1A3D2A;
+    display:inline-block;margin-right:5px;vertical-align:middle;
+    animation:livePulse 1.6s infinite;
+  }
+  .badge.soon{background:var(--cream-2);color:var(--tan-dark);}
+  .card h3{font-size:18px;font-weight:800;line-height:1.35;color:var(--ink);margin:0;}
+  .pain{
+    background:var(--cream-2);border-left:3px solid var(--tan);
+    padding:10px 14px;border-radius:8px;
+    font-size:13.5px;color:var(--ink-2);line-height:1.65;
+  }
+  .promise{font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.6;}
+  .meta{font-size:12.5px;color:var(--ink-2);line-height:1.65;}
+  ul.feats{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;}
+  ul.feats li{
+    position:relative;padding-left:16px;font-size:12.5px;color:var(--ink-2);line-height:1.6;
+  }
+  ul.feats li::before{
+    content:"";position:absolute;left:0;top:8px;
+    width:6px;height:6px;border-radius:50%;background:var(--tan);
+  }
+
+  .card-price{
+    display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:4px;
+  }
+  .card-price .now{font-size:22px;font-weight:800;color:var(--ink);}
+  .card-price .now small{font-size:11px;font-weight:700;color:var(--tan-dark);margin-right:4px;letter-spacing:.1em;}
+  .card-price .was{font-size:12px;color:var(--ink-2);text-decoration:line-through;opacity:.65;}
+
+  .card-cta{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:linear-gradient(135deg,#3D2E1E 0%,#5A4632 100%);
+    color:var(--cream);text-decoration:none;
+    padding:12px 18px;border-radius:100px;
+    font-size:14px;font-weight:800;letter-spacing:.02em;
+    text-align:center;transition:transform .2s, box-shadow .2s;
+    box-shadow:0 8px 20px rgba(61,46,30,.25);
+    position:relative;overflow:hidden;
+  }
+  .card-cta::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent 30%,rgba(255,251,245,.22) 50%,transparent 70%);
+    transform:translateX(-100%);transition:transform .6s;
+  }
+  .card-cta:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(61,46,30,.3);}
+  .card-cta:hover::before{transform:translateX(100%);}
+  .card-cta.soon-cta{
+    background:transparent;color:var(--tan-dark);
+    border:1.5px dashed var(--tan-light);box-shadow:none;cursor:not-allowed;
+  }
+  .card-cta.soon-cta::before{display:none;}
+  .card-cta.soon-cta:hover{transform:none;box-shadow:none;}
+
+  .card .note{font-size:10.5px;color:var(--tan-dark);font-style:italic;line-height:1.6;opacity:.8;}
+
+  footer{
+    text-align:center;padding:48px 20px 60px;color:var(--tan-dark);
+    letter-spacing:.35em;font-size:12px;font-weight:700;
+    position:relative;z-index:2;
+  }
+  footer::before{
+    content:"";display:block;width:64px;height:1px;background:var(--line);
+    margin:0 auto 20px;
+  }
+
+  /* Reveal */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1);}
+  .reveal.in{opacity:1;transform:none;}
+
+  @media(min-width:600px){
+    h1{font-size:34px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="hero-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="hero-grid"></div>
+  </div>
+
+  <div class="sticker sticker-1"><span class="dot"></span>試錯完的設定</div>
+  <div class="sticker sticker-2"><span class="dot"></span>貼上就用</div>
+  <div class="sticker sticker-3"><span class="dot"></span>小更新免費</div>
+  <div class="sticker sticker-4"><span class="dot"></span>規則變我跟著改</div>
+
+  <div class="container">
+    <div class="status-chip reveal">
+      <span class="live"></span>
+      <span>SIBYL.DESIGN × MUSE 工具書系列</span>
+    </div>
+
+    <h1 class="reveal">
+      試錯完的 Muse <span class="accent-word">工具書</span><br>
+      你拿到的是整本工作手冊<br>
+      不是一段指令
+    </h1>
+
+    <!-- Hero 3-cover editorial display -->
+    <div class="cover-display reveal" aria-hidden="true">
+      <!-- Left cover -->
+      <div class="cover cover-left">
+        <div>
+          <div class="c-num">N° 03</div>
+          <div class="c-rule"></div>
+          <div class="c-title">Muse<br>規則記憶</div>
+          <div class="c-sub">規矩講一次就好，<br>換聊天室不用重講</div>
+        </div>
+        <div class="c-foot"><span>MUSE</span><span class="c-emblem">◆</span></div>
+      </div>
+
+      <!-- Right cover -->
+      <div class="cover cover-right">
+        <div>
+          <div class="c-num">N° 09</div>
+          <div class="c-rule"></div>
+          <div class="c-title">一人公司<br>總管</div>
+          <div class="c-sub">一個人也能<br>像有團隊</div>
+        </div>
+        <div class="c-foot"><span>SOLO</span><span class="c-emblem">◆</span></div>
+      </div>
+
+      <!-- Center cover (featured) -->
+      <div class="cover cover-center">
+        <div class="c-ribbon">販售中</div>
+        <div>
+          <div class="c-num">N° 01</div>
+          <div class="c-rule"></div>
+          <div class="c-title">蝦皮<br>短影音<br>工具書</div>
+          <div class="c-sub">實拍產品丟進去，<br>成品一整批回來</div>
+        </div>
+        <div class="c-foot"><span>NT$399</span><span class="c-emblem">◆</span></div>
+      </div>
+    </div>
+    <div class="display-caption reveal">N° 01 <span class="dot">·</span> 12 <span class="dot">·</span> SIBYL × MUSE</div>
+
+    <p class="hero-sub reveal">
+      我把所有技能打包成文字，讓你的 Muse 學習<br>
+      你只需要貼上，<strong>它就能幫你工作了</strong><br>
+      <span style="font-size:13px;color:var(--tan-dark)">不是程式不用安裝，不會讀個資不會連你的帳號</span>
+    </p>
+
+    <div class="stat-strip reveal">
+      <span class="stat-chip"><span class="ic">◆</span>12 本工具書</span>
+      <span class="stat-chip"><span class="ic">◆</span>貼上就用</span>
+      <span class="stat-chip"><span class="ic">◆</span>小更新免費</span>
+    </div>
+
+    <div class="why-box reveal">
+      <div class="why-head">為什麼不自己問 Muse 就好？</div>
+      <p>自己問，它每次都要你重新交代，成品還不穩定。這些坑我都先踩過、試錯調好了，<strong>你拿到的是整本工作手冊，不是一段還要自己調半天的指令。</strong></p>
+    </div>
+  </div>
+</header>
+
+<!-- Sticky category nav -->
+<nav class="nav" id="catNav">
+  <div class="nav-inner">
+    <a href="#earn" class="nav-chip" data-target="earn">分潤賺錢 <span class="cnt">4</span></a>
+    <a href="#muse" class="nav-chip" data-target="muse">Muse 用法 <span class="cnt">3</span></a>
+    <a href="#solo" class="nav-chip" data-target="solo">一人公司 <span class="cnt">3</span></a>
+    <a href="#life" class="nav-chip" data-target="life">生活 <span class="cnt">2</span></a>
+  </div>
+</nav>
+
+<!-- 分潤賺錢 -->
+<section class="cat" id="earn">
+  <div class="container">
+    <div class="cat-head reveal">
+      <span class="cat-label">01 · REVENUE</span>
+      <h2>分潤賺錢</h2>
+      <p>想做分潤帶貨，但卡在剪輯、撈文、寫文案。這些坑先踩完，一天多上幾支。</p>
+    </div>
+
+    <div class="grid">
+      <!-- 蝦皮 -->
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">分潤賺錢工具</span>
+          <span class="badge sold">販售中</span>
+        </div>
+        <h3>蝦皮短影音工具書</h3>
+        <div class="pain">想做蝦皮分潤，卻卡在剪輯跟文案，一天上不了幾支？</div>
+        <div class="promise">一天上架好幾支蝦皮短影音，字幕文案一整批出來。</div>
+        <div class="meta">不是 AI 人像生成，是你的實拍省力包。<br>適合會拍產品、不會剪輯，想省生成額度的人。</div>
+        <ul class="feats">
+          <li>字幕避開商品卡，不擋畫面</li>
+          <li>文案不模板化，每支依產品情境寫</li>
+          <li>上架前檢查標籤對不對得上實品</li>
+          <li>這些坑我都先踩過、試錯調好了</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$399</span>
+          <span class="was">原價 NT$1,599</span>
+        </div>
+        <a class="card-cta" href="./shopee-shorts-kit.html">立即購買 →</a>
+        <p class="note">※ 非蝦皮與 Muse 官方產品，不保證流量、訂單與收入</p>
+      </article>
+
+      <!-- Reels -->
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">分潤賺錢工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>Reels 爆款剪輯工具書</h3>
+        <div class="pain">拍了一堆生活素材，卻剪不出有人看的 Reels？</div>
+        <div class="promise">生活素材剪成爆款節奏，成片封面文案一次給齊。</div>
+        <div class="meta">不是 AI 生成人像，是你的生活素材剪輯包。<br>適合有生活素材、想用留言關鍵字帶貨的人。</div>
+        <ul class="feats">
+          <li>爆款節奏與字幕位置先調好</li>
+          <li>成品先確認才出，不用自己試錯</li>
+          <li>封面與留言文案一起生</li>
+          <li>平台規則變了我跟著改</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$499</span>
+          <span class="was">原價 NT$1,799</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品，不保證流量、訂單與收入</p>
+      </article>
+
+      <!-- Threads 撈文 -->
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">分潤賺錢工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>Threads 需求撈文工具書</h3>
+        <div class="pain">每天滑脆找客人，滑半天找不到真的想買的人？</div>
+        <div class="promise">每天撈到真的想買的人，留言寫好你手動貼。</div>
+        <div class="meta">不連帳號、不自動化洗版，帳號安全自己掌握。<br>適合做分潤帶貨、想找對題需求的人。</div>
+        <ul class="feats">
+          <li>真需求與賣家偽裝文先幫你分好</li>
+          <li>先貼哪則一眼看懂，不湊數</li>
+          <li>公開搜尋不連帳號</li>
+          <li>留言下單永遠手動</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$399</span>
+          <span class="was">原價 NT$1,599</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品，不保證流量、訂單與收入</p>
+      </article>
+
+      <!-- Threads 帶貨文案 -->
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">分潤賺錢工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>Threads 帶貨文案工具書</h3>
+        <div class="pain">脆文寫得像廣告，沒人看更沒人買？</div>
+        <div class="promise">整串文案一次寫好，照節奏貼就好。</div>
+        <div class="meta">主文乾淨、連結放留言，不洗版。<br>適合有產品連結、寫文案卡關的人。</div>
+        <ul class="feats">
+          <li>親用與沒實品兩種寫法都分好</li>
+          <li>誠實不亂保證</li>
+          <li>口吻越寫越像你</li>
+          <li>留言引導自然不尷尬</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$399</span>
+          <span class="was">原價 NT$1,699</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品，不保證流量、訂單與收入</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Muse 用法 -->
+<section class="cat" id="muse">
+  <div class="container">
+    <div class="cat-head reveal">
+      <span class="cat-label">02 · MUSE MASTERY</span>
+      <h2>Muse 用法</h2>
+      <p>Muse 用久了必備的三本手冊：找得到檔案、記得住規矩、同時跑很多事也不亂。</p>
+    </div>
+
+    <div class="grid">
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">Muse 用法工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>Muse 檔案總覽工具書</h3>
+        <div class="pain">做了一堆檔案頁面，要用時找不到？</div>
+        <div class="promise">檔案一頁整理好，點了就開。</div>
+        <div class="meta">新檔案排前面，常用檔釘選搜尋。<br>適合 Muse 用久了、產出越來越多的人。</div>
+        <ul class="feats">
+          <li>分類與刷新規則先調好</li>
+          <li>不覆寫你的調整</li>
+          <li>移除過的不會跑回來</li>
+          <li>搜尋條件可以自己養</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$299</span>
+          <span class="was">原價 NT$1,499</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">Muse 用法工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>Muse 規則記憶工具書</h3>
+        <div class="pain">規矩講了又忘，換聊天室要重講一次？</div>
+        <div class="promise">你的規矩講一次就好，換聊天室不用重講。</div>
+        <div class="meta">規矩整理成清單，打架先問你不亂選。<br>適合有固定做事規矩與偏好的人。</div>
+        <ul class="feats">
+          <li>衝突怎麼處理先定好</li>
+          <li>不會自己亂選一邊</li>
+          <li>久了還幫你清模糊規矩</li>
+          <li>新規矩一行話就能加</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$399</span>
+          <span class="was">原價 NT$1,599</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">Muse 用法工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>Muse 副聊天室分工工具書</h3>
+        <div class="pain">所有事擠一個聊天室，越聊越亂舊資料找不到？</div>
+        <div class="promise">一件事一個聊天室，舊資料找得回來。</div>
+        <div class="meta">主串當總管，事情不再混成一團。<br>適合同時跑很多事的一人工作者。</div>
+        <ul class="feats">
+          <li>分工與交接規則先定好</li>
+          <li>中斷也接得回來</li>
+          <li>不被別的話題帶偏</li>
+          <li>主串看進度，副串做事</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$299</span>
+          <span class="was">原價 NT$1,499</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 一人公司 -->
+<section class="cat" id="solo">
+  <div class="container">
+    <div class="cat-head reveal">
+      <span class="cat-label">03 · SOLO BUSINESS</span>
+      <h2>一人公司</h2>
+      <p>自己當老闆要盯的事太多。這幾本幫你把情報、客服、決策收成一張早上看的簡報。</p>
+    </div>
+
+    <div class="grid">
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">一人公司工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>每日撈取自動化工具書</h3>
+        <div class="pain">需求、爆款、競品價格，每天自己查到累？</div>
+        <div class="promise">每天定時撈好回報，先處理哪則講清楚。</div>
+        <div class="meta">公開搜尋不連帳號，留言下單永遠手動。<br>適合要盯市場情報的一人公司。</div>
+        <ul class="feats">
+          <li>分級標準先調好，不湊數</li>
+          <li>帳號安全守則內建</li>
+          <li>早上一張簡報看完</li>
+          <li>先處理哪則講清楚</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$499</span>
+          <span class="was">原價 NT$1,799</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">一人公司工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>客服回覆工具書</h3>
+        <div class="pain">私訊一來就慌，怕答錯又怕回太慢？</div>
+        <div class="promise">私訊來了馬上有回覆，不能亂答的先標出來。</div>
+        <div class="meta">價格庫存沒確認前，不會先答應。<br>適合自己回客人訊息的老闆。</div>
+        <ul class="feats">
+          <li>不能承諾的清單先定好</li>
+          <li>抱怨訊息也有處理分寸</li>
+          <li>FAQ 寫一次就能自動帶</li>
+          <li>敏感問題先丟給你確認</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$399</span>
+          <span class="was">原價 NT$1,599</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">一人公司工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>一人公司總管工具書</h3>
+        <div class="pain">待辦、客人、報價全擠在腦袋裡，一個人管不住？</div>
+        <div class="promise">一個人也能像有團隊，早上看簡報做決定就好。</div>
+        <div class="meta">待辦、客人、報價、回顧，一個人也管得住。<br>適合一人公司、接案、自己當老闆的人。</div>
+        <ul class="feats">
+          <li>定價先試算再報</li>
+          <li>客人進度幫你追，不漏接</li>
+          <li>週末回顧自動整理</li>
+          <li>決策前先給你利弊比較</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$599</span>
+          <span class="was">原價 NT$1,899</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 生活 -->
+<section class="cat" id="life">
+  <div class="container">
+    <div class="cat-head reveal">
+      <span class="cat-label">04 · LIFE</span>
+      <h2>生活</h2>
+      <p>生活上重複在想的事，一次想好，之後就用這本手冊接續。</p>
+    </div>
+
+    <div class="grid">
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">生活工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>媽媽日常工具書</h3>
+        <div class="pain">週末去哪、晚餐煮什麼，每天想破頭？</div>
+        <div class="promise">親子景點、晚餐清單一次幫你想好。</div>
+        <div class="meta">年齡、花費、推車都先看好，過敏食材先避開。<br>適合忙到沒空規劃的媽媽。</div>
+        <ul class="feats">
+          <li>照片與孩子隱私檢查先提醒</li>
+          <li>生活紀錄越記越像你的口吻</li>
+          <li>重複去的地方不會再推</li>
+          <li>行事曆串好不衝突</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$299</span>
+          <span class="was">原價 NT$1,499</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-top">
+          <span class="card-cat">生活工具</span>
+          <span class="badge soon">Coming Soon</span>
+        </div>
+        <h3>旅遊規劃工具書</h3>
+        <div class="pain">出國行程排到累，比價比到眼花？</div>
+        <div class="promise">行程一次排好，總價與手提額度先算清。</div>
+        <div class="meta">照你的步調排，不排到累。<br>適合自己規劃出國行程的人。</div>
+        <ul class="feats">
+          <li>含稅費行李比總價</li>
+          <li>超重先發現，不被低價騙</li>
+          <li>行程節奏符合你的體力</li>
+          <li>備案景點內建，臨時改不慌</li>
+        </ul>
+        <div class="card-price">
+          <span class="now"><small>首發</small>NT$399</span>
+          <span class="was">原價 NT$1,599</span>
+        </div>
+        <span class="card-cta soon-cta">Coming Soon · 尚未開放</span>
+        <p class="note">※ 非 Muse 官方產品</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>SIBYL DESIGN</footer>
+
+<script>
+// Scroll reveal
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// Sticky nav active state (based on section visibility)
+const chips = document.querySelectorAll('.nav-chip');
+const sections = document.querySelectorAll('section.cat');
+const activeNav = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id = e.target.id;
+      chips.forEach(c=>c.classList.toggle('active', c.dataset.target===id));
+    }
+  });
+},{rootMargin:'-40% 0px -55% 0px'});
+sections.forEach(s=>activeNav.observe(s));
+</script>
+
+</body>
+</html>

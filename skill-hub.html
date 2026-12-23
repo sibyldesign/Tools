@@ -261,6 +261,9 @@
     display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
     padding:0 20px;max-width:900px;margin:0 auto;
   }
+  @media(min-width:640px){
+    .nav-inner{justify-content:center;overflow-x:visible;flex-wrap:wrap;}
+  }
   .nav-inner::-webkit-scrollbar{display:none;}
   .nav-chip{
     display:inline-flex;align-items:center;gap:6px;
@@ -364,15 +367,328 @@
 
   .card .note{font-size:10.5px;color:var(--tan-dark);font-style:italic;line-height:1.6;opacity:.8;}
 
+  /* 了解更多 button on card */
+  .learn-more{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    background:transparent;border:1px solid var(--line);
+    color:var(--ink-2);font-size:12.5px;font-weight:700;
+    padding:10px 14px;border-radius:100px;cursor:pointer;
+    font-family:inherit;transition:all .22s;
+    width:100%;margin-top:2px;
+  }
+  .learn-more:hover{border-color:var(--tan);color:var(--ink);background:var(--cream);transform:translateY(-1px);}
+  .learn-more:active{transform:translateY(0);}
+
+  /* ===== Detail Modal ===== */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(45,34,22,.6);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    display:none;align-items:flex-start;justify-content:center;
+    padding:40px 16px;z-index:100;overflow-y:auto;
+    opacity:0;transition:opacity .25s;
+  }
+  .modal-backdrop.show{display:flex;opacity:1;}
+  .modal{
+    background:var(--paper);border-radius:24px;max-width:620px;width:100%;
+    box-shadow:0 30px 80px rgba(61,46,30,.35);
+    position:relative;overflow:hidden;
+    transform:translateY(20px) scale(.97);opacity:0;
+    transition:all .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .modal-backdrop.show .modal{transform:none;opacity:1;}
+  .modal-close{
+    position:absolute;top:14px;right:14px;z-index:5;
+    width:36px;height:36px;border-radius:50%;
+    background:rgba(255,251,245,.9);border:1px solid var(--line);
+    cursor:pointer;font-size:20px;font-weight:300;color:var(--ink-2);
+    display:flex;align-items:center;justify-content:center;font-family:inherit;
+    transition:all .2s;
+  }
+  .modal-close:hover{color:var(--ink);background:var(--cream);transform:rotate(90deg);}
+
+  .modal-head{
+    padding:36px 28px 22px;position:relative;
+    background:linear-gradient(180deg,var(--cream-2) 0%,var(--paper) 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .modal-meta{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    font-size:10.5px;letter-spacing:.24em;color:var(--tan-dark);font-weight:800;
+    margin-bottom:12px;text-transform:uppercase;
+  }
+  .modal-badge-sold{background:#8EE5B9;color:#1A3D2A;padding:3px 9px;border-radius:999px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;}
+  .modal-badge-soon{background:var(--cream-2);color:var(--tan-dark);padding:3px 9px;border-radius:999px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;}
+  .modal-head h2{
+    font-family:"Noto Serif TC",ui-serif,Georgia,serif;
+    font-size:28px;font-weight:800;line-height:1.3;
+    letter-spacing:-.005em;color:var(--ink);margin:0 0 10px;
+  }
+  .modal-tagline{font-size:15px;color:var(--ink-2);line-height:1.7;margin:0;font-weight:500;}
+
+  .modal-body{padding:26px 28px;max-height:min(70vh,680px);overflow-y:auto;}
+  .modal-body p{font-size:15px;color:var(--ink-2);line-height:1.95;margin:0 0 16px;}
+  .modal-body p:last-child{margin-bottom:0;}
+  .modal-body p strong{color:var(--ink);font-weight:700;}
+  .modal-body p em{font-style:normal;background:linear-gradient(transparent 60%,rgba(201,167,124,.4) 60%);padding:0 2px;}
+
+  .m-sep{height:1px;background:var(--line);margin:22px 0;opacity:.6;}
+
+  .modal-who{
+    background:var(--cream-2);border-radius:16px;padding:18px 20px;
+    display:flex;flex-direction:column;gap:11px;margin:4px 0;
+  }
+  .modal-who-row{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.7;color:var(--ink-2);}
+  .modal-who-tag{
+    flex-shrink:0;font-size:10px;font-weight:800;letter-spacing:.08em;
+    padding:4px 10px;border-radius:999px;margin-top:2px;min-width:56px;text-align:center;
+  }
+  .modal-who-tag.yes{background:#D4EDC1;color:#2D5A1A;}
+  .modal-who-tag.no{background:#F5E0DC;color:#8A3A2E;}
+  .modal-who-tag.get{background:var(--ink);color:var(--cream);}
+
+  .modal-qa{
+    background:var(--cream);border-left:3px solid var(--tan);
+    border-radius:12px;padding:20px 22px;
+  }
+  .modal-qa-head{
+    font-size:11px;font-weight:800;color:var(--tan-dark);
+    letter-spacing:.18em;margin-bottom:14px;text-transform:uppercase;
+  }
+  .modal-qa-item{margin-bottom:14px;}
+  .modal-qa-item:last-child{margin-bottom:0;}
+  .modal-qa-q{font-weight:800;font-size:14px;color:var(--ink);margin-bottom:5px;}
+  .modal-qa-q::before{content:"Q ";color:var(--tan);font-weight:800;}
+  .modal-qa-a{font-size:13.5px;color:var(--ink-2);line-height:1.8;}
+  .modal-qa-a::before{content:"A ";color:var(--tan-dark);font-weight:800;}
+
+  .modal-disclaimer{
+    font-size:12px;color:var(--tan-dark);font-style:italic;
+    padding:14px 18px;background:var(--cream-2);border-radius:10px;
+    line-height:1.9;opacity:.9;
+  }
+
+  .modal-foot{
+    padding:20px 28px 24px;background:var(--cream);
+    border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  .modal-foot-price{display:flex;flex-direction:column;gap:2px;}
+  .m-launch{font-size:9px;letter-spacing:.3em;color:var(--tan-dark);font-weight:800;}
+  .m-price-row{display:flex;align-items:baseline;gap:8px;}
+  .m-now{font-size:24px;font-weight:800;color:var(--ink);line-height:1;}
+  .m-was{font-size:12px;color:var(--ink-2);text-decoration:line-through;opacity:.65;}
+  .modal-foot a.m-cta,.modal-foot button.m-cta{
+    display:inline-flex;align-items:center;gap:6px;
+    background:linear-gradient(135deg,#3D2E1E 0%,#5A4632 100%);
+    color:var(--cream);text-decoration:none;padding:13px 26px;
+    border-radius:100px;font-size:14px;font-weight:800;border:0;cursor:pointer;
+    box-shadow:0 10px 24px rgba(61,46,30,.3);font-family:inherit;
+    transition:transform .2s,box-shadow .2s;
+  }
+  .modal-foot a.m-cta:hover,.modal-foot button.m-cta:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(61,46,30,.36);}
+  .modal-foot .m-soon-cta{
+    background:transparent;color:var(--tan-dark);
+    border:1.5px dashed var(--tan-light);box-shadow:none;cursor:not-allowed;
+  }
+  .modal-foot .m-soon-cta:hover{transform:none;box-shadow:none;}
+
+  body.modal-open{overflow:hidden;}
+
+  /* Who / Not-for / You get (per card) */
+  .who{display:flex;flex-direction:column;gap:7px;margin-top:4px;}
+  .who-row{
+    display:flex;align-items:flex-start;gap:8px;
+    font-size:12.5px;line-height:1.55;color:var(--ink-2);
+  }
+  .who-tag{
+    flex-shrink:0;font-size:9.5px;font-weight:800;letter-spacing:.08em;
+    padding:3px 8px;border-radius:999px;margin-top:1px;
+    min-width:48px;text-align:center;
+  }
+  .who-tag.who-yes{background:#D4EDC1;color:#2D5A1A;}
+  .who-tag.who-no{background:#F5E0DC;color:#8A3A2E;}
+  .who-tag.who-get{background:var(--ink);color:var(--cream);}
+  .who-row span:last-child{flex:1;}
+
+  /* Shared section head for lower sections */
+  section.block{padding:52px 0 32px;position:relative;z-index:2;scroll-margin-top:70px;}
+  section.block.alt{background:var(--cream-2);}
+  .block-head{text-align:center;margin-bottom:28px;}
+  .block-head h2{font-size:22px;font-weight:800;margin:0 0 8px;color:var(--ink);letter-spacing:-.005em;}
+  .block-head p{color:var(--ink-2);font-size:14px;margin:0;}
+
+  /* Steps */
+  .steps{counter-reset:step;display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto;}
+  .step{display:flex;gap:16px;background:var(--paper);padding:20px;border-radius:16px;border:1px solid var(--line);}
+  .step-num{
+    counter-increment:step;min-width:32px;height:32px;
+    background:var(--ink);color:var(--cream);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:14px;
+  }
+  .step-num::before{content:counter(step);}
+  .step-body{flex:1;}
+  .step-title{font-weight:700;margin-bottom:4px;font-size:15px;}
+  .step-desc{font-size:13.5px;color:var(--ink-2);line-height:1.65;}
+
+  /* Muse referral */
+  .muse-box{
+    background:linear-gradient(135deg,var(--ink) 0%,var(--tan-dark) 100%);
+    color:var(--cream);padding:30px 26px;border-radius:20px;text-align:center;
+    max-width:520px;margin:0 auto;box-shadow:var(--shadow-lg);
+  }
+  .muse-box h3{margin:0 0 8px;font-size:18px;}
+  .muse-box p{margin:0 0 20px;font-size:13px;opacity:.85;line-height:1.75;}
+  .muse-code{
+    background:rgba(255,251,245,.12);border:1px dashed rgba(255,251,245,.35);
+    padding:12px 14px;border-radius:12px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;
+    cursor:pointer;color:inherit;font-family:inherit;width:100%;border-style:dashed;
+    transition:background .2s,border-color .2s,transform .15s;
+  }
+  .muse-code:hover{background:rgba(255,251,245,.18);}
+  .muse-code:active{transform:scale(.98);}
+  .muse-code.copied{background:rgba(142,229,185,.22);border-color:rgba(142,229,185,.6);border-style:solid;}
+  .muse-code .label{font-size:12px;opacity:.7;letter-spacing:.1em;}
+  .muse-code code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:18px;font-weight:700;letter-spacing:.15em;flex:1;text-align:left;padding-left:4px;
+  }
+  .muse-code .copy-ic{
+    background:rgba(255,251,245,.2);padding:6px 12px;border-radius:100px;
+    font-size:10.5px;font-weight:700;letter-spacing:.08em;white-space:nowrap;
+  }
+  .muse-code.copied .copy-ic{background:#8EE5B9;color:#1A1310;}
+  .muse-link{
+    display:inline-block;color:var(--cream);text-decoration:none;font-size:13px;
+    padding:10px 20px;border:1px solid rgba(255,251,245,.35);border-radius:100px;
+  }
+
+  /* FAQ */
+  .faq{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:10px;}
+  .faq details{
+    background:var(--paper);border:1px solid var(--line);border-radius:14px;
+    padding:4px 16px;transition:border-color .25s;
+  }
+  .faq details[open]{border-color:var(--tan-light);}
+  .faq summary{
+    list-style:none;cursor:pointer;padding:14px 0;font-size:14.5px;
+    font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary::after{
+    content:"+";font-size:20px;color:var(--tan);font-weight:400;
+    transition:transform .25s;
+  }
+  .faq details[open] summary::after{transform:rotate(45deg);}
+  .faq-body{font-size:13.5px;color:var(--ink-2);line-height:1.8;padding:0 0 14px;}
+
+  /* Payment */
+  .pay-wrap{
+    max-width:580px;margin:0 auto;background:var(--paper);
+    border:1px solid var(--line);border-radius:22px;padding:28px 22px;
+    box-shadow:var(--shadow-lg);
+  }
+  .pay-title{text-align:center;font-size:13.5px;color:var(--ink-2);margin-bottom:14px;letter-spacing:.06em;}
+  .pay-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:20px;
+  }
+  .pay-opt{
+    position:relative;cursor:pointer;background:var(--cream);border:1.5px solid var(--line);
+    border-radius:12px;padding:12px 10px;transition:all .22s;
+    display:flex;flex-direction:column;gap:4px;
+  }
+  .pay-opt input{position:absolute;opacity:0;pointer-events:none;}
+  .pay-opt:hover{border-color:var(--tan-light);}
+  .pay-opt.sel{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:0 8px 20px rgba(61,46,30,.25);}
+  .pay-opt.soon{
+    opacity:.45;cursor:not-allowed;background:#EDE5DA;
+    border-color:rgba(139,111,71,.12);border-style:dashed;
+  }
+  .pay-opt.soon:hover{border-color:rgba(139,111,71,.12);}
+  .pay-opt.soon .po-name{text-decoration:line-through;}
+  .pay-opt.soon::after{
+    content:"尚未開放";position:absolute;bottom:4px;right:6px;
+    font-size:8px;letter-spacing:.14em;font-weight:800;color:var(--tan-dark);
+    opacity:.8;
+  }
+  .pay-opt .po-cat{font-size:9px;letter-spacing:.14em;font-weight:800;color:var(--tan-dark);text-transform:uppercase;}
+  .pay-opt.sel .po-cat{color:var(--tan-light);}
+  .pay-opt .po-name{font-size:12.5px;font-weight:800;line-height:1.35;}
+  .pay-opt .po-price{font-size:11px;opacity:.8;font-weight:700;letter-spacing:.04em;}
+  .pay-opt .po-badge{
+    position:absolute;top:6px;right:6px;font-size:8px;letter-spacing:.1em;font-weight:800;
+    padding:2px 6px;border-radius:999px;
+  }
+  .pay-opt .po-badge.sold{background:#8EE5B9;color:#1A3D2A;}
+  .pay-opt .po-badge.soon{background:var(--cream-2);color:var(--tan-dark);}
+  .pay-opt.sel .po-badge.soon{background:rgba(255,251,245,.2);color:var(--cream);}
+
+  .pay-form label{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:6px;font-weight:700;}
+  .pay-form input[type=text],.pay-form input[type=email]{
+    width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--cream);font-size:15px;color:var(--ink);font-family:inherit;margin-bottom:14px;
+    transition:border-color .2s;
+  }
+  .pay-form input:focus{outline:none;border-color:var(--tan);}
+  .pay-form .form-hint{font-size:11.5px;color:var(--tan-dark);margin:-8px 0 14px;line-height:1.7;opacity:.85;}
+  .invoice-note{
+    margin:4px 0 14px;padding:12px 14px;background:var(--cream-2);border-radius:10px;
+    border:1px solid var(--line);font-size:11.5px;color:var(--ink-2);line-height:1.75;
+  }
+  .invoice-note b{color:var(--ink);}
+  .pay-btn{
+    width:100%;background:linear-gradient(135deg,#3D2E1E 0%,#5A4632 100%);
+    color:var(--cream);border:0;padding:16px;border-radius:100px;
+    font-size:15.5px;font-weight:800;letter-spacing:.04em;cursor:pointer;
+    box-shadow:0 10px 24px rgba(61,46,30,.3);transition:transform .2s,box-shadow .2s;font-family:inherit;
+  }
+  .pay-btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(61,46,30,.36);}
+  .pay-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+  .buy-note{font-size:11.5px;color:var(--ink-2);text-align:center;margin-top:14px;line-height:1.75;}
+
+  .success-box{display:none;background:#F0F9F4;border:1px solid #8EE5B9;border-radius:16px;padding:22px;margin-top:18px;text-align:center;}
+  .success-box.show{display:block;}
+  .success-box h4{margin:0 0 6px;color:#1A3D2A;font-size:15px;}
+  .success-box p{margin:0 0 12px;font-size:13px;color:#2A5340;}
+  .payment-link-fallback{
+    display:inline-block;background:var(--ink);color:var(--cream);text-decoration:none;
+    padding:12px 22px;border-radius:100px;font-size:13.5px;font-weight:800;
+  }
+
+  /* Heads-up */
+  .heads-up{
+    max-width:520px;margin:0 auto;background:var(--paper);border:1px solid var(--line);
+    border-left:4px solid var(--tan);border-radius:14px;padding:22px 24px;
+  }
+  .heads-up-title{font-size:14.5px;font-weight:800;color:var(--ink);margin-bottom:10px;}
+  .heads-up ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;}
+  .heads-up li{position:relative;padding-left:16px;font-size:13.5px;color:var(--ink-2);line-height:1.7;}
+  .heads-up li::before{content:"";position:absolute;left:0;top:10px;width:5px;height:5px;border-radius:50%;background:var(--tan);}
+
+  /* Bottom CTA block */
+  .bottom-cta{text-align:center;padding:52px 20px 20px;position:relative;z-index:2;}
+  .bottom-cta h3{font-size:22px;font-weight:800;margin:0 0 4px;color:var(--ink);}
+  .bottom-cta p{color:var(--ink-2);font-size:14px;margin:0 0 20px;}
+  .bottom-cta a{
+    display:inline-flex;align-items:center;gap:6px;
+    background:linear-gradient(135deg,#3D2E1E 0%,#5A4632 100%);
+    color:var(--cream);text-decoration:none;padding:14px 32px;border-radius:100px;
+    font-size:15px;font-weight:800;letter-spacing:.02em;
+    box-shadow:0 10px 24px rgba(61,46,30,.3);
+  }
+
   footer{
-    text-align:center;padding:48px 20px 60px;color:var(--tan-dark);
-    letter-spacing:.35em;font-size:12px;font-weight:700;
-    position:relative;z-index:2;
+    text-align:center;padding:40px 20px 56px;color:var(--ink-2);
+    font-size:12.5px;line-height:1.9;position:relative;z-index:2;
   }
   footer::before{
-    content:"";display:block;width:64px;height:1px;background:var(--line);
-    margin:0 auto 20px;
+    content:"";display:block;width:64px;height:1px;background:var(--line);margin:0 auto 20px;
   }
+  footer .brand{font-size:13px;font-weight:800;letter-spacing:.35em;color:var(--tan-dark);margin-bottom:8px;}
+  footer a{color:var(--tan-dark);text-decoration:none;border-bottom:1px solid transparent;}
+  footer a:hover{border-bottom-color:var(--tan-dark);}
+  footer .legal{margin-top:8px;font-size:11.5px;opacity:.75;letter-spacing:.02em;}
 
   /* Reveal */
   .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1);}
@@ -450,8 +766,11 @@
     <div class="display-caption reveal">N° 01 <span class="dot">·</span> 12 <span class="dot">·</span> SIBYL × MUSE</div>
 
     <p class="hero-sub reveal">
-      我把所有技能打包成文字，讓你的 Muse 學習<br>
-      你只需要貼上，<strong>它就能幫你工作了</strong><br>
+      你不是不會用 Muse<br>
+      是每次都要重新教它、重新試錯<br>
+      我把自己每天在用的工作方式<br>
+      <strong>一本一本整理成工具書</strong><br>
+      貼上你的 Muse，它就照這本書幫你工作<br>
       <span style="font-size:13px;color:var(--tan-dark)">不是程式不用安裝，不會讀個資不會連你的帳號</span>
     </p>
 
@@ -463,7 +782,7 @@
 
     <div class="why-box reveal">
       <div class="why-head">為什麼不自己問 Muse 就好？</div>
-      <p>自己問，它每次都要你重新交代，成品還不穩定。這些坑我都先踩過、試錯調好了，<strong>你拿到的是整本工作手冊，不是一段還要自己調半天的指令。</strong></p>
+      <p>自己問 Muse，它每次都要你重新交代，今天這樣明天那樣，成品還不穩定。<br><br><strong>工具書不一樣：</strong>規矩、檢查、避坑都先寫好了。你不用想怎麼下指令，只要給它素材和任務，剩下的照書走，不用陪它一起試錯。</p>
     </div>
   </div>
 </header>
@@ -504,6 +823,11 @@
           <li>上架前檢查標籤對不對得上實品</li>
           <li>這些坑我都先踩過、試錯調好了</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>拍了素材卡在字幕文案的人</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>完全不想拍產品、期待保證訂單的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>素材丟進去，成品和文案一整批回來，你只負責找產品和上傳</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$399</span>
           <span class="was">原價 NT$1,599</span>
@@ -528,6 +852,11 @@
           <li>封面與留言文案一起生</li>
           <li>平台規則變了我跟著改</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>有生活素材、想用留言關鍵字帶貨的人</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>只想 AI 生成人像的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>成片、封面、文案、私訊回覆一次齊，不用自己想節奏</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$499</span>
           <span class="was">原價 NT$1,799</span>
@@ -552,6 +881,11 @@
           <li>公開搜尋不連帳號</li>
           <li>留言下單永遠手動</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>每天滑脆找客人滑到累的人</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>想自動洗版留言的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>每天一份真的想買的人清單，留言寫好你手動貼</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$399</span>
           <span class="was">原價 NT$1,599</span>
@@ -576,6 +910,11 @@
           <li>口吻越寫越像你</li>
           <li>留言引導自然不尷尬</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>有產品連結、寫文案像廣告的人</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>想假裝用過沒用過產品的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>整串文案一次寫好，照節奏貼，口吻越寫越像你</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$399</span>
           <span class="was">原價 NT$1,699</span>
@@ -612,6 +951,11 @@
           <li>移除過的不會跑回來</li>
           <li>搜尋條件可以自己養</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>Muse 用久了產出越來越多的人</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>只用一兩個聊天室的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>檔案一頁找得到、點了就開，不用翻聊天紀錄</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$299</span>
           <span class="was">原價 NT$1,499</span>
@@ -635,6 +979,11 @@
           <li>久了還幫你清模糊規矩</li>
           <li>新規矩一行話就能加</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>有固定規矩和偏好、講了又被忘的人</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>沒什麼規矩要記的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>規矩講一次，換聊天室不用重講，衝突先問你不亂選</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$399</span>
           <span class="was">原價 NT$1,599</span>
@@ -658,6 +1007,11 @@
           <li>不被別的話題帶偏</li>
           <li>主串看進度，副串做事</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>同時跑很多事的一人工作者</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>只做一件事的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>一件事一個聊天室，主串看進度，舊資料找得回來</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$299</span>
           <span class="was">原價 NT$1,499</span>
@@ -694,6 +1048,11 @@
           <li>早上一張簡報看完</li>
           <li>先處理哪則講清楚</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>要盯需求、爆款、競品價格的人</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>想連帳號自動化的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>每天定時一份簡報，先處理哪則講清楚</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$499</span>
           <span class="was">原價 NT$1,799</span>
@@ -717,6 +1076,11 @@
           <li>FAQ 寫一次就能自動帶</li>
           <li>敏感問題先丟給你確認</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>自己回客人訊息的老闆</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>想讓 AI 自己亂答應客人的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>私訊來了馬上有回覆，不能亂答的先標出來等你確認</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$399</span>
           <span class="was">原價 NT$1,599</span>
@@ -740,6 +1104,11 @@
           <li>週末回顧自動整理</li>
           <li>決策前先給你利弊比較</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>待辦客人報價全擠在腦袋裡的人</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>有團隊幫你管的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>早上看簡報做決定，進度有人幫你追不漏接</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$599</span>
           <span class="was">原價 NT$1,899</span>
@@ -776,6 +1145,11 @@
           <li>重複去的地方不會再推</li>
           <li>行事曆串好不衝突</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>忙到沒空規劃的媽媽</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>喜歡自己慢慢查的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>週末去哪、晚餐煮什麼，一次想好不用每天想破頭</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$299</span>
           <span class="was">原價 NT$1,499</span>
@@ -799,6 +1173,11 @@
           <li>行程節奏符合你的體力</li>
           <li>備案景點內建，臨時改不慌</li>
         </ul>
+        <div class="who">
+          <div class="who-row"><span class="who-tag who-yes">適合</span><span>自己規劃出國行程的人</span></div>
+          <div class="who-row"><span class="who-tag who-no">不適合</span><span>跟團的人</span></div>
+          <div class="who-row"><span class="who-tag who-get">你會得到</span><span>行程一次排好，總價和手提額度先算清，不被低價騙</span></div>
+        </div>
         <div class="card-price">
           <span class="now"><small>首發</small>NT$399</span>
           <span class="was">原價 NT$1,599</span>
@@ -810,9 +1189,678 @@
   </div>
 </section>
 
-<footer>SIBYL DESIGN</footer>
+<!-- 怎麼開始用 -->
+<section class="block" id="start">
+  <div class="container">
+    <div class="block-head reveal">
+      <h2>怎麼開始用</h2>
+      <p>工具書就是一段文字，貼上 Muse 就能用</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <div class="step-title">在 Muse 點左上角</div>
+          <div class="step-desc">打開後點右下角新增副聊天室</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <div class="step-title">在新對話貼上工具書內容</div>
+          <div class="step-desc">聊天室可以命名為這本工具書的主題</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <div class="step-title">之後任務都丟這個聊天室</div>
+          <div class="step-desc">照它回的步驟傳素材，成品一整批出來</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 常見問題 -->
+<section class="block" id="faq">
+  <div class="container">
+    <div class="block-head reveal">
+      <h2>常見問題</h2>
+      <p>工具書系列共通的疑問</p>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>工具書跟一般教學或範本有什麼不同？</summary>
+        <div class="faq-body">工具書是我把試錯完的設定整理成一段文字，貼上 Muse 就能工作，不是看完要自己重新教。不是程式、不用安裝、不會讀個資、不會連你的帳號。</div>
+      </details>
+      <details>
+        <summary>有提供試用嗎？</summary>
+        <div class="faq-body">不提供試用。工具書就是一段文字，貼上就是你的了，試用等於直接把完整內容給你，所以不開放試用。買之前先看完這頁與該本工具書頁的說明，確定適合你再買。</div>
+      </details>
+      <details>
+        <summary>一次可以買幾本？</summary>
+        <div class="faq-body">一筆訂單只能買一本工具書。這樣信件通知、未來更新、以及總管的管理都比較單純，你也不會忘記已經買了哪幾本。買多本請分幾筆下訂。</div>
+      </details>
+      <details>
+        <summary>工具書會互相衝突嗎？可以一起用嗎？</summary>
+        <div class="faq-body">不會互相衝突。建議一本工具書一個副聊天室，各管各的事；要一起用時再用「Muse 副聊天室分工工具書」把它們串起來。</div>
+      </details>
+      <details>
+        <summary>之後有更新怎麼辦？</summary>
+        <div class="faq-body">小更新免費，會發信件通知，下載同一個連結就是新版，更新操作寫在工具書裡。大改版會另外公告，老買家有優惠價。</div>
+      </details>
+      <details>
+        <summary>需要會寫程式或下指令嗎？</summary>
+        <div class="faq-body">不用。工具書就是一段文字，貼上 Muse 就開始工作了。附步驟教學，照著做就好，操作細節都寫在工具書裡。</div>
+      </details>
+      <details>
+        <summary>可以轉賣或分享給朋友嗎？</summary>
+        <div class="faq-body">不行，一人一份，請勿轉傳轉賣。朋友需要請他自己買一份，這樣我才有辦法繼續更新維護。</div>
+      </details>
+      <details>
+        <summary>我還沒有 Muse，怎麼辦？</summary>
+        <div class="faq-body">先下載並註冊 Muse 再使用工具書，加入方式和從零開始的步驟都寫在工具書裡。沒有 Muse 的話，工具書沒辦法使用。</div>
+      </details>
+      <details>
+        <summary>發票怎麼開？</summary>
+        <div class="faq-body">數位商品合法開立電子發票，統一編號 61347275 由希貝兒設計所開立。進入付款頁後，PayUni 會請你填寫發票載具或統編，依規定寄至你上面填的信箱。</div>
+      </details>
+      <details>
+        <summary>可以退費嗎？</summary>
+        <div class="faq-body">數位商品寄出後不退費，買之前先看完說明、確認你有在用 Muse，確定這本工具書是你需要的再下訂。</div>
+      </details>
+      <details>
+        <summary>買了之後我還要自己做什麼？</summary>
+        <div class="faq-body">給它素材和任務就好。規矩和檢查都在書裡，你不用想指令怎麼下，也不用陪它試錯。</div>
+      </details>
+      <details>
+        <summary>我怕買了不會用？</summary>
+        <div class="faq-body">工具書附步驟教學和常見問題，照著做就能開始。真的卡住，先看書裡的常見問題，多數狀況都寫在裡面了。</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 付款 -->
+<section class="block alt" id="buy">
+  <div class="container">
+    <div class="pay-wrap reveal">
+      <div class="pay-title">選擇你的工具書　一筆訂單一本</div>
+
+      <div class="pay-grid" role="radiogroup" aria-label="選擇工具書">
+        <!-- 分潤賺錢 -->
+        <label class="pay-opt sel" data-tier="399" data-name="蝦皮短影音工具書" data-cat="REVENUE">
+          <input type="radio" name="tool" value="shopee-shorts" checked>
+          <span class="po-badge sold">販售中</span>
+          <span class="po-cat">REVENUE</span>
+          <span class="po-name">蝦皮短影音</span>
+          <span class="po-price">NT$399</span>
+        </label>
+        <label class="pay-opt soon" data-tier="499" data-name="Reels 爆款剪輯工具書" data-cat="REVENUE">
+          <input type="radio" name="tool" value="reels-viral" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">REVENUE</span>
+          <span class="po-name">Reels 爆款剪輯</span>
+          <span class="po-price">NT$499</span>
+        </label>
+        <label class="pay-opt soon" data-tier="399" data-name="Threads 需求撈文工具書" data-cat="REVENUE">
+          <input type="radio" name="tool" value="threads-demand" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">REVENUE</span>
+          <span class="po-name">Threads 需求撈文</span>
+          <span class="po-price">NT$399</span>
+        </label>
+        <label class="pay-opt soon" data-tier="399" data-name="Threads 帶貨文案工具書" data-cat="REVENUE">
+          <input type="radio" name="tool" value="threads-copy" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">REVENUE</span>
+          <span class="po-name">Threads 帶貨文案</span>
+          <span class="po-price">NT$399</span>
+        </label>
+        <!-- Muse 用法 -->
+        <label class="pay-opt soon" data-tier="299" data-name="Muse 檔案總覽工具書" data-cat="MUSE">
+          <input type="radio" name="tool" value="muse-files" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">MUSE</span>
+          <span class="po-name">Muse 檔案總覽</span>
+          <span class="po-price">NT$299</span>
+        </label>
+        <label class="pay-opt soon" data-tier="399" data-name="Muse 規則記憶工具書" data-cat="MUSE">
+          <input type="radio" name="tool" value="muse-rules" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">MUSE</span>
+          <span class="po-name">Muse 規則記憶</span>
+          <span class="po-price">NT$399</span>
+        </label>
+        <label class="pay-opt soon" data-tier="299" data-name="Muse 副聊天室分工工具書" data-cat="MUSE">
+          <input type="radio" name="tool" value="muse-subs" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">MUSE</span>
+          <span class="po-name">Muse 副聊天室分工</span>
+          <span class="po-price">NT$299</span>
+        </label>
+        <!-- 一人公司 -->
+        <label class="pay-opt soon" data-tier="499" data-name="每日撈取自動化工具書" data-cat="SOLO">
+          <input type="radio" name="tool" value="daily-scrape" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">SOLO</span>
+          <span class="po-name">每日撈取自動化</span>
+          <span class="po-price">NT$499</span>
+        </label>
+        <label class="pay-opt soon" data-tier="399" data-name="客服回覆工具書" data-cat="SOLO">
+          <input type="radio" name="tool" value="cs-reply" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">SOLO</span>
+          <span class="po-name">客服回覆</span>
+          <span class="po-price">NT$399</span>
+        </label>
+        <label class="pay-opt soon" data-tier="599" data-name="一人公司總管工具書" data-cat="SOLO">
+          <input type="radio" name="tool" value="solo-dashboard" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">SOLO</span>
+          <span class="po-name">一人公司總管</span>
+          <span class="po-price">NT$599</span>
+        </label>
+        <!-- 生活 -->
+        <label class="pay-opt soon" data-tier="299" data-name="媽媽日常工具書" data-cat="LIFE">
+          <input type="radio" name="tool" value="mom-life" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">LIFE</span>
+          <span class="po-name">媽媽日常</span>
+          <span class="po-price">NT$299</span>
+        </label>
+        <label class="pay-opt soon" data-tier="399" data-name="旅遊規劃工具書" data-cat="LIFE">
+          <input type="radio" name="tool" value="travel-plan" disabled>
+          <span class="po-badge soon">SOON</span>
+          <span class="po-cat">LIFE</span>
+          <span class="po-name">旅遊規劃</span>
+          <span class="po-price">NT$399</span>
+        </label>
+      </div>
+
+      <form class="pay-form" id="payForm" novalidate>
+        <label for="buyerName">您的姓名 <span style="color:#E8604C">*</span>（統一金流發票開立必填）</label>
+        <input type="text" id="buyerName" name="buyer_name" placeholder="請填實際姓名" required autocomplete="name">
+
+        <label for="buyerEmail">電子信箱 <span style="color:#E8604C">*</span>（付款完成後自動寄送工具書）</label>
+        <input type="email" id="buyerEmail" name="email" placeholder="your@email.com" required autocomplete="email">
+        <p class="form-hint">僅用於寄送工具書與未來的版本更新通知，不會用於其他用途，也不會轉給第三方。</p>
+
+        <div class="invoice-note">
+          <b>電子發票說明</b>　進入付款頁後，PayUni 會請你填寫發票載具或統編，依規定合法開立電子發票，寄至你上面填的信箱。
+        </div>
+
+        <button type="submit" class="pay-btn" id="payBtn">前往付款 NT$<span id="payAmount">399</span></button>
+        <p class="buy-note">
+          數位商品寄出後不退費，買之前先確認你有在用 Muse。<br>
+          工具書裡有完整步驟和常見問題，照著做就好。<br>
+          一人一份，請勿轉傳轉賣。
+        </p>
+      </form>
+
+      <div class="success-box" id="successBox">
+        <h4>信箱已登記 ✓</h4>
+        <p>付款完成後，<strong id="orderToolName">工具書</strong>會寄到 <strong id="emailEcho"></strong></p>
+        <a href="#" target="_blank" rel="noopener" class="payment-link-fallback" id="paymentLink">點此前往 PayUni 付款 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 買之前先知道 -->
+<section class="block">
+  <div class="container">
+    <div class="heads-up reveal">
+      <div class="heads-up-title">買之前先知道</div>
+      <ul>
+        <li>這本工具書是自助使用的</li>
+        <li>步驟和常見問題都在工具書裡寫清楚了</li>
+        <li>照著做就能開始　不提供一對一教學</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Bottom CTA -->
+<div class="bottom-cta reveal">
+  <h3>先上架幾支看看</h3>
+  <p>比一直想怎麼剪有用多了</p>
+  <a href="#buy">選一本開始 →</a>
+</div>
+
+<!-- 還沒加入 Muse (靠近頁尾) -->
+<section class="block alt" style="padding:36px 0;">
+  <div class="container">
+    <div class="muse-box reveal" style="padding:22px 24px;">
+      <h3 style="font-size:16px;">還沒加入 Muse？</h3>
+      <p style="font-size:12.5px;margin-bottom:16px;">快來試試個人 AI 助理 Muse<br>加入後 48 小時內至「設定」兌換代碼，我們就能各自獲得 10 億個 Muse 符元</p>
+      <button type="button" class="muse-code" id="museCodeBtn" onclick="copyMuseCode(this)">
+        <span class="label">代碼</span>
+        <code>LHRNE8</code>
+        <span class="copy-ic">點擊複製</span>
+      </button>
+      <a href="https://muse.ai/join" class="muse-link" target="_blank" rel="noopener">前往 muse.ai/join →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">SIBYL DESIGN</div>
+  <div>希貝兒設計所　<a href="https://heysibyl.com/" target="_blank" rel="noopener">heysibyl.com</a></div>
+  <div class="legal">統一編號 61347275　數位商品合法開立電子發票</div>
+  <div class="legal">© 2026 SIBYL.DESIGN　All Rights Reserved</div>
+</footer>
 
 <script>
+// Copy Muse code
+function copyMuseCode(btn){
+  const code = btn.querySelector('code').textContent;
+  navigator.clipboard?.writeText(code).catch(()=>{});
+  btn.classList.add('copied');
+  btn.querySelector('.copy-ic').textContent = '已複製 ✓';
+  setTimeout(()=>{
+    btn.classList.remove('copied');
+    btn.querySelector('.copy-ic').textContent = '點擊複製';
+  },1800);
+}
+
+// PayUni fixed links per price tier
+const PAYUNI_LINKS = {
+  299: 'https://api.payuni.com.tw/api/uop/receive_info/2/1/U072882813/__TIER_299__',
+  399: 'https://api.payuni.com.tw/api/uop/receive_info/2/1/U072882813/RrI4wqXL3g4mt7dMdk2gK',
+  499: 'https://api.payuni.com.tw/api/uop/receive_info/2/1/U072882813/__TIER_499__',
+  599: 'https://api.payuni.com.tw/api/uop/receive_info/2/1/U072882813/__TIER_599__'
+};
+
+// GAS endpoint (fill in after deploy)
+const GAS_ENDPOINT = 'https://script.google.com/macros/s/__DEPLOY_ID__/exec';
+
+// Tool selection
+const opts = document.querySelectorAll('.pay-opt');
+let selected = document.querySelector('.pay-opt.sel');
+
+opts.forEach(opt=>{
+  opt.addEventListener('click',(e)=>{
+    if(opt.classList.contains('soon')){ e.preventDefault(); return; }
+    opts.forEach(o=>o.classList.remove('sel'));
+    opt.classList.add('sel');
+    selected = opt;
+    document.getElementById('payAmount').textContent = opt.dataset.tier;
+    const inp = opt.querySelector('input'); if(inp) inp.checked = true;
+  });
+});
+
+// Submit
+document.getElementById('payForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const btn = document.getElementById('payBtn');
+  const name = document.getElementById('buyerName').value.trim();
+  const email = document.getElementById('buyerEmail').value.trim();
+  if(!name || !email){ return; }
+
+  const tier = selected.dataset.tier;
+  const toolName = selected.dataset.name;
+  const toolValue = selected.querySelector('input').value;
+  const category = selected.dataset.cat;
+  const payLink = PAYUNI_LINKS[tier];
+
+  btn.disabled = true;
+  btn.textContent = '登記中…';
+
+  try{
+    await fetch(GAS_ENDPOINT, {
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({
+        action:'createOrder',
+        source:'skill-hub',
+        tool: toolValue,
+        tool_name: toolName,
+        category: category,
+        tier: Number(tier),
+        amount: Number(tier),
+        buyer_name: name,
+        email: email
+      })
+    });
+  }catch(err){ /* no-cors: ignore */ }
+
+  // Show success + redirect to PayUni
+  document.getElementById('emailEcho').textContent = email;
+  document.getElementById('orderToolName').textContent = toolName;
+  document.getElementById('paymentLink').href = payLink;
+  document.getElementById('paymentLink').textContent = '點此前往 PayUni 付款 NT$' + tier + ' →';
+  document.getElementById('successBox').classList.add('show');
+  setTimeout(()=>{ window.location.href = payLink; }, 800);
+});
+
+// If a card CTA was clicked in the hub, pre-select that tool
+document.querySelectorAll('.card .card-cta').forEach(a=>{
+  a.addEventListener('click',(e)=>{
+    const card = a.closest('.card');
+    const title = card?.querySelector('h3')?.textContent?.trim() || '';
+    const match = Array.from(opts).find(o=>title.includes(o.querySelector('.po-name').textContent.trim()));
+    if(match && !match.classList.contains('soon')){
+      opts.forEach(o=>o.classList.remove('sel'));
+      match.classList.add('sel');
+      selected = match;
+      document.getElementById('payAmount').textContent = match.dataset.tier;
+    }
+  });
+});
+
+</script>
+<!-- Detail Modal -->
+<div class="modal-backdrop" id="detailModal" onclick="closeDetailModal(event)" aria-modal="true" role="dialog">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeDetailModal()" aria-label="關閉">×</button>
+    <div class="modal-head">
+      <div class="modal-meta"><span id="mCat"></span><span id="mBadge"></span></div>
+      <h2 id="mName"></h2>
+      <p class="modal-tagline" id="mTagline"></p>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+    <div class="modal-foot">
+      <div class="modal-foot-price">
+        <span class="m-launch">首發價</span>
+        <div class="m-price-row">
+          <span class="m-now" id="mPrice"></span>
+          <span class="m-was" id="mWas"></span>
+        </div>
+      </div>
+      <div id="mCta"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Toolbook details (完整說明) =====
+const TOOLBOOK_DETAILS = {
+  'shopee_shorts_kit': {
+    cat:'N° 01 · REVENUE · 分潤賺錢', name:'蝦皮短影音工具書',
+    tagline:'拍了素材卡在字幕文案，一天上不了幾支？素材丟進去，成品和文案一整批回來，你只負責找產品和上傳。',
+    paras:[
+      '你是不是也這樣：產品拍了一堆，回家想到要剪輯、上字幕、想文案，就先放著。放久了素材過期，分潤也沒上架，別人一天上好幾支，你一支都還沒出。',
+      '問題不在你不會拍，<strong>是剪輯和文案太吃時間</strong>。這本工具書把我每天產片的工作方式整理好了，貼上你的 Muse，它就照書幫你工作：字幕避開商品卡、文案依產品情境寫、上架前檢查標籤對不對得上實品。這些坑我都先踩過，你不用陪它一起試錯。'
+    ],
+    fit:'會拍產品、不會或不想剪輯、想省生成額度的人',
+    notFit:'完全不想拍產品、期待買了保證有訂單的人',
+    get:'整本工作手冊加步驟教學和常見問題，小更新免費通知。<strong>不是 AI 人像生成，是你的實拍省力包。</strong>',
+    qa:[
+      {q:'沒商品拍怎麼辦？', a:'去屈臣氏、寶雅拍產品正反面各三秒，就是最適合的素材。'},
+      {q:'照片行嗎？', a:'主畫面建議實拍，原因寫在書裡。'}
+    ],
+    disclaimer:'目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度。非蝦皮與 Muse 官方產品，不保證流量、訂單與收入。',
+    price:399, was:1599, sold:true, ctaHref:'./shopee-shorts-kit.html'
+  },
+  'reels_viral_kit': {
+    cat:'N° 02 · REVENUE · 分潤賺錢', name:'Reels 爆款剪輯工具書',
+    tagline:'生活素材拍一堆，剪不出有人看的 Reels？成片、封面、文案、私訊回覆一次齊，不用自己想節奏。',
+    paras:[
+      '你手機裡是不是一堆生活片段，覺得剪出來應該不錯，真的剪又不知道哪裡怪，發出去沒人看，留言關鍵字也沒人留。',
+      '爆款不是運氣，<strong>是節奏和畫面對得上</strong>。這本把我拆爆款、剪自己素材的工作方式整理好了，貼上 Muse，它照書幫你剪：成品先給你確認、封面文案一起生、留言和私訊回覆都備好。你不用自己研究為什麼別人會爆。'
+    ],
+    fit:'有生活素材、想用留言關鍵字帶貨的人',
+    notFit:'只想 AI 生成人像、不想拍生活畫面的人',
+    get:'整本工作手冊加步驟教學，平台規則變了我跟著改，小更新免費。',
+    qa:[
+      {q:'要露臉嗎？', a:'不用，拍手和生活畫面就可以。'},
+      {q:'要自己想文案嗎？', a:'不用，書裡都安排好了，你確認就好。'}
+    ],
+    disclaimer:'非 Muse 官方產品，不保證流量、訂單與收入。',
+    price:499, was:1799, sold:false
+  },
+  'threads_demand_kit': {
+    cat:'N° 03 · REVENUE · 分潤賺錢', name:'Threads 需求撈文工具書',
+    tagline:'每天滑脆找客人滑到累？每天一份真的想買的人清單，留言寫好你手動貼，不連帳號不洗版。',
+    paras:[
+      '你是不是滑脆滑半天，看到的不是賣家偽裝文，就是留言已經擠滿分潤連結，真的想買的人根本找不到，貼了也像 AI 搶答。',
+      '找客人不是滑得久，<strong>是分得出真需求</strong>。這本把我每天撈文的判斷方式整理好了，貼上 Muse，它照書幫你撈、幫你分級、先貼哪則講清楚，留言也寫好，你手動貼就好。公開搜尋不連帳號，帳號安全自己掌握。'
+    ],
+    fit:'做分潤帶貨、想找對題需求的人',
+    notFit:'想自動洗版留言的人',
+    get:'每天一份清單加留言文案，判斷標準都在書裡，不湊數。',
+    qa:[
+      {q:'會不會傷帳號？', a:'不連帳號、不自動化，留言永遠你手動貼。'}
+    ],
+    disclaimer:'非 Muse 官方產品，不保證流量、訂單與收入。',
+    price:399, was:1599, sold:false
+  },
+  'threads_copy_kit': {
+    cat:'N° 04 · REVENUE · 分潤賺錢', name:'Threads 帶貨文案工具書',
+    tagline:'脆文寫得像廣告沒人看？整串文案一次寫好照節奏貼，口吻越寫越像你，連結放留言不洗版。',
+    paras:[
+      '你是不是文案想半天，寫出來自己都覺得像廣告，發出去沒人回，更別說有人買。看別人賣得好，又學不來那個感覺。',
+      '脆文賣得好不是文筆好，<strong>是主文勾情緒、留言一則一個證明點</strong>。這本把我寫帶貨文的工作方式整理好了，貼上 Muse，整串文案一次出來，親用和沒實品兩種寫法分好，誠實不亂保證，口吻還能越寫越像你。'
+    ],
+    fit:'有產品連結、寫文案卡關的人',
+    notFit:'想假裝用過沒用過產品的人',
+    get:'整串文案加留言節奏，照貼就好，不用自己想結構。',
+    qa:[
+      {q:'沒實品能寫嗎？', a:'能，用資訊型寫法，不假裝用過，書裡分得很清楚。'}
+    ],
+    disclaimer:'非 Muse 官方產品，不保證流量、訂單與收入。',
+    price:399, was:1699, sold:false
+  },
+  'muse_files_kit': {
+    cat:'N° 05 · MUSE · Muse 用法', name:'Muse 檔案總覽工具書',
+    tagline:'Muse 用久了檔案一堆，要用找不到？檔案一頁整理好，點了就開，不用翻聊天紀錄。',
+    paras:[
+      '你是不是做了很多檔案和頁面，要用的時候翻聊天紀錄翻到生氣，明明做過就是找不到，最後重做一份。',
+      '產出越多，<strong>整理越重要</strong>。這本把我管理檔案的方式整理好了，貼上 Muse，它幫你把檔案收成一頁：新的排前面、常用的釘選、搜尋找得到、點了直接開。你的調整不會被覆寫，移除過的不會跑回來。'
+    ],
+    fit:'Muse 用久了、產出越來越多的人',
+    notFit:'只用一兩個聊天室的人',
+    get:'一頁找得到所有檔案的總覽，加維護方式寫在書裡。',
+    qa:[
+      {q:'新檔案要自己補嗎？', a:'不用，書裡的規則會讓它自動進來。'}
+    ],
+    disclaimer:'非 Muse 官方產品。',
+    price:299, was:1499, sold:false
+  },
+  'muse_rules_kit': {
+    cat:'N° 06 · MUSE · Muse 用法', name:'Muse 規則記憶工具書',
+    tagline:'規矩講了又忘，換聊天室重講一次？規矩講一次就好，衝突先問你不亂選。',
+    paras:[
+      '你是不是交代過的規矩，它過幾天就忘，換個聊天室又要從頭講，講到最後你都懶得講了，成品品質就開始飄。',
+      '不是它記性差，<strong>是規矩沒被整理成它看得懂的清單</strong>。這本把我管規矩的方式整理好了，貼上 Muse，你的規矩講一次就定下來，兩條規矩打架它先問你，不會自己亂選一邊，久了還幫你清掉模糊的舊規矩。'
+    ],
+    fit:'有固定做事規矩和偏好的人',
+    notFit:'沒什麼規矩要記的人',
+    get:'規矩清單加維護方式，新規矩一行話就能加。',
+    qa:[
+      {q:'規矩改了怎麼辦？', a:'講一句就更新，舊的不會留著打架。'}
+    ],
+    disclaimer:'非 Muse 官方產品。',
+    price:399, was:1599, sold:false
+  },
+  'muse_subs_kit': {
+    cat:'N° 07 · MUSE · Muse 用法', name:'Muse 副聊天室分工工具書',
+    tagline:'所有事擠一個聊天室越聊越亂？一件事一個聊天室，主串看進度，舊資料找得回來。',
+    paras:[
+      '你是不是什麼事都丟同一個聊天室，聊到後面它開始混，舊資料找不到，話題還一直被帶偏，越用越累。',
+      '一個聊天室做所有事，<strong>就像一張桌子堆所有文件</strong>。這本把我分工的方式整理好了，貼上 Muse，主串當總管看進度，每件事一個副聊天室專心做，中斷也接得回來，不被別的話題帶偏。'
+    ],
+    fit:'同時跑很多事的一人工作者',
+    notFit:'只做一件事的人',
+    get:'分工和交接規則都在書裡，照著開聊天室就好。',
+    qa:[
+      {q:'副聊天室太多會不會更亂？', a:'書裡有整理方式，主串一眼看完所有進度。'}
+    ],
+    disclaimer:'非 Muse 官方產品。',
+    price:299, was:1499, sold:false
+  },
+  'daily_scrape_kit': {
+    cat:'N° 08 · SOLO · 一人公司', name:'每日撈取自動化工具書',
+    tagline:'需求、爆款、競品價格每天自己查到累？每天定時一份簡報，先處理哪則講清楚。',
+    paras:[
+      '你是不是每天要盯需求、看爆款、查競品價格，查完半天過去了，正事都沒做，不查又怕錯過。',
+      '情報不是查得多，<strong>是每天準時收到整理好的</strong>。這本把我每日撈取的方式整理好了，貼上 Muse，它定時幫你撈、幫你分級、早上一張簡報看完，先處理哪則講清楚。公開搜尋不連帳號，留言下單永遠手動，帳號安全守則都在書裡。'
+    ],
+    fit:'要盯市場情報的一人公司',
+    notFit:'想連帳號自動化的人',
+    get:'每日簡報加分級標準，不湊數，沒好東西就明說。',
+    qa:[
+      {q:'會不會每天給一堆廢資訊？', a:'書裡的標準就是寧缺勿濫。'}
+    ],
+    disclaimer:'非 Muse 官方產品。',
+    price:499, was:1799, sold:false
+  },
+  'cs_reply_kit': {
+    cat:'N° 09 · SOLO · 一人公司', name:'客服回覆工具書',
+    tagline:'私訊一來就慌，怕答錯又怕回太慢？私訊來了馬上有回覆，不能亂答的先標出來等你確認。',
+    paras:[
+      '你是不是客人私訊一來就緊張，回太慢怕跑單，答太快怕答錯價格庫存，抱怨訊息更不知道怎麼回才不火上加油。',
+      '客服最難的不是打字，<strong>是分寸</strong>。這本把我回客人的方式整理好了，貼上 Muse，私訊來了馬上有回覆可以貼，不能承諾的先標出來，價格庫存沒確認前不會先答應，抱怨訊息也有處理分寸。'
+    ],
+    fit:'自己回客人訊息的老闆',
+    notFit:'想讓 AI 自己亂答應客人的人',
+    get:'回覆文案加不能承諾清單，FAQ 寫一次就能一直用。',
+    qa:[
+      {q:'客人問到書裡沒有的怎麼辦？', a:'它會先標出來等你，不會亂編。'}
+    ],
+    disclaimer:'非 Muse 官方產品。',
+    price:399, was:1599, sold:false
+  },
+  'solo_dashboard_kit': {
+    cat:'N° 10 · SOLO · 一人公司', name:'一人公司總管工具書',
+    tagline:'待辦、客人、報價全擠在腦袋裡？早上看簡報做決定就好，進度有人幫你追不漏接。',
+    paras:[
+      '你是不是一個人當老闆，待辦、客人、報價、回顧全擠在腦袋裡，怕漏接客人、怕報錯價、週末想回顧又想不起來這週做了什麼。',
+      '一個人不是不能管，<strong>是不能全靠腦袋記</strong>。這本把我管一人公司的方式整理好了，貼上 Muse，早上看簡報做決定，定價先試算再報，客人進度幫你追，週末回顧自動整理，決策前先給你利弊比較。'
+    ],
+    fit:'一人公司、接案、自己當老闆的人',
+    notFit:'有團隊幫你管的人',
+    get:'待辦、客人、報價、回顧一套管法，都在書裡。',
+    qa:[
+      {q:'我事情沒那麼多需要嗎？', a:'事情越雜越需要，腦袋空出來才能做正事。'}
+    ],
+    disclaimer:'非 Muse 官方產品。',
+    price:599, was:1899, sold:false
+  },
+  'mom_life_kit': {
+    cat:'N° 11 · LIFE · 生活', name:'媽媽日常工具書',
+    tagline:'週末去哪、晚餐煮什麼每天想破頭？一次幫你想好，年齡花費推車都先看好。',
+    paras:[
+      '你是不是每天都在想晚餐煮什麼、週末帶孩子去哪，想半天最後還是去同一個地方、煮同樣的菜，累的是想，不是做。',
+      '媽媽的時間不該花在重複想。這本把我規劃日常的方式整理好了，貼上 Muse，<strong>親子景點照年齡花費推車先篩好</strong>，晚餐清單避開過敏食材，行事曆串好不衝突，重複去的地方不會再推。'
+    ],
+    fit:'忙到沒空規劃的媽媽',
+    notFit:'喜歡自己慢慢查的人',
+    get:'景點、晚餐、紀錄一套日常管法，越用越懂你家。',
+    qa:[
+      {q:'孩子照片隱私呢？', a:'書裡有檢查提醒，發文前先幫你看。'}
+    ],
+    disclaimer:'非 Muse 官方產品。',
+    price:299, was:1499, sold:false
+  },
+  'travel_plan_kit': {
+    cat:'N° 12 · LIFE · 生活', name:'旅遊規劃工具書',
+    tagline:'出國行程排到累，比價比到眼花？行程一次排好，總價和手提額度先算清，不被低價騙。',
+    paras:[
+      '你是不是出國前排程排到累，機票看起來便宜，加行李加稅費又變貴，行程排太滿玩回來比上班還累。',
+      '旅遊規劃最怕低價陷阱和排到累。這本把我排行程的方式整理好了，貼上 Muse，<strong>含稅費行李比總價</strong>，超重先發現，行程照你的體力排，備案景點先備好，臨時改不慌。'
+    ],
+    fit:'自己規劃出國行程的人',
+    notFit:'跟團的人',
+    get:'行程、比價、備案一套規劃法，都在書裡。',
+    qa:[
+      {q:'帶小孩適合嗎？', a:'書裡會照年齡和步調調整，不排到大人小孩都累。'}
+    ],
+    disclaimer:'非 Muse 官方產品。',
+    price:399, was:1599, sold:false
+  }
+};
+
+// 卡片標題 → slug 對照（讓卡片不用硬寫 slug）
+const TITLE_TO_SLUG = {
+  '蝦皮短影音工具書':'shopee_shorts_kit',
+  'Reels 爆款剪輯工具書':'reels_viral_kit',
+  'Threads 需求撈文工具書':'threads_demand_kit',
+  'Threads 帶貨文案工具書':'threads_copy_kit',
+  'Muse 檔案總覽工具書':'muse_files_kit',
+  'Muse 規則記憶工具書':'muse_rules_kit',
+  'Muse 副聊天室分工工具書':'muse_subs_kit',
+  '每日撈取自動化工具書':'daily_scrape_kit',
+  '客服回覆工具書':'cs_reply_kit',
+  '一人公司總管工具書':'solo_dashboard_kit',
+  '媽媽日常工具書':'mom_life_kit',
+  '旅遊規劃工具書':'travel_plan_kit'
+};
+
+// 在每張卡片插入「了解更多」按鈕（自動注入，不動 HTML）
+document.querySelectorAll('.grid .card').forEach(card=>{
+  const title = card.querySelector('h3')?.textContent?.trim();
+  const slug = TITLE_TO_SLUG[title];
+  if (!slug) return;
+  card.dataset.slug = slug;
+  if (card.querySelector('.learn-more')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'learn-more';
+  btn.innerHTML = '了解更多 <span style="font-size:14px;">→</span>';
+  btn.addEventListener('click',()=>openDetailModal(slug));
+  const cta = card.querySelector('.card-cta') || card.querySelector('.note');
+  if (cta) card.insertBefore(btn, cta);
+  else card.appendChild(btn);
+});
+
+const SHARED_FOOTER_NOTE = '這本工具書是自助使用的，步驟和常見問題都在書裡寫清楚，照著做就能開始，不提供一對一教學。不提供試用，因為工具書就是一段文字，貼上就是你的了。一人一份，請勿轉傳轉賣。小更新免費，發信件通知，下載同一個連結就是新版。';
+
+function openDetailModal(slug){
+  const d = TOOLBOOK_DETAILS[slug];
+  if (!d) return;
+  document.getElementById('mCat').textContent = d.cat;
+  document.getElementById('mBadge').className = d.sold ? 'modal-badge-sold' : 'modal-badge-soon';
+  document.getElementById('mBadge').textContent = d.sold ? '販售中' : 'Coming Soon';
+  document.getElementById('mName').textContent = d.name;
+  document.getElementById('mTagline').textContent = d.tagline;
+
+  const body = document.getElementById('mBody');
+  body.innerHTML = `
+    <section>${d.paras.map(p=>`<p>${p}</p>`).join('')}</section>
+    <div class="m-sep"></div>
+    <div class="modal-who">
+      <div class="modal-who-row"><span class="modal-who-tag yes">適合</span><span>${d.fit}</span></div>
+      <div class="modal-who-row"><span class="modal-who-tag no">不適合</span><span>${d.notFit}</span></div>
+      <div class="modal-who-row"><span class="modal-who-tag get">你會得到</span><span>${d.get}</span></div>
+    </div>
+    <div class="m-sep"></div>
+    <div class="modal-qa">
+      <div class="modal-qa-head">常見疑問</div>
+      ${d.qa.map(it=>`<div class="modal-qa-item"><div class="modal-qa-q">${it.q}</div><div class="modal-qa-a">${it.a}</div></div>`).join('')}
+    </div>
+    <div class="m-sep"></div>
+    ${d.disclaimer ? `<div class="modal-disclaimer">※ ${d.disclaimer}</div>` : ''}
+    <div class="modal-disclaimer" style="margin-top:12px;">${SHARED_FOOTER_NOTE}</div>
+  `;
+
+  document.getElementById('mPrice').textContent = 'NT$'+d.price;
+  document.getElementById('mWas').textContent = '原價 NT$'+d.was.toLocaleString();
+
+  const cta = document.getElementById('mCta');
+  if (d.sold && d.ctaHref){
+    cta.innerHTML = `<a class="m-cta" href="${d.ctaHref}">立即購買 <span style="font-size:16px;">→</span></a>`;
+  } else {
+    cta.innerHTML = `<button class="m-cta m-soon-cta" disabled>尚未開放</button>`;
+  }
+  const modal = document.getElementById('detailModal');
+  modal.classList.add('show');
+  document.body.classList.add('modal-open');
+  modal.querySelector('.modal-body').scrollTop = 0;
+}
+
+function closeDetailModal(event){
+  if (event && event.target && event.target.id !== 'detailModal' && !event.target.closest('.modal-close')) return;
+  document.getElementById('detailModal').classList.remove('show');
+  document.body.classList.remove('modal-open');
+}
+document.addEventListener('keydown',e=>{
+  if (e.key === 'Escape') closeDetailModal();
+});
+
 // Scroll reveal
 const io = new IntersectionObserver((entries)=>{
   entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});

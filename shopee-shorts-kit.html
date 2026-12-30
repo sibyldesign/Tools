@@ -2,22 +2,21 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>蝦皮短影音工具書 商品頁</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>蝦皮短影音工具書｜Reels 剪輯工具書｜專業人士短影音｜Sibyl Design</title>
 <style>
   :root{
-    --cream:#F5EFE6;
-    --cream-2:#EFE6D8;
-    --paper:#FFFBF5;
-    --ink:#3D2E1E;
-    --ink-2:#5A4632;
-    --tan:#A67C52;
-    --tan-light:#C9A77C;
-    --tan-dark:#8B6F47;
-    --accent:#B8865A;
-    --line:rgba(139,111,71,.18);
-    --shadow:0 2px 20px rgba(93,70,50,.08);
-    --shadow-lg:0 10px 40px rgba(93,70,50,.14);
+    --cream:#F6F1EA;
+    --cream-2:#EFE8DE;
+    --paper:#FFFDFA;
+    --ink:#2F2419;
+    --ink-2:#5C4B3B;
+    --tan:#9A734C;
+    --tan-light:#C9AE8F;
+    --tan-dark:#7A5434;
+    --line:rgba(122,96,68,.15);
+    --shadow:0 6px 24px rgba(61,46,30,.06), 0 1px 4px rgba(61,46,30,.04);
+    --shadow-lg:0 14px 36px rgba(61,46,30,.10);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{scroll-behavior:smooth}
@@ -28,1092 +27,860 @@
     color:var(--ink);
     line-height:1.7;
     font-size:16px;
-    overflow-x:hidden;
+    overflow-x:clip;
     -webkit-font-smoothing:antialiased;
+    letter-spacing:.01em;
+    padding-bottom:calc(92px + env(safe-area-inset-bottom));
   }
-  .container{max-width:640px;margin:0 auto;padding:0 20px}
+  .container{max-width:640px;margin:0 auto;padding:0 16px}
 
   body::before{
-    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.3;
     background-image:radial-gradient(circle at 20% 30%,rgba(166,124,82,.06) 0,transparent 40%),
-                     radial-gradient(circle at 80% 70%,rgba(201,167,124,.08) 0,transparent 45%);
+                     radial-gradient(circle at 80% 70%,rgba(201,167,124,.07) 0,transparent 45%);
   }
 
-  .hero{
-    padding:32px 20px 48px;
-    text-align:center;
-    position:relative;
-    background:linear-gradient(180deg,var(--cream-2) 0%,var(--cream) 100%);
-    overflow:hidden;
-    isolation:isolate;
+  /* 滾動動畫系統 */
+  .reveal-up{
+    opacity:0;
+    transform:translateY(24px) scale(.985);
+    transition:opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1);
+    will-change:opacity,transform;
   }
+  .reveal-up.in{opacity:1;transform:translateY(0) scale(1);}
+  .reveal-delay-1{transition-delay:.06s}
+  .reveal-delay-2{transition-delay:.12s}
+  @keyframes panelFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .fade-in{animation:panelFade .28s ease both;}
+
+  /* ===== 頂部韓系極簡三分頁列 ===== */
+  .reels-tabbar{
+    position:sticky;top:0;z-index:120;
+    background:rgba(246,241,234,.94);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    padding:10px 10px;
+  }
+  .reels-tabbar-inner{
+    max-width:680px;margin:0 auto;
+    display:flex;gap:5px;padding:4px;
+    background:rgba(122,96,68,.09);
+    border-radius:999px;
+  }
+  .reels-tab{
+    flex:1 1 0;min-width:0;min-height:48px;padding:6px 4px;
+    border:none;border-radius:999px;
+    background:transparent;color:#7A634C;
+    font-size:13.5px;font-weight:700;cursor:pointer;
+    font-family:inherit;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+    transition:all .22s cubic-bezier(.22,1,.36,1);
+  }
+  .reels-tab:active{transform:scale(.95);}
+  .reels-tab.is-active{
+    background:#FFFDFA;color:#2F2419;
+    box-shadow:0 3px 12px rgba(47,36,25,.10), 0 0 0 1px rgba(122,96,68,.08);
+  }
+  @media(max-width:380px){.reels-tab{font-size:12px;padding:6px 2px;}}
+
+  /* ===== 三分頁共用入口橫幅 + 免費工具書次要按鈕 ===== */
+  .reels-books-banner-wrap{padding:0 12px;position:relative;z-index:5;max-width:680px;margin:0 auto;}
+  .reels-books-banner{
+    display:block;margin:10px 0 8px;padding:15px 16px;
+    min-height:64px;border-radius:16px;
+    background:#6b4a2a;color:#fff8ee;
+    text-align:center;text-decoration:none;
+    box-shadow:0 8px 20px rgba(107,74,42,.24);
+    transition:transform .16s ease;
+  }
+  .reels-books-banner:active{transform:scale(.98);}
+  .reels-books-main{display:block;font-size:19px;font-weight:900;letter-spacing:.5px;}
+  .reels-books-sub{display:block;margin-top:3px;font-size:13px;color:#f0e2cc;}
+  .reels-free-pill{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;min-height:46px;padding:10px 16px;margin-bottom:6px;
+    border-radius:14px;background:#FFFDFA;color:#6b4a2a;
+    border:1.5px solid #d8c3a5;font-size:14.5px;font-weight:800;
+    text-decoration:none;box-shadow:var(--shadow);
+    transition:transform .15s ease,background .2s ease;
+  }
+  .reels-free-pill:active{transform:scale(.98);background:#EFE8DE;}
+
+  .reels-books-btn{
+    display:block;max-width:640px;margin:18px auto;padding:16px;
+    border-radius:16px;background:#6b4a2a;color:#fff8ee;
+    font-size:17px;font-weight:800;text-align:center;text-decoration:none;
+    box-shadow:0 8px 20px rgba(107,74,42,.24);
+    position:relative;z-index:5;transition:transform .15s ease;
+  }
+  .reels-books-btn:active{transform:scale(.98);}
+
+  #panel-reels,#panel-pro{background:var(--cream);padding:16px 14px 36px;color:var(--ink);font-size:16px;line-height:1.7;position:relative;z-index:2}
+  .reels-hero{text-align:center;padding:24px 8px 8px}
+  .reels-label{display:inline-block;background:#8a5a33;color:#fff8ee;border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;letter-spacing:.5px}
+  .reels-title{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    font-size:29px;font-weight:800;line-height:1.32;letter-spacing:-.01em;
+    margin:16px 0 12px;color:var(--ink);
+  }
+  .reels-sub{max-width:600px;margin:0 auto;text-align:left;font-size:15.5px;line-height:1.8;color:var(--ink-2)}
+  .reels-brand{text-align:center;font-weight:700;color:#8a5a33;margin:18px 0;font-size:14px}
+  .reels-card{max-width:640px;margin:16px auto;background:var(--paper);border:1px solid #ead9bf;border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+  .reels-card h2{font-size:19.5px;font-weight:800;margin:0 0 10px;color:#4a3319}
+  .reels-card h3{font-size:16.5px;font-weight:800;margin:16px 0 8px;color:#6b4a2a}
+  .reels-list{margin:0;padding-left:20px;color:var(--ink-2)}
+  .reels-list li{margin:8px 0}
+  .reels-list li strong{color:var(--ink)}
+  .reels-note{color:#7a5c3a;font-size:14.5px;line-height:1.7}
+
+  /* 互動膠囊與網格 */
+  .reels-scroll-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 10px;-webkit-overflow-scrolling:touch;}
+  .reels-scroll-row::-webkit-scrollbar{display:none;}
+  .reels-aud{flex:0 0 auto;min-height:48px;padding:8px 16px;border:1px solid #d8c3a5;border-radius:999px;background:#fffaf2;color:#6b4a2a;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:all .18s ease;}
+  .reels-type-btns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 12px}
+  @media(min-width:520px){.reels-type-btns{grid-template-columns:repeat(5,1fr);}}
+  .reels-type{min-height:48px;border:1px solid #d8c3a5;border-radius:14px;background:#fffaf2;color:#6b4a2a;font-size:14.5px;font-weight:700;cursor:pointer;padding:8px 6px;font-family:inherit;transition:all .18s ease;}
+  .reels-pro-btns,.reels-pro-entry-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .reels-pro,.reels-pro-entry-btn{min-height:52px;border:1px solid #d8c3a5;border-radius:14px;background:#fffaf2;color:#6b4a2a;font-size:15px;font-weight:800;cursor:pointer;padding:8px 4px;font-family:inherit;transition:all .18s ease;}
+  .reels-aud:active,.reels-type:active,.reels-pro:active,.reels-pro-entry-btn:active{transform:scale(.95);}
+  .reels-aud.is-active,.reels-type.is-active,.reels-pro.is-active{background:#6b4a2a;color:#fff8ee;border-color:#6b4a2a;box-shadow:0 6px 14px rgba(107,74,42,.24);}
+  .reels-type-result{background:#fffaf2;border:1px solid #ead9bf;border-radius:16px;padding:16px;margin-top:8px;}
+  .reels-type-result p{margin:6px 0;}
+
+  /* 省時計算機 */
+  .reels-calc-box{background:linear-gradient(135deg,#FFFBF5 0%,#F3E9DB 100%);border:1px solid #dec9ad;border-radius:20px;padding:20px;max-width:640px;margin:16px auto;box-shadow:var(--shadow);}
+  .reels-slider{width:100%;accent-color:#6b4a2a;height:28px;cursor:pointer;}
+  .reels-calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .reels-calc-stat{background:#FFFDFA;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;}
+  .reels-calc-stat .num{font-size:26px;font-weight:900;color:#6b4a2a;line-height:1.2;}
+  .reels-calc-stat .lbl{font-size:12px;color:#7a5c3a;margin-top:2px;}
+
+  /* 專業人士：防買重互動開關 */
+  .reels-mode-switch{display:flex;gap:6px;padding:4px;background:rgba(122,96,68,.10);border-radius:14px;margin:12px 0 16px;}
+  .reels-mode-btn{flex:1;min-height:46px;border:none;border-radius:10px;background:transparent;color:#6b4a2a;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;padding:6px 8px;transition:all .2s ease;}
+  .reels-mode-btn.is-active{background:#FFFDFA;color:#2F2419;box-shadow:0 2px 8px rgba(47,36,25,.10);}
+
+  .reels-pro-panel{border:1px solid #ead9bf;border-radius:16px;padding:16px;margin:12px 0;background:#fffaf2}
+  .reels-pro-entry{max-width:640px;margin:16px auto;background:#fffdf8;border:1px solid #ead9bf;border-radius:18px;padding:20px;box-shadow:var(--shadow);color:#3d2c1c;line-height:1.7}
+  .reels-pack-btn{display:block;width:100%;margin-top:10px;padding:14px;border:none;border-radius:14px;background:#c49a63;color:#fff8ee;font-size:15.5px;font-weight:800;text-align:center;text-decoration:none;cursor:pointer;font-family:inherit}
+  .reels-price{text-align:center}
+  .reels-price-tag{display:inline-block;background:#c49a63;color:#fff8ee;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
+  .reels-price-num{font-size:40px;font-weight:900;color:#6b4a2a;margin:8px 0}
+  .reels-price-old{font-size:16px;font-weight:400;color:#a08a6d;text-decoration:line-through}
+  .reels-buy{display:block;max-width:420px;margin:12px auto;padding:16px;border-radius:16px;background:#8a5a33;color:#fff8ee;font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 8px 18px rgba(107,74,42,.24);transition:transform .15s ease;}
+  .reels-buy:active{transform:scale(.97);}
+  .reels-buy-ghost{display:block;max-width:420px;margin:8px auto 12px;padding:12px 16px;border-radius:14px;background:#fffaf2;color:#6b4a2a;border:1.5px solid #d8c3a5;font-size:14.5px;font-weight:700;text-decoration:none;transition:transform .15s ease;}
+  .reels-buy-ghost:active{transform:scale(.97);}
+  .reels-fine{font-size:13px;color:#8a7a63}
+  .reels-center{text-align:center}
+  #panel-reels details,#panel-pro details{border-top:1px solid #ead9bf;padding:12px 2px}
+  #panel-reels summary,#panel-pro summary{font-weight:700;cursor:pointer;min-height:32px}
+  @media(min-width:768px){.reels-title{font-size:32px}.reels-tab{font-size:15.5px}}
+
+  /* ===== 原蝦皮分頁樣式 ===== */
+  .hero{padding:32px 20px 48px;text-align:center;position:relative;background:linear-gradient(180deg,var(--cream-2) 0%,var(--cream) 100%);overflow:hidden;isolation:isolate;}
   .hero .container{position:relative;z-index:2;}
-
   .hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
-  .blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;animation:blobFloat 22s ease-in-out infinite;}
+  .blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.48;animation:blobFloat 22s ease-in-out infinite;}
   .blob-1{width:260px;height:260px;background:radial-gradient(circle,var(--tan-light) 0%,transparent 70%);top:-80px;left:-60px;}
   .blob-2{width:220px;height:220px;background:radial-gradient(circle,#D4B896 0%,transparent 70%);top:180px;right:-70px;animation-delay:-7s;}
   .blob-3{width:200px;height:200px;background:radial-gradient(circle,#C9A77C 0%,transparent 70%);bottom:-60px;left:30%;animation-delay:-14s;}
-  @keyframes blobFloat{
-    0%,100%{transform:translate(0,0) scale(1);}
-    33%{transform:translate(20px,-20px) scale(1.08);}
-    66%{transform:translate(-15px,15px) scale(.95);}
-  }
-  .hero-grid{
-    position:absolute;inset:0;pointer-events:none;
-    background-image:linear-gradient(rgba(139,111,71,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(139,111,71,.06) 1px,transparent 1px);
-    background-size:36px 36px;
-    -webkit-mask-image:radial-gradient(ellipse at center,black 20%,transparent 75%);
-    mask-image:radial-gradient(ellipse at center,black 20%,transparent 75%);
-  }
-
-  .sticker{
-    position:absolute;z-index:3;
-    background:var(--paper);border:1px solid var(--line);
-    border-radius:14px;padding:7px 11px;
-    font-size:10.5px;font-weight:700;color:var(--ink);
-    box-shadow:0 8px 20px rgba(93,70,50,.14);
-    display:flex;align-items:center;gap:5px;
-    white-space:nowrap;
-    animation:stickerFloat 5.5s ease-in-out infinite;
-  }
+  @keyframes blobFloat{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(20px,-20px) scale(1.08);}66%{transform:translate(-15px,15px) scale(.95);}}
+  .hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(122,96,68,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(122,96,68,.05) 1px,transparent 1px);background-size:36px 36px;-webkit-mask-image:radial-gradient(ellipse at center,black 20%,transparent 75%);mask-image:radial-gradient(ellipse at center,black 20%,transparent 75%);}
+  .sticker{position:absolute;z-index:3;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:7px 11px;font-size:10.5px;font-weight:700;color:var(--ink);box-shadow:0 6px 16px rgba(61,46,30,.08);display:flex;align-items:center;gap:5px;white-space:nowrap;animation:stickerFloat 5.5s ease-in-out infinite;}
   .sticker .dot{width:5px;height:5px;border-radius:50%;background:var(--tan);display:inline-block;}
-  .sticker-1{top:46px;left:4px;--r:-8deg;animation-delay:-.4s;}
-  .sticker-2{top:88px;right:6px;--r:7deg;animation-delay:-2.1s;}
-  .sticker-3{top:310px;left:0;--r:-5deg;animation-delay:-3.6s;}
-  .sticker-4{top:280px;right:4px;--r:9deg;animation-delay:-1.2s;}
-  @keyframes stickerFloat{
-    0%,100%{transform:translateY(0) rotate(var(--r,0deg));}
-    50%{transform:translateY(-8px) rotate(var(--r,0deg));}
-  }
-
-  .status-chip{
-    display:inline-flex;align-items:center;gap:7px;
-    padding:6px 14px;border-radius:100px;
-    background:rgba(255,251,245,.75);
-    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-    border:1px solid var(--line);
-    font-size:11px;color:var(--tan-dark);font-weight:700;
-    letter-spacing:.08em;
-    box-shadow:0 2px 10px rgba(93,70,50,.08);
-    margin-bottom:22px;
-  }
-  .status-chip .live{
-    width:7px;height:7px;border-radius:50%;background:#E8604C;
-    box-shadow:0 0 0 4px rgba(232,96,76,.2);
-    animation:livePulse 1.6s ease-in-out infinite;
-  }
-  @keyframes livePulse{
-    0%,100%{box-shadow:0 0 0 4px rgba(232,96,76,.2);}
-    50%{box-shadow:0 0 0 7px rgba(232,96,76,.05);}
-  }
-
-  h1{
-    font-size:30px;font-weight:800;line-height:1.3;
-    margin:0 0 4px;letter-spacing:-.01em;color:var(--ink);
-  }
-  .accent-word{
-    background-image:linear-gradient(transparent 62%,rgba(201,167,124,.55) 62%,rgba(201,167,124,.55) 94%,transparent 94%);
-    padding:0 6px;display:inline-block;
-  }
-
-  .phone-mock{
-    position:relative;
-    width:190px;height:340px;
-    margin:24px auto 10px;
-    border-radius:28px;
-    background:linear-gradient(180deg,#2A2017 0%,#1A1310 100%);
-    padding:7px;
-    box-shadow:0 30px 60px -20px rgba(93,70,50,.4),0 0 0 1px rgba(255,251,245,.08),inset 0 2px 0 rgba(255,251,245,.1);
-    animation:phoneFloat 4.5s ease-in-out infinite;
-    cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
-  }
-  .phone-mock:active{animation-play-state:paused;transform:scale(.97);}
-  @keyframes phoneFloat{
-    0%,100%{transform:translateY(0) rotate(-2deg);}
-    50%{transform:translateY(-8px) rotate(2deg);}
-  }
-  .phone-screen{
-    width:100%;height:100%;border-radius:22px;overflow:hidden;position:relative;
-  }
-  .phone-notch{
-    position:absolute;top:0;left:50%;transform:translateX(-50%);
-    width:52px;height:12px;background:#000;
-    border-bottom-left-radius:10px;border-bottom-right-radius:10px;
-    z-index:5;
-  }
-  .phone-hint{
-    display:inline-block;margin-top:8px;font-size:10px;color:var(--tan-dark);
-    opacity:.6;letter-spacing:.1em;font-weight:700;
-    text-decoration:none;transition:opacity .2s;
-  }
-  .phone-hint:hover{opacity:.95;}
-
-  .hook{
-    font-size:14.5px;line-height:1.85;color:var(--ink-2);
-    margin:20px auto 0;max-width:440px;
-  }
+  .sticker-1{top:46px;left:6px;--r:-6deg;animation-delay:-.4s;}
+  .sticker-2{top:88px;right:8px;--r:6deg;animation-delay:-2.1s;}
+  .sticker-3{top:310px;left:2px;--r:-4deg;animation-delay:-3.6s;}
+  .sticker-4{top:280px;right:6px;--r:7deg;animation-delay:-1.2s;}
+  @keyframes stickerFloat{0%,100%{transform:translateY(0) rotate(var(--r,0deg));}50%{transform:translateY(-8px) rotate(var(--r,0deg));}}
+  .status-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:100px;background:rgba(255,253,250,.85);border:1px solid var(--line);font-size:11px;color:var(--tan-dark);font-weight:700;letter-spacing:.08em;box-shadow:var(--shadow);margin-bottom:22px;}
+  .status-chip .live{width:7px;height:7px;border-radius:50%;background:#9A734C;}
+  h1{font-size:30px;font-weight:800;line-height:1.3;margin:0 0 4px;letter-spacing:-.01em;color:var(--ink);}
+  .accent-word{background-image:linear-gradient(transparent 62%,rgba(201,174,143,.5) 62%,rgba(201,174,143,.5) 94%,transparent 94%);padding:0 6px;display:inline-block;}
+  .phone-mock{position:relative;width:190px;height:340px;margin:24px auto 10px;border-radius:28px;background:linear-gradient(180deg,#2A2017 0%,#1A1310 100%);padding:7px;box-shadow:0 24px 48px -18px rgba(61,46,30,.32),0 0 0 1px rgba(255,251,245,.08);animation:phoneFloat 4.5s ease-in-out infinite;cursor:pointer;user-select:none;}
+  @keyframes phoneFloat{0%,100%{transform:translateY(0) rotate(-1.5deg);}50%{transform:translateY(-7px) rotate(1.5deg);}}
+  .phone-screen{width:100%;height:100%;border-radius:22px;overflow:hidden;position:relative;}
+  .phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:52px;height:12px;background:#000;border-bottom-left-radius:10px;border-bottom-right-radius:10px;z-index:5;}
+  .phone-hint{display:inline-block;margin-top:8px;font-size:10.5px;color:var(--tan-dark);opacity:.75;letter-spacing:.08em;font-weight:700;text-decoration:none;}
+  .hook{font-size:14.5px;line-height:1.85;color:var(--ink-2);margin:20px auto 0;max-width:440px;}
   .hook strong{color:var(--ink);font-weight:700;}
-
-  .stat-strip{
-    display:flex;justify-content:center;gap:6px;flex-wrap:wrap;
-    margin:16px auto 6px;max-width:360px;
-  }
-  .stat-chip{
-    display:inline-flex;align-items:center;gap:5px;
-    padding:6px 11px;border-radius:12px;
-    background:var(--paper);border:1px solid var(--line);
-    font-size:11px;color:var(--ink);font-weight:700;
-    box-shadow:0 2px 6px rgba(93,70,50,.06);
-  }
+  .stat-strip{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:16px auto 6px;max-width:360px;}
+  .stat-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:11px;color:var(--ink);font-weight:700;box-shadow:var(--shadow);}
   .stat-chip .ic{color:var(--tan);font-size:9px;}
-
-  .price-wrap{display:inline-block;position:relative;margin-top:28px;}
-  .price-wrap .launch{
-    position:absolute;top:-12px;right:-10px;
-    background:#E8604C;color:#fff;
-    padding:4px 10px;border-radius:10px;font-size:9.5px;
-    letter-spacing:.14em;font-weight:900;
-    transform:rotate(8deg);
-    box-shadow:0 6px 14px rgba(232,96,76,.45);
-    z-index:4;white-space:nowrap;
-  }
-  .price-pill{
-    display:inline-flex;align-items:baseline;gap:10px;
-    background:linear-gradient(135deg,#3D2E1E 0%,#5A4632 100%);
-    color:var(--cream);
-    padding:14px 26px;border-radius:100px;
-    font-weight:700;
-    box-shadow:0 12px 30px rgba(61,46,30,.3),0 0 0 1px rgba(255,251,245,.08);
-    position:relative;overflow:hidden;
-  }
-  .price-pill::before{
-    content:"";position:absolute;inset:0;
-    background:linear-gradient(90deg,transparent 30%,rgba(255,251,245,.22) 50%,transparent 70%);
-    animation:shimmer 3.2s ease-in-out infinite;
-    pointer-events:none;
-  }
-  @keyframes shimmer{
-    0%{transform:translateX(-100%);}
-    100%{transform:translateX(100%);}
-  }
-  .price-pill .was{font-size:13px;text-decoration:line-through;opacity:.5;font-weight:400;position:relative;z-index:1;}
-  .price-pill .now{font-size:22px;position:relative;z-index:1;}
-  .price-pill .currency{font-size:14px;opacity:.7;position:relative;z-index:1;}
-
-  .phone-iframe{
-    width:100%;height:100%;border:0;display:block;background:#1A1310;
-  }
-
-  .fine-print{
-    font-size:12px;color:var(--tan-dark);
-    opacity:.75;margin-top:16px;font-style:italic;
-    max-width:380px;margin-left:auto;margin-right:auto;
-    line-height:1.7;
-  }
-
-  .scroll-ind{
-    margin:28px auto 0;
-    display:flex;flex-direction:column;align-items:center;gap:8px;
-    color:var(--tan-dark);
-    font-size:10px;letter-spacing:.3em;font-weight:700;
-    opacity:.55;
-  }
-  .scroll-ind .line{
-    width:1px;height:28px;overflow:hidden;position:relative;
-  }
-  .scroll-ind .line::after{
-    content:"";position:absolute;inset:0;background:var(--tan-dark);
-    animation:scrollDown 2.2s ease-in-out infinite;
-  }
-  @keyframes scrollDown{
-    0%,100%{transform:translateY(-100%);}
-    50%{transform:translateY(0);}
-  }
-
-  @media(prefers-reduced-motion:reduce){
-    .blob,.sticker,.phone-mock,.price-pill::before,.scroll-ind .line::after,.status-chip .live{animation:none;}
-  }
-
-  section{padding:48px 0;position:relative;z-index:2}
-  .section-head{text-align:center;margin-bottom:32px}
-  h2{
-    font-size:22px;font-weight:800;margin:0 0 8px;color:var(--ink);letter-spacing:-.005em;
-  }
-  .section-sub{color:var(--ink-2);font-size:14px;margin:0}
-
-  .task-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .task-card{
-    background:var(--paper);
-    border-radius:18px;padding:24px 16px;
-    text-align:center;
-    border:1px solid var(--line);
-    box-shadow:var(--shadow);
-    transition:transform .3s cubic-bezier(.2,.8,.2,1);
-  }
-  .task-card:active{transform:scale(.97)}
-  .task-num{
-    font-size:11px;letter-spacing:.3em;color:var(--tan);font-weight:600;
-    margin-bottom:12px;
-  }
-  .task-icon{margin-bottom:10px;display:flex;justify-content:center;color:var(--tan-dark)}
-  .task-icon svg{width:34px;height:34px;stroke-width:1.4}
-  .task-label{font-size:16px;font-weight:700;color:var(--ink)}
-
-  .divider-text{
-    display:flex;align-items:center;gap:16px;
-    color:var(--tan-dark);font-size:13px;letter-spacing:.15em;
-    margin:28px 0;
-  }
-  .divider-text::before,.divider-text::after{
-    content:"";flex:1;height:1px;background:var(--line);
-  }
-
-  .feature-list{
-    background:var(--paper);
-    border-radius:20px;padding:28px 24px;
-    box-shadow:var(--shadow);
-    border:1px solid var(--line);
-  }
-  .feature-list p{margin:0 0 16px;line-height:1.75}
-  .feature-list p:last-child{margin-bottom:0}
-  .feature-list .dim{color:var(--ink-2);font-size:14px}
-
-  .change-examples{
-    display:grid;gap:10px;margin:20px 0;
-  }
-  .change-row{
-    display:flex;align-items:center;gap:12px;
-    background:var(--cream-2);padding:12px 16px;border-radius:12px;
-    font-size:14px;
-  }
-  .change-row .arrow{color:var(--tan);font-weight:700}
-  .change-row .cmd{color:var(--ink-2)}
-  .change-row .result{color:var(--ink);font-weight:600}
-
-  .steps{counter-reset:step}
-  .step{
-    display:flex;gap:16px;margin-bottom:20px;
-    background:var(--paper);padding:20px;border-radius:16px;
-    border:1px solid var(--line);
-  }
-  .step-num{
-    counter-increment:step;
-    min-width:32px;height:32px;
-    background:var(--ink);color:var(--cream);
-    border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font-weight:700;font-size:14px;
-  }
-  .step-num::before{content:counter(step)}
-  .step-body{flex:1}
-  .step-title{font-weight:700;margin-bottom:4px;font-size:15px}
-  .step-desc{font-size:14px;color:var(--ink-2);line-height:1.6}
-
-  .muse-box{
-    background:linear-gradient(135deg,var(--ink) 0%,var(--tan-dark) 100%);
-    color:var(--cream);
-    padding:28px 24px;border-radius:20px;
-    text-align:center;
-    box-shadow:var(--shadow-lg);
-  }
-  .muse-box h3{margin:0 0 8px;font-size:17px}
-  .muse-box p{margin:0 0 20px;font-size:13px;opacity:.85;line-height:1.7}
-  .muse-code{
-    background:rgba(255,251,245,.12);
-    border:1px dashed rgba(255,251,245,.35);
-    padding:12px 14px;border-radius:12px;
-    display:flex;align-items:center;justify-content:space-between;
-    gap:10px;margin-bottom:12px;
-    cursor:pointer;color:inherit;font-family:inherit;width:100%;
-    -webkit-tap-highlight-color:transparent;
-    transition:background .2s, border-color .2s, transform .15s;
-  }
-  .muse-code:hover{background:rgba(255,251,245,.18);}
-  .muse-code:active{transform:scale(.98);}
-  .muse-code.copied{background:rgba(142,229,185,.22);border-color:rgba(142,229,185,.6);border-style:solid;}
-  .muse-code .label{font-size:12px;opacity:.7;letter-spacing:.1em;}
-  .muse-code code{
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-    font-size:18px;font-weight:700;letter-spacing:.15em;flex:1;text-align:left;
-    padding-left:4px;
-  }
-  .muse-code .copy-ic{
-    background:rgba(255,251,245,.2);padding:6px 12px;border-radius:100px;
-    font-size:10.5px;font-weight:700;letter-spacing:.08em;white-space:nowrap;
-    transition:all .25s;display:inline-flex;align-items:center;gap:4px;
-  }
-  .muse-code.copied .copy-ic{background:#8EE5B9;color:#1A1310;}
-  .muse-link{
-    display:inline-block;
-    color:var(--cream);text-decoration:none;
-    font-size:13px;padding:10px 20px;
-    border:1px solid rgba(255,251,245,.35);
-    border-radius:100px;
-    transition:background .2s;
-  }
-  .muse-link:active{background:rgba(255,251,245,.1)}
-
-  .fit-grid{display:grid;gap:14px}
-  .fit-card{
-    background:var(--paper);
-    border-radius:16px;padding:20px;
-    border:1px solid var(--line);
-    box-shadow:var(--shadow);
-  }
-  .fit-card h3{
-    margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px;
-  }
-  .fit-card.yes h3{color:var(--tan-dark)}
-  .fit-card.no h3{color:#A05D52}
-  .fit-list{list-style:none;padding:0;margin:0}
-  .fit-list li{
-    padding:8px 0;font-size:14px;line-height:1.6;color:var(--ink-2);
-    display:flex;gap:10px;
-  }
-  .fit-list li::before{
-    content:"";flex-shrink:0;width:6px;height:6px;border-radius:50%;
-    background:var(--tan-light);margin-top:10px;
-  }
-  .fit-card.no .fit-list li::before{background:#D4A99F}
-
-  .get-box{
-    background:var(--paper);border-radius:20px;padding:28px 24px;
-    border:1px solid var(--line);box-shadow:var(--shadow);
-  }
-  .get-box ul{list-style:none;padding:0;margin:0}
-  .get-box li{
-    padding:12px 0;border-bottom:1px solid var(--line);
-    display:flex;align-items:center;gap:12px;font-size:14.5px;
-  }
-  .get-box li:last-child{border-bottom:none}
-  .check{
-    flex-shrink:0;width:22px;height:22px;border-radius:50%;
-    background:var(--tan);color:var(--cream);
-    display:flex;align-items:center;justify-content:center;font-size:13px;
-  }
-  .get-note{
-    margin-top:16px;padding:14px;background:var(--cream-2);
-    border-radius:12px;font-size:13px;color:var(--ink-2);line-height:1.7;
-  }
-
-  .faq{background:var(--paper);border-radius:20px;overflow:hidden;
-    border:1px solid var(--line);box-shadow:var(--shadow);
-  }
-  .faq details{border-bottom:1px solid var(--line)}
-  .faq details:last-child{border-bottom:none}
-  .faq summary{
-    padding:18px 20px;cursor:pointer;font-weight:600;font-size:15px;
-    display:flex;justify-content:space-between;align-items:center;gap:12px;
-    list-style:none;
-  }
-  .faq summary::-webkit-details-marker{display:none}
-  .faq summary::after{
-    content:"+";font-size:22px;color:var(--tan);font-weight:400;
-    transition:transform .3s;
-  }
-  .faq details[open] summary::after{transform:rotate(45deg)}
-  .faq-body{
-    padding:0 20px 18px;font-size:14px;color:var(--ink-2);line-height:1.8;
-  }
-
-  .pricing{
-    background:linear-gradient(180deg,var(--cream-2) 0%,var(--cream) 100%);
-    border-radius:24px;padding:36px 24px;text-align:center;
-    border:1px solid var(--line);box-shadow:var(--shadow-lg);
-    margin-top:12px;
-  }
-  .launch-tag{
-    display:inline-block;font-size:11px;letter-spacing:.25em;
-    color:var(--tan-dark);background:var(--paper);
-    padding:5px 14px;border-radius:100px;margin-bottom:16px;
-    border:1px solid var(--line);
-  }
-  .price-main{
-    display:flex;align-items:baseline;justify-content:center;gap:12px;
-    margin-bottom:6px;
-  }
-  .price-now{font-size:52px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1}
+  .price-wrap{display:inline-block;position:relative;margin-top:26px;}
+  .price-wrap .launch{position:absolute;top:-10px;right:-10px;background:#7A5434;color:#fff;padding:3px 9px;border-radius:999px;font-size:9px;letter-spacing:.12em;font-weight:800;z-index:4;white-space:nowrap;}
+  .price-pill{display:inline-flex;align-items:baseline;gap:10px;background:#2F2419;color:var(--cream);padding:13px 26px;border-radius:100px;font-weight:700;box-shadow:0 10px 24px rgba(47,36,25,.20);}
+  .price-pill .was{font-size:13px;text-decoration:line-through;opacity:.55;font-weight:400;}
+  .price-pill .now{font-size:22px;}
+  .price-pill .currency{font-size:14px;opacity:.7;}
+  .phone-iframe{width:100%;height:100%;border:0;display:block;background:#1A1310;}
+  .fine-print{font-size:12px;color:var(--tan-dark);opacity:.78;margin-top:16px;max-width:380px;margin-left:auto;margin-right:auto;line-height:1.7;}
+  .scroll-ind{margin:24px auto 0;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--tan-dark);font-size:10px;letter-spacing:.3em;font-weight:700;opacity:.55;}
+  .scroll-ind .line{width:1px;height:26px;overflow:hidden;position:relative;}
+  .scroll-ind .line::after{content:"";position:absolute;inset:0;background:var(--tan-dark);animation:scrollDown 2.2s ease-in-out infinite;}
+  @keyframes scrollDown{0%,100%{transform:translateY(-100%);}50%{transform:translateY(0);}}
+  section{padding:40px 0;position:relative;z-index:2}
+  .pricing{background:var(--paper);border-radius:24px;padding:32px 20px;text-align:center;border:1px solid var(--line);box-shadow:var(--shadow-lg);margin-top:12px;}
+  .launch-tag{display:inline-block;font-size:11px;letter-spacing:.18em;color:var(--tan-dark);background:var(--cream-2);padding:5px 14px;border-radius:100px;margin-bottom:14px;font-weight:700;}
+  .price-main{display:flex;align-items:baseline;justify-content:center;gap:12px;margin-bottom:6px;}
+  .price-now{font-size:48px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1}
   .price-now .nt{font-size:18px;opacity:.6;margin-right:2px}
-  .price-was{
-    font-size:16px;color:var(--ink-2);text-decoration:line-through;opacity:.55;
-  }
-  .price-meta{font-size:13px;color:var(--ink-2);margin:4px 0 24px}
-
-  .buy-form{text-align:left;margin-top:12px}
-  .buy-form label{
-    display:block;font-size:12px;color:var(--ink-2);
-    margin-bottom:6px;letter-spacing:.05em;
-  }
-  .buy-form input[type="email"]{
-    width:100%;padding:16px 18px;border-radius:14px;
-    border:1.5px solid var(--line);background:var(--paper);
-    font-size:16px;color:var(--ink);
-    font-family:inherit;
-    transition:border-color .2s,box-shadow .2s;
-  }
-  .buy-form input[type="email"]:focus{
-    outline:none;border-color:var(--tan);
-    box-shadow:0 0 0 4px rgba(166,124,82,.12);
-  }
-  .buy-form .form-hint{font-size:12px;color:var(--ink-2);opacity:.75;margin-top:8px;line-height:1.6}
-  .buy-form input[type="text"]:focus{
-    outline:none;border-color:var(--tan);
-    box-shadow:0 0 0 4px rgba(166,124,82,.12);
-  }
-  .buy-btn{
-    width:100%;padding:18px;margin-top:16px;
-    background:var(--ink);color:var(--cream);
-    border:none;border-radius:14px;
-    font-size:16px;font-weight:700;letter-spacing:.05em;
-    cursor:pointer;font-family:inherit;
-    box-shadow:0 8px 20px rgba(61,46,30,.25);
-    transition:transform .15s,box-shadow .2s;
-  }
-  .buy-btn:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(61,46,30,.25)}
-  .buy-btn:disabled{opacity:.6;cursor:not-allowed}
-  .buy-note{
-    font-size:11px;color:var(--ink-2);opacity:.7;margin-top:14px;line-height:1.7;
-  }
-  .success-box{
-    display:none;background:var(--paper);border:1px solid var(--tan-light);
-    padding:22px;border-radius:14px;text-align:center;
-  }
-  .success-box.show{display:block}
-  .success-box h4{margin:0 0 6px;color:var(--ink);font-size:16px}
-  .success-box p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.8;}
-
-  .heads-up{
-    background:var(--paper);
-    border-radius:16px;padding:20px 22px;
-    margin-top:16px;
-    border:1px solid var(--line);
-    box-shadow:var(--shadow);
-  }
-  .heads-up-title{
-    font-size:14px;font-weight:700;color:var(--ink);
-    margin-bottom:10px;letter-spacing:.03em;
-    display:flex;align-items:center;gap:8px;
-  }
-  .heads-up-title::before{
-    content:"";width:4px;height:14px;background:var(--tan);border-radius:2px;display:inline-block;
-  }
+  .price-was{font-size:15px;color:var(--ink-2);text-decoration:line-through;opacity:.6;}
+  .price-meta{font-size:12.5px;color:var(--ink-2);margin:6px 0 22px}
+  .heads-up{background:var(--paper);border-radius:18px;padding:20px 22px;margin-top:16px;border:1px solid var(--line);box-shadow:var(--shadow);}
+  .heads-up-title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .heads-up-title::before{content:"";width:4px;height:14px;background:var(--tan);border-radius:2px;display:inline-block;}
   .heads-up ul{margin:0;padding:0;list-style:none}
-  .heads-up li{
-    padding:5px 0 5px 14px;font-size:14px;color:var(--ink-2);line-height:1.7;
-    position:relative;
-  }
-  .heads-up li::before{
-    content:"";position:absolute;left:0;top:14px;width:4px;height:4px;
-    background:var(--tan-light);border-radius:50%;
-  }
-
-  .closing{
-    text-align:center;padding:48px 20px;
-    font-size:18px;color:var(--ink);font-weight:600;line-height:1.7;
-  }
-  .closing span{display:block;color:var(--ink-2);font-size:14px;font-weight:400;margin-top:8px}
-
-  footer{
-    background:var(--ink);color:var(--cream);
-    padding:36px 20px 28px;text-align:center;font-size:12px;
-  }
-  footer a{color:var(--cream);text-decoration:none;border-bottom:1px solid rgba(245,239,230,.3)}
-  footer .brand{font-size:14px;font-weight:700;margin-bottom:8px;letter-spacing:.05em}
-  footer .line{opacity:.7;margin:4px 0;line-height:1.7}
+  .heads-up li{padding:5px 0 5px 14px;font-size:14px;color:var(--ink-2);line-height:1.7;position:relative;}
+  .heads-up li::before{content:"";position:absolute;left:0;top:14px;width:4px;height:4px;background:var(--tan-light);border-radius:50%;}
+  .closing{text-align:center;padding:36px 20px;font-size:18px;color:var(--ink);font-weight:700;line-height:1.7;}
+  .closing span{display:block;color:var(--ink-2);font-size:14px;font-weight:400;margin-top:6px}
+  footer{background:#2F2419;color:var(--cream);padding:36px 20px 28px;text-align:center;font-size:12px;}
+  footer a{color:var(--cream);text-decoration:none;border-bottom:1px solid rgba(246,241,234,.3)}
+  footer .brand{font-size:14px;font-weight:700;margin-bottom:8px;letter-spacing:.06em}
+  footer .line{opacity:.75;margin:4px 0;line-height:1.7}
   footer .copy{opacity:.5;font-size:11px;margin-top:16px;letter-spacing:.05em}
-
-  .sticky-cta{
-    position:fixed;left:16px;right:16px;bottom:16px;
-    background:var(--ink);color:var(--cream);
-    padding:14px 20px;border-radius:100px;
-    display:none;align-items:center;justify-content:space-between;gap:12px;
-    box-shadow:0 10px 30px rgba(61,46,30,.3);
-    z-index:100;cursor:pointer;text-decoration:none;
-    animation:slideUp .4s cubic-bezier(.2,.8,.2,1);
-  }
+  .sticky-cta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#2F2419;color:var(--cream);padding:12px 18px;border-radius:999px;display:none;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 28px rgba(47,36,25,.28);z-index:110;cursor:pointer;text-decoration:none;}
   .sticky-cta.show{display:flex}
-  .sticky-cta .label{font-size:13px;opacity:.8}
+  .sticky-cta .label{font-size:13px;opacity:.9;font-weight:600}
   .sticky-cta .price{font-weight:800;font-size:16px}
-  .sticky-cta .arrow{font-size:18px}
-  @keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
-
-  .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
-  .reveal.in{opacity:1;transform:translateY(0)}
-
-  .summary-section-wrap{background:var(--cream-2);padding:44px 0;position:relative;z-index:2}
-  .clarify-list{margin-bottom:24px}
-  .clarify-row{
-    display:flex;gap:12px;align-items:flex-start;
-    padding:14px 18px;
-    background:var(--paper);
-    border-radius:12px;
-    margin-bottom:10px;
-    border:1px solid var(--line);
-    font-size:14.5px;line-height:1.7;
-    color:var(--ink);
-  }
-  .clarify-mark{
-    color:var(--tan);font-weight:700;font-size:16px;line-height:1.5;flex-shrink:0;
-  }
+  .summary-section-wrap{background:var(--cream-2);padding:40px 0;position:relative;z-index:2}
+  .clarify-row{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;background:var(--paper);border-radius:14px;margin-bottom:10px;border:1px solid var(--line);font-size:14.5px;line-height:1.7;color:var(--ink);}
+  .clarify-mark{color:var(--tan);font-weight:700;font-size:15px;line-height:1.5;flex-shrink:0;}
   .summary-blocks{display:grid;gap:12px}
-  .summary-block{
-    background:var(--paper);
-    border-radius:16px;padding:20px 22px;
-    border:1px solid var(--line);
-    box-shadow:var(--shadow);
-  }
-  .summary-block-head{
-    font-size:15px;font-weight:700;color:var(--ink);
-    margin-bottom:12px;padding-left:12px;position:relative;
-  }
-  .summary-block-head::before{
-    content:"";position:absolute;left:0;top:5px;
-    width:4px;height:14px;background:var(--tan);border-radius:2px;
-  }
+  .summary-block{background:var(--paper);border-radius:18px;padding:20px 22px;border:1px solid var(--line);box-shadow:var(--shadow);}
+  .summary-block-head{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:10px;padding-left:12px;position:relative;}
+  .summary-block-head::before{content:"";position:absolute;left:0;top:5px;width:4px;height:14px;background:var(--tan);border-radius:2px;}
   .summary-block ul{list-style:none;padding:0;margin:0}
-  .summary-block li{
-    padding:5px 0 5px 16px;font-size:14px;color:var(--ink-2);line-height:1.7;position:relative;
-  }
-  .summary-block li::before{
-    content:"";position:absolute;left:4px;top:14px;width:4px;height:4px;
-    background:var(--tan-light);border-radius:50%;
-  }
+  .summary-block li{padding:5px 0 5px 16px;font-size:14px;color:var(--ink-2);line-height:1.7;position:relative;}
+  .summary-block li::before{content:"";position:absolute;left:4px;top:14px;width:4px;height:4px;background:var(--tan-light);border-radius:50%;}
   .summary-block li strong{color:var(--ink);font-weight:700}
-  .fine-notes{
-    margin-top:22px;padding:16px 18px;
-    border-top:1px dashed var(--line);
-  }
-  .fine-notes p{
-    margin:4px 0;font-size:12px;color:var(--ink-2);opacity:.85;line-height:1.7;
-  }
-
-  @media(min-width:500px){
-    h1{font-size:32px}
-    .hero{padding:80px 20px 50px}
-  }
+  .fine-notes{margin-top:20px;padding:14px 18px;border-top:1px dashed var(--line);}
+  .fine-notes p{margin:4px 0;font-size:12px;color:var(--ink-2);opacity:.85;line-height:1.7;}
+  @media(min-width:500px){h1{font-size:32px}.hero{padding:64px 20px 46px}}
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="hero-bg">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-    <div class="hero-grid"></div>
+<!-- ===== 三分頁列 ===== -->
+<nav class="reels-tabbar" role="tablist">
+  <div class="reels-tabbar-inner">
+    <button type="button" class="reels-tab is-active" data-reels-tab="shopee" role="tab">蝦皮短影音工具書</button>
+    <button type="button" class="reels-tab" data-reels-tab="reels" role="tab">Reels 剪輯工具書</button>
+    <button type="button" class="reels-tab" data-reels-tab="pro" role="tab">專業人士短影音</button>
   </div>
+</nav>
 
-  <div class="sticker sticker-1"><span class="dot"></span>0 消耗額度</div>
-  <div class="sticker sticker-2"><span class="dot"></span>18 秒直式</div>
-  <div class="sticker sticker-3"><span class="dot"></span>繁中字幕</div>
-  <div class="sticker sticker-4"><span class="dot"></span>Muse 剪輯</div>
+<!-- ===== 三分頁共用入口橫幅 + 免費工具書直達 ===== -->
+<div class="reels-books-banner-wrap">
+  <a class="reels-books-banner" href="https://books.heysibyl.com/" target="_blank" rel="noopener">
+    <span class="reels-books-main">看全部 50+ 本工具書 →</span>
+    <span class="reels-books-sub">賺錢流量、工作效率、親子工具、生活好玩，books 站還有免費工具書先拿</span>
+  </a>
+  <a class="reels-free-pill" href="https://books.heysibyl.com/#free" target="_blank" rel="noopener">
+    先拿免費工具書 →
+  </a>
+</div>
 
-  <div class="container">
-    <div class="status-chip reveal">
-      <span class="live"></span>
-      <span>SIBYL.DESIGN × MUSE 首發上架</span>
+<!-- ===== 分頁 1：蝦皮短影音工具書 ===== -->
+<div id="panel-shopee" class="reels-panel">
+  <header class="hero">
+    <div class="hero-bg">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+      <div class="hero-grid"></div>
     </div>
-
-    <h1 class="reveal">
-      蝦皮短影音工具書<br>
-      <span class="accent-word">不會剪輯</span>也能<br>
-      一天上架好幾支
-    </h1>
-
-    <div class="phone-mock" id="phoneMock" aria-label="實機剪輯示範影片">
-      <div class="phone-notch"></div>
-      <div class="phone-screen">
-        <iframe class="phone-iframe"
-          src="https://www.youtube.com/embed/EkRflBzSZO0?autoplay=1&mute=1&loop=1&playlist=EkRflBzSZO0&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1"
-          title="實機剪輯示範"
-          frameborder="0"
-          allow="autoplay; encrypted-media; picture-in-picture"
-          allowfullscreen
-          loading="lazy"></iframe>
+    <div class="sticker sticker-1"><span class="dot"></span>0 消耗額度</div>
+    <div class="sticker sticker-2"><span class="dot"></span>18 秒直式</div>
+    <div class="sticker sticker-3"><span class="dot"></span>繁中字幕</div>
+    <div class="sticker sticker-4"><span class="dot"></span>Muse 剪輯</div>
+    <div class="container">
+      <div class="status-chip reveal-up"><span class="live"></span><span>SIBYL.DESIGN × MUSE 首發上架</span></div>
+      <h1 class="reveal-up reveal-delay-1">蝦皮短影音工具書<br><span class="accent-word">不會剪輯</span>也能<br>一天上架好幾支</h1>
+      <div class="phone-mock reveal-up reveal-delay-2" aria-label="實機剪輯示範影片">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <iframe class="phone-iframe" src="https://www.youtube.com/embed/EkRflBzSZO0?autoplay=1&mute=1&loop=1&playlist=EkRflBzSZO0&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1" title="實機剪輯示範" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
       </div>
-    </div>
-    <a href="https://youtu.be/EkRflBzSZO0" target="_blank" rel="noopener" class="phone-hint" id="phoneHint">實機剪輯示範 · 開啟 YouTube Short →</a>
-
-    <p class="hook reveal">
-      <strong>實拍產品</strong>丟進去，Muse 自動配字幕、音效、文案；<br>
-      成品一整批回來，你只負責找產品與上傳。
-    </p>
-
-    <div class="stat-strip reveal">
-      <span class="stat-chip"><span class="ic">◆</span>18 秒直式</span>
-      <span class="stat-chip"><span class="ic">◆</span>字幕自動配色</span>
-      <span class="stat-chip"><span class="ic">◆</span>文案依產品輪替</span>
-    </div>
-
-    <div class="price-wrap">
-      <span class="launch">LAUNCH</span>
-      <div class="price-pill">
-        <span class="was">NT$599</span>
-        <span class="currency">NT$</span>
-        <span class="now">399</span>
+      <a href="https://youtu.be/EkRflBzSZO0" target="_blank" rel="noopener" class="phone-hint">實機剪輯示範 · 開啟 YouTube Short →</a>
+      <p class="hook reveal-up"><strong>實拍產品</strong>丟進去，Muse 自動配字幕、音效、文案；<br>成品一整批回來，你只負責找產品與上傳。</p>
+      <div class="stat-strip reveal-up">
+        <span class="stat-chip"><span class="ic">◆</span>18 秒直式</span>
+        <span class="stat-chip"><span class="ic">◆</span>字幕自動配色</span>
+        <span class="stat-chip"><span class="ic">◆</span>文案依產品輪替</span>
       </div>
+      <div class="price-wrap reveal-up">
+        <span class="launch">LAUNCH</span>
+        <div class="price-pill"><span class="was">NT$599</span><span class="currency">NT$</span><span class="now">399</span></div>
+      </div>
+      <p class="fine-print reveal-up">※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，來回對話仍會消耗額度</p>
+      <div class="scroll-ind"><span>SCROLL</span><span class="line"></span></div>
     </div>
+  </header>
 
-    <p class="fine-print reveal">※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，來回對話仍會消耗額度</p>
-
-    <div class="scroll-ind">
-      <span>SCROLL</span>
-      <span class="line"></span>
-    </div>
-  </div>
-</header>
-
-<section class="summary-section-wrap">
-  <div class="container">
-    <div class="clarify-list reveal" style="margin-bottom:20px">
-      <div class="clarify-row" style="background:var(--paper);border-left:3px solid var(--tan-light);">
+  <section class="summary-section-wrap">
+    <div class="container">
+      <div class="clarify-row reveal-up" style="border-left:3px solid var(--tan-light);">
         <span class="clarify-mark">✦</span>
         <div>我把所有技能打包成文字，讓你的 Muse 學習<br>你只需要貼上，它就能幫你工作了<br><strong>不是程式不用安裝，不會讀個資不會連你的帳號</strong><br>附步驟教學照著做就好</div>
       </div>
-    </div>
-
-    <div class="clarify-list reveal" style="margin-bottom:28px">
-      <div class="clarify-row" style="background:var(--cream);border-left:3px solid var(--tan);">
+      <div class="clarify-row reveal-up" style="background:var(--cream);border-left:3px solid var(--tan);">
         <span class="clarify-mark">!</span>
         <div><strong>先說清楚，這本工具書要付費的</strong><br>這不是 AI 人像生成，是要自己拍產品正反面各三秒；素材丟進 Muse，字幕、剪輯、文案一整批出來。</div>
       </div>
-    </div>
-
-    <div class="clarify-list reveal">
-      <div class="clarify-row">
-        <span class="clarify-mark">✦</span>
-        <div>不用自己剪 15 秒影片</div>
+      <div class="summary-blocks">
+        <div class="summary-block reveal-up">
+          <div class="summary-block-head">你卡住的是不是這些</div>
+          <ul><li>想做蝦皮分潤，卻卡在產片</li><li>文案想半天，字幕調半天</li><li>剪完一支就累了，一天上不了幾支</li><li>自己問 AI，每次都要重新交代，成品還不穩定</li></ul>
+        </div>
+        <div class="summary-block reveal-up">
+          <div class="summary-block-head">這本工具書幫你省下的</div>
+          <ul><li><strong>剪輯的力氣：</strong>素材丟進去，成品回來</li><li><strong>上字幕的力氣：</strong>都設定好，不擋畫面</li><li><strong>寫文案的力氣：</strong>每支依產品情境寫，不模板化</li><li>你只要找產品、實拍、上傳</li></ul>
+        </div>
+        <div class="summary-block reveal-up">
+          <div class="summary-block-head">購買須知</div>
+          <ul><li>買斷使用，非訂閱；小更新免費</li><li>自助使用，不提供一對一教學</li><li>一人一份，請勿轉傳轉賣</li></ul>
+        </div>
       </div>
-      <div class="clarify-row">
-        <span class="clarify-mark">✦</span>
-        <div>不用想文案，不用剪輯上字幕</div>
-      </div>
-      <div class="clarify-row">
-        <span class="clarify-mark">✦</span>
-        <div>目前產片不消耗生成額度</div>
-      </div>
-    </div>
-
-    <div class="summary-blocks reveal">
-      <div class="summary-block">
-        <div class="summary-block-head">你卡住的是不是這些</div>
-        <ul>
-          <li>想做蝦皮分潤，卻卡在產片</li>
-          <li>文案想半天，字幕調半天</li>
-          <li>剪完一支就累了，一天上不了幾支</li>
-          <li>自己問 AI，每次都要重新交代，成品還不穩定</li>
-        </ul>
-      </div>
-
-      <div class="summary-block">
-        <div class="summary-block-head">為什麼不自己問 Muse 就好</div>
-        <ul>
-          <li>這本工具書就像你 Muse 的課本</li>
-          <li>它看課本習得知識，才能協助你</li>
-          <li>沒課本，它每次都要你重新教，還會亂猜</li>
-          <li><strong>你買的是我試錯完的設定，不是一段自己也要調半天的指令</strong></li>
-        </ul>
-      </div>
-
-      <div class="summary-block">
-        <div class="summary-block-head">這本工具書幫你省下的</div>
-        <ul>
-          <li><strong>剪輯的力氣：</strong>素材丟進去，成品回來</li>
-          <li><strong>上字幕的力氣：</strong>都設定好，不擋畫面</li>
-          <li><strong>寫文案的力氣：</strong>每支依產品情境寫，不模板化</li>
-          <li>你只要找產品、實拍、上傳</li>
-        </ul>
-      </div>
-
-      <div class="summary-block">
-        <div class="summary-block-head">購買須知</div>
-        <ul>
-          <li>買斷使用，非訂閱；小更新免費</li>
-          <li>自助使用，不提供一對一教學</li>
-          <li>一人一份，請勿轉傳轉賣</li>
-        </ul>
+      <div class="fine-notes reveal-up">
+        <p>※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度</p>
+        <p>※ 非蝦皮與 Muse 官方產品，不保證流量、訂單與收入</p>
       </div>
     </div>
+  </section>
 
-    <div class="fine-notes reveal">
-      <p>※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度</p>
-      <p>※ 非蝦皮與 Muse 官方產品，不保證流量、訂單與收入</p>
+  <section id="buy">
+    <div class="container">
+      <div class="pricing reveal-up">
+        <span class="launch-tag">FIRST LAUNCH 首發價</span>
+        <div class="price-main"><div class="price-now"><span class="nt">NT$</span>399</div></div>
+        <div class="price-was">原價 NT$599</div>
+        <p class="price-meta">買斷使用 不是訂閱</p>
+        <!-- 換商品處：books 後台確認商品 id 後換成對應商品頁／結帳參數 -->
+        <a class="reels-buy" href="https://books.heysibyl.com/#shopee-shorts" target="_blank" rel="noopener">直接購買蝦皮短影音工具書</a>
+        <a class="reels-buy-ghost" href="https://books.heysibyl.com/#free" target="_blank" rel="noopener">先拿免費工具書 →</a>
+        <p class="reels-fine">付款填資料都在 books 站完成，安全結帳，books 站還有免費工具書先拿</p>
+      </div>
+
+      <a class="reels-books-btn reveal-up" href="https://books.heysibyl.com/" target="_blank" rel="noopener">其他工具書都在這裡，看全部 50+ 本 →</a>
+
+      <div class="heads-up reveal-up">
+        <div class="heads-up-title">買之前先知道</div>
+        <ul><li>這本工具書是自助使用的</li><li>步驟和常見問題都在工具書裡寫清楚了</li><li>照著做就能開始 不提供一對一教學</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="closing reveal-up">先上架幾支看看<br><span>比一直想怎麼剪有用多了</span></div>
+
+  <div class="container">
+    <section class="reels-card reels-pro-entry reveal-up">
+      <h2>做蝦皮的專業人士，看這裡</h2>
+      <p>你是美業、房仲、業務或小老闆嗎？蝦皮影片幫你賣產品，Reels 幫你招客人。客人問價問到半夜、物件拍了沒人看、每天回同樣問題——這三行有滿滿一頁專屬介紹，點你的行業直接看你能拍什麼。</p>
+      <div class="reels-pro-entry-btns">
+        <button type="button" class="reels-pro-entry-btn" data-goto-pro="beauty">美業</button>
+        <button type="button" class="reels-pro-entry-btn" data-goto-pro="realty">房仲</button>
+        <button type="button" class="reels-pro-entry-btn" data-goto-pro="sales">業務小老闆</button>
+      </div>
+    </section>
+    <a class="reels-books-btn reveal-up" href="https://books.heysibyl.com/" target="_blank" rel="noopener">免費先拿的也在裡面，去逛全部工具書 →</a>
+  </div>
+</div>
+
+<!-- ===== 分頁 2：Reels 剪輯工具書 ===== -->
+<div id="panel-reels" class="reels-panel" hidden>
+  <section class="reels-hero">
+    <span class="reels-label reveal-up">Sibyl x Muse 工具書・主力推薦</span>
+    <h1 class="reels-title reveal-up reveal-delay-1">相簿塞了五十支影片<br>卻一支都沒發？</h1>
+    <p class="reels-sub reveal-up reveal-delay-2">你不是不會拍。你是拍完就沒力氣了。帶小孩出門已經很耗心力、開店一整天站到腳痠、跑客戶跑到晚上，回家還要一支一支翻相簿、想腳本、剪兩三小時——想到就先累了，所以影片就一直躺在相簿裡。這本工具書，是我試了好多次、慢慢調出來的 Muse 技能，貼給你的 Muse，它學完就會幫你剪。只要有素材，成品就能快速出來。</p>
+    <p class="reels-brand reveal-up">Sibyl x Muse 工具書，貼上就能用</p>
+  </section>
+
+  <!-- 互動省時試算器 -->
+  <div class="reels-calc-box reveal-up">
+    <div style="font-weight:800;font-size:16px;color:#4a3319;margin-bottom:4px;">算算看，你每個月白花了多少時間剪片？</div>
+    <div style="font-size:13.5px;color:#7a5c3a;">假設每支影片原本要剪 ~2.5 小時｜拖曳每週想發幾支：<strong id="calcWeeklyLbl" style="color:#6b4a2a;">3 支</strong></div>
+    <input id="reelsWeeklySlider" class="reels-slider" type="range" min="1" max="14" value="3" />
+    <div class="reels-calc-grid">
+      <div class="reels-calc-stat"><div class="num" id="calcWeekHours">7.5h</div><div class="lbl">每週卡在剪片時間</div></div>
+      <div class="reels-calc-stat"><div class="num" id="calcMonthHours">30h</div><div class="lbl">一個月約省下時間</div></div>
     </div>
   </div>
-</section>
 
-<section>
-  <div class="container">
-    <div class="section-head reveal">
-      <h2>你只要做兩件事</h2>
-      <p class="section-sub">中間最花時間的都幫你搞定了</p>
-    </div>
-    <div class="task-grid reveal">
-      <div class="task-card">
-        <div class="task-num">01</div>
-        <span class="task-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
-        <div class="task-label">找產品</div>
-      </div>
-      <div class="task-card">
-        <div class="task-num">02</div>
-        <span class="task-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></span>
-        <div class="task-label">上傳發布</div>
-      </div>
+  <!-- 兩層互動選擇題 -->
+  <section class="reels-card reveal-up">
+    <h2>先看看，你是哪一種？</h2>
+    <p class="reels-note">點一點，看看這本能幫你拍什麼。同一本工具書，拍的面向完全不一樣。</p>
+    <div class="reels-scroll-row">
+      <button type="button" class="reels-aud is-active" data-aud="mom">媽媽親子</button>
+      <button type="button" class="reels-aud" data-aud="travel">旅遊探店</button>
+      <button type="button" class="reels-aud" data-aud="seller">帶貨賣家</button>
+      <button type="button" class="reels-aud" data-aud="pro">專業人士</button>
+      <button type="button" class="reels-aud" data-aud="vlog">日常 vlog</button>
     </div>
 
-    <div class="divider-text reveal"><span>中間那些最花時間的</span></div>
-
-    <div class="feature-list reveal">
-      <p><strong>這些坑我都先踩過、試錯調好了</strong></p>
-      <ul style="list-style:none;padding:0;margin:14px 0 18px;display:flex;flex-direction:column;gap:10px">
-        <li style="position:relative;padding:10px 14px 10px 28px;background:var(--cream-2);border-radius:10px;font-size:14px;color:var(--ink);line-height:1.65"><span style="position:absolute;left:12px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--tan)"></span>字幕位置避開左下商品卡，不擋畫面</li>
-        <li style="position:relative;padding:10px 14px 10px 28px;background:var(--cream-2);border-radius:10px;font-size:14px;color:var(--ink);line-height:1.65"><span style="position:absolute;left:12px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--tan)"></span>每支文案依產品情境寫，不會模板化</li>
-        <li style="position:relative;padding:10px 14px 10px 28px;background:var(--cream-2);border-radius:10px;font-size:14px;color:var(--ink);line-height:1.65"><span style="position:absolute;left:12px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--tan)"></span>上架前幫你檢查標籤對不對得上實品</li>
-        <li style="position:relative;padding:10px 14px 10px 28px;background:var(--cream-2);border-radius:10px;font-size:14px;color:var(--ink);line-height:1.65"><span style="position:absolute;left:12px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--tan)"></span>一批素材一次出片加文案，不用一支一支來回</li>
+    <div class="reels-aud-panel fade-in" data-aud-panel="mom">
+      <h3>媽媽親子</h3>
+      <ul class="reels-list">
+        <li>帶小孩出門玩一趟，顧小孩已經很累，還要記得拍，拍完回家相簿多了五十支</li>
+        <li>小孩睡了才有自己的半小時，那半小時只想躺著，根本不想剪片</li>
+        <li>每一趟都說回來要剪，然後就沒有然後了，小孩都長大了影片還在相簿裡</li>
       </ul>
-      <p class="dim">你買的是我試錯完的設定，不是一段自己也要調半天的指令。<br>後續你希望它做什麼再跟它說，它就會更進步。<br>小更新免費，平台規則變了我跟著改。</p>
-    </div>
-  </div>
-</section>
-
-<section style="background:var(--cream-2)">
-  <div class="container">
-    <div class="section-head reveal">
-      <h2>不用學剪輯軟體</h2>
-      <p class="section-sub">想改 用講的就好</p>
-    </div>
-    <div class="change-examples reveal">
-      <div class="change-row"><span class="cmd">字幕太細</span><span class="arrow">→</span><span class="result">說改粗一點</span></div>
-      <div class="change-row"><span class="cmd">字體想換</span><span class="arrow">→</span><span class="result">說換標楷體</span></div>
-      <div class="change-row"><span class="cmd">顏色不喜歡</span><span class="arrow">→</span><span class="result">說換粉色</span></div>
-      <div class="change-row"><span class="cmd">位置擋到</span><span class="arrow">→</span><span class="result">說往上移</span></div>
-      <div class="change-row"><span class="cmd">音效太大聲</span><span class="arrow">→</span><span class="result">說小聲一點</span></div>
-    </div>
-    <p style="text-align:center;color:var(--ink-2);font-size:14px;margin:16px 0 0">不用懂參數　講人話它就照改</p>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-    <div class="section-head reveal">
-      <h2>怎麼開始用</h2>
-    </div>
-    <div class="steps reveal">
-      <div class="step">
-        <div class="step-num"></div>
-        <div class="step-body">
-          <div class="step-title">在 Muse 點左上角</div>
-          <div class="step-desc">打開後點右下角新增副聊天室</div>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num"></div>
-        <div class="step-body">
-          <div class="step-title">在新對話貼上工具書內容</div>
-          <div class="step-desc">此聊天室可命名為「蝦皮短影音製作」</div>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num"></div>
-        <div class="step-body">
-          <div class="step-title">之後素材都丟這個聊天室就好</div>
-          <div class="step-desc">照它回的步驟傳產品素材，影片跟文案一整批出來</div>
-        </div>
-      </div>
+      <p><strong>能拍什麼：</strong>親子日常、旅遊紀錄、成長紀錄、媽媽日常、好物開箱</p>
+      <p class="reels-note">不用等小孩長大才後悔沒剪，當週拍的當週就發得出來。先從相簿裡最近一趟出遊開始，剪出第一支，你就會知道差多少。</p>
     </div>
 
-    <div class="muse-box reveal" style="margin-top:28px">
-      <h3>還沒加入 Muse？</h3>
-      <p>快來試試個人 AI 助理 Muse<br>
-      加入後 48 小時內至「設定」兌換代碼<br>
-      我們就能各自獲得 10 億個 Muse 符元</p>
-      <button type="button" class="muse-code" id="museCodeBtn" onclick="copyMuseCode(this)">
-        <span class="label">代碼</span>
-        <code>LHRNE8</code>
-        <span class="copy-ic">點擊複製</span>
-      </button>
-      <a href="https://muse.ai/join" class="muse-link" target="_blank" rel="noopener">前往 muse.ai/join →</a>
-    </div>
-  </div>
-</section>
-
-<section style="background:var(--cream-2)">
-  <div class="container">
-    <div class="section-head reveal">
-      <h2>這本工具書適合誰</h2>
-    </div>
-    <div class="fit-grid reveal">
-      <div class="fit-card yes">
-        <h3>✓ 適合你 如果你是</h3>
-        <ul class="fit-list">
-          <li>想做蝦皮分潤短影音的新手</li>
-          <li>會拍產品 但卡在剪輯跟文案</li>
-          <li>不想一支一支慢慢剪的人</li>
-          <li>想省生成額度的人</li>
-          <li>想一天多上幾支 測試哪支跑得起來的人</li>
-        </ul>
-      </div>
-      <div class="fit-card no">
-        <h3>✗ 不適合你 如果你</h3>
-        <ul class="fit-list">
-          <li>期待買了就保證有流量或訂單</li>
-          <li>想拿 AI 生成的假產品圖掛商品標籤</li>
-          <li>完全不想拍任何素材</li>
-        </ul>
-      </div>
-    </div>
-    <p style="text-align:center;color:var(--ink-2);font-size:13px;margin-top:20px;line-height:1.7">
-      工具書幫你省的是產片時間<br>
-      產品要自己拍 這樣掛標籤才對得上實品
-    </p>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-    <div class="section-head reveal">
-      <h2>買到什麼</h2>
-    </div>
-    <div class="get-box reveal">
-      <ul>
-        <li><span class="check">✓</span>蝦皮短影音工具書一份（買家 PDF，操作教學都在裡面）</li>
-        <li><span class="check">✓</span>貼上 Muse 就能用的完整設定</li>
-        <li><span class="check">✓</span>常見問題與卡關解法，自助照著做就能開始</li>
-        <li><span class="check">✓</span>後續更新版：同一個雲端連結就是新版，小更新免費</li>
+    <div class="reels-aud-panel fade-in" data-aud-panel="travel" hidden>
+      <h3>旅遊探店</h3>
+      <ul class="reels-list">
+        <li>出門玩拍了一堆，回家光翻相簿就累了，景點、美食、住宿全混在一起</li>
+        <li>想發探店影片，但不知道哪幾秒最值得留，剪到一半就放棄</li>
+        <li>拖太久才發，店家活動都結束了，熱度也沒了</li>
       </ul>
-      <div class="get-note">
-        付款完成後自動寄到你的信箱<br>
-        信件標題：<strong>【希貝兒設計所】你的工具書：蝦皮短影音工具書</strong><br>
-        沒收到先看垃圾郵件匣與促銷內容分類<br>
-        搜尋信件標題就能找到
-      </div>
-    </div>
-  </div>
-</section>
-
-<section style="background:var(--cream-2)">
-  <div class="container">
-    <div class="section-head reveal">
-      <h2>常見問題</h2>
-    </div>
-    <div class="faq reveal">
-      <details>
-        <summary>有提供試用嗎？</summary>
-        <div class="faq-body">不提供試用。這本工具書就是一段文字，你貼上就是你的了，試用等於直接把完整內容給你，所以不開放試用。買之前先看完這頁的說明，確定適合你再買。</div>
-      </details>
-      <details>
-        <summary>素材一定要影片嗎？照片可以嗎？</summary>
-        <div class="faq-body">以影片為主，拍產品正反面各三秒就好。照片可以放進影片當畫面，但主畫面建議用實拍影片，因為掛商品標籤要對得上同款實品，只有照片輪播點擊通常比較差，也容易被判定跟商品不符。</div>
-      </details>
-      <details>
-        <summary>可以用我本人的照片，或我本人使用商品的畫面嗎？</summary>
-        <div class="faq-body">可以。你本人拿著商品、或實際使用給鏡頭看，實拍下來就能剪。只有照片的話只能做圖片輪播，沒辦法變成你在動的影片，這本工具書不做 AI 人像生成。</div>
-      </details>
-      <details>
-        <summary>產品可以用去背圖嗎？</summary>
-        <div class="faq-body">去背圖可以放進影片當畫面，但主畫面還是建議實拍。蝦皮掛商品標籤會看影片是不是同款實品，只有去背圖輪播點擊通常比較差，也容易被判定跟商品不符。</div>
-      </details>
-      <details>
-        <summary>我沒商品可以拍，怎麼辦？</summary>
-        <div class="faq-body">先去店裡找你想推的產品，拍正反面各三秒就好，不用先買回家。這本工具書不幫你找產品，也不生成假產品圖；完全不想拍任何素材的話，這本不適合你。</div>
-      </details>
-      <details>
-        <summary>需要會剪輯嗎？</summary>
-        <div class="faq-body">不用。你負責找產品、實拍、上傳就好，剪輯、字幕、文案工具書都先設定好了。</div>
-      </details>
-      <details>
-        <summary>會消耗額度嗎？</summary>
-        <div class="faq-body">目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度。</div>
-      </details>
-      <details>
-        <summary>字體、顏色、位置能改嗎？</summary>
-        <div class="faq-body">可以，用講的調整就好，不用自己改設定，也不用懂參數。</div>
-      </details>
-      <details>
-        <summary>文案會每支都一樣嗎？</summary>
-        <div class="faq-body">不會，每支依產品跟情境寫，成品先給你確認，不喜歡可以叫它重寫。</div>
-      </details>
-      <details>
-        <summary>買了之後怎麼用？</summary>
-        <div class="faq-body">付款完成後工具書 PDF 會寄到你的信箱。我把所有技能打包成文字讓你的 Muse 學習，你只需要貼上，它就能幫你工作了。附步驟教學，照著做就好，操作細節都寫在工具書裡。</div>
-      </details>
-      <details>
-        <summary>之後有更新版怎麼辦？</summary>
-        <div class="faq-body">小更新免費，會發信件通知，下載同一個連結就是新版，更新操作寫在工具書裡。大改版會另外公告，老買家有優惠價。</div>
-      </details>
-      <details>
-        <summary>可以轉賣或分享給朋友嗎？</summary>
-        <div class="faq-body">不行，一人一份，請勿轉傳轉賣。朋友需要請他自己買一份，這樣我才有辦法繼續更新維護。</div>
-      </details>
-      <details>
-        <summary>買了保證有流量或訂單嗎？</summary>
-        <div class="faq-body">不保證。工具書幫你省的是產片跟寫文案的時間，讓你能多發、多測試，流量跟訂單還是要靠產品跟持續上架。</div>
-      </details>
-      <details>
-        <summary>這是程式嗎？會讀我的個資嗎？</summary>
-        <div class="faq-body">不是程式，不用安裝。我把所有技能打包成文字讓你的 Muse 學習，你只需要貼上它就能幫你工作了。工具書不會讀個資、不會連你的帳號，附步驟教學，照著做就好。</div>
-      </details>
-      <details>
-        <summary>我還沒有 Muse，怎麼辦？</summary>
-        <div class="faq-body">先下載並註冊 Muse 再使用這本工具書，加入方式和從零開始的步驟都寫在工具書裡，照著做就能開始。沒有 Muse 的話，這本工具書沒辦法使用。</div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<section id="buy">
-  <div class="container">
-    <div class="pricing reveal">
-      <span class="launch-tag">FIRST LAUNCH 首發價</span>
-      <div class="price-main">
-        <div class="price-now"><span class="nt">NT$</span>399</div>
-      </div>
-      <div class="price-was">原價 NT$599</div>
-      <p class="price-meta">買斷使用　不是訂閱</p>
-
-      <form class="buy-form" id="buyForm" novalidate>
-        <label for="buyerName">您的姓名 <span style="color:#E8604C">*</span>（統一金流發票開立必填）</label>
-        <input type="text" id="buyerName" name="buyer_name" placeholder="請填實際姓名" required autocomplete="name" style="margin-bottom:14px;width:100%;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font-size:16px;color:var(--ink);font-family:inherit;">
-
-        <label for="email">電子信箱 <span style="color:#E8604C">*</span>（付款完成後自動寄送工具書）</label>
-        <input type="email" id="email" name="email" placeholder="your@email.com" required autocomplete="email">
-        <p class="form-hint">僅用於寄送工具書與未來的版本更新通知，不會用於其他用途，也不會轉給第三方。</p>
-
-        <div style="margin-top:16px;padding:14px 16px;background:var(--cream-2);border-radius:12px;border:1px solid var(--line);font-size:12px;color:var(--ink-2);line-height:1.75;">
-          <b style="color:var(--ink)">電子發票說明</b>　付款完成後由統一金流自動開立電子發票（會員載具），寄到你上面填的信箱。需要開統編請先私訊官方 LINE @480kqjoj。
-        </div>
-
-        <button type="submit" class="buy-btn" id="buyBtn">前往付款 NT$399</button>
-        <p class="buy-note">
-          數位商品寄出後不退費，買之前先確認你有在用 Muse。<br>
-          工具書裡有完整步驟和常見問題，照著做就好。<br>
-          一人一份，請勿轉傳轉賣。
-        </p>
-      </form>
-
-      <div class="success-box" id="successBox">
-        <h4>信箱已登記 ✓</h4>
-        <p>付款完成後，工具書會寄到 <strong id="emailEcho"></strong></p>
-        <p style="font-size:12px;opacity:.8">正在前往統一金流付款頁…</p>
-      </div>
+      <p><strong>能拍什麼：</strong>旅遊攻略、探店開箱、住宿開箱、美食紀錄、一日行程</p>
+      <p class="reels-note">玩回來不用再耗一個晚上，成品快速出來，趁熱度還在就發。挑最近去過的一家店或一趟旅行，先剪一支試試手感。</p>
     </div>
 
-    <div class="heads-up reveal">
-      <div class="heads-up-title">買之前先知道</div>
-      <ul>
-        <li>這本工具書是自助使用的</li>
-        <li>步驟和常見問題都在工具書裡寫清楚了</li>
-        <li>照著做就能開始　不提供一對一教學</li>
+    <div class="reels-aud-panel fade-in" data-aud-panel="seller" hidden>
+      <h3>帶貨賣家</h3>
+      <ul class="reels-list">
+        <li>產品都拍好了，放在相簿裡，就是差最後那一剪，差了快一個月</li>
+        <li>每天想腳本想到腦袋空，寫出來的句子自己唸都覺得怪</li>
+        <li>剪完一支沒力氣想文案，隨便打兩句就發，流量當然不好</li>
       </ul>
+      <p><strong>能拍什麼：</strong>產品開箱、使用教學、好物清單、痛點解決、日常帶貨</p>
+      <p class="reels-note">拍好的產品不再躺相簿，發得快、發得勤，客人問連結的機會就多。先拿你最想賣的那一樣產品，剪一支出來發，別再等完美。</p>
     </div>
-  </div>
-</section>
 
-<div class="closing reveal">
-  先上架幾支看看<br>
-  <span>比一直想怎麼剪有用多了</span>
+    <div class="reels-aud-panel fade-in" data-aud-panel="pro" hidden>
+      <h3>專業人士（美業／房仲／業務／小老闆）</h3>
+      <ul class="reels-list">
+        <li>知道要拍短影音招客人，但一整天都在忙客人，哪有時間想題目剪片</li>
+        <li>不想露臉，又怕不露臉沒人看，卡在這裡半年了</li>
+        <li>拍了幾支沒感覺，腳本寫得像廣告，客人滑過去就忘了</li>
+      </ul>
+      <p><strong>能拍什麼：</strong>專業知識、作品展示、避坑提醒、工作日常、客人故事</p>
+      <p class="reels-note">不用每天想題目、不用露臉硬撐，也能穩定發片，讓客人自己找上門。先想客人最常問你的那個問題，剪成第一支就好。你是哪一行？專業人士有滿滿一頁專屬介紹，點下去直接看你這行能拍什麼。</p>
+      <button type="button" class="reels-pack-btn" data-goto-pro-page>看專業人士完整一頁 →</button>
+    </div>
+
+    <div class="reels-aud-panel fade-in" data-aud-panel="vlog" hidden>
+      <h3>日常 vlog 創作者</h3>
+      <ul class="reels-list">
+        <li>每天都有拍，但剪輯太花時間，發片速度永遠跟不上生活</li>
+        <li>素材越囤越多，越囤越不敢打開相簿，乾脆停更</li>
+        <li>腳本自己寫沒感覺，剪出來平平的，連自己都不想看完</li>
+      </ul>
+      <p><strong>能拍什麼：</strong>日常 vlog、開箱實測、教學步驟、清單整理、搞笑反應</p>
+      <p class="reels-note">發片不再是負擔，拍多少發多少，帳號活起來才有後續。從今天拍的素材開始，先發一支，找回手感最重要。</p>
+    </div>
+
+    <h3>再選你想拍的類型</h3>
+    <p class="reels-note">十種類型都能拍，點一點看成品結果。</p>
+    <div class="reels-type-btns">
+      <button type="button" class="reels-type" data-type="sell">帶貨</button>
+      <button type="button" class="reels-type" data-type="trip">旅遊</button>
+      <button type="button" class="reels-type" data-type="shop">探店</button>
+      <button type="button" class="reels-type is-active" data-type="kid">親子日常</button>
+      <button type="button" class="reels-type" data-type="unbox">開箱實測</button>
+      <button type="button" class="reels-type" data-type="teach">教學步驟</button>
+      <button type="button" class="reels-type" data-type="list">清單整理</button>
+      <button type="button" class="reels-type" data-type="daily">日常 vlog</button>
+      <button type="button" class="reels-type" data-type="know">知識冷知識</button>
+      <button type="button" class="reels-type" data-type="fun">搞笑反應</button>
+    </div>
+    <div class="reels-type-result">
+      <div class="reels-type-panel fade-in" data-type-panel="sell" hidden><p><strong>痛點：</strong>產品拍好了，就是差最後那一剪，差了快一個月。</p><p class="reels-note"><strong>結果：</strong>拍好的產品不再躺相簿，發得快才有人問連結。</p></div>
+      <div class="reels-type-panel fade-in" data-type-panel="trip" hidden><p><strong>痛點：</strong>玩回來五十支，不知道怎麼剪成一支攻略。</p><p class="reels-note"><strong>結果：</strong>一趟旅行變一支看得完的攻略，別人會存下來照著玩。</p></div>
+      <div class="reels-type-panel fade-in" data-type-panel="shop" hidden><p><strong>痛點：</strong>店去了、東西吃了，影片拖到活動結束還沒發。</p><p class="reels-note"><strong>結果：</strong>趁熱度還在就發，值不值得去講清楚就有人看。</p></div>
+      <div class="reels-type-panel fade-in" data-type-panel="kid"><p><strong>痛點：</strong>顧小孩已經很累，拍完的影片全躺在相簿裡。</p><p class="reels-note"><strong>結果：</strong>當週拍的當週發，不用等小孩長大才後悔沒剪。</p></div>
+      <div class="reels-type-panel fade-in" data-type-panel="unbox" hidden><p><strong>痛點：</strong>買了好東西想分享，剪到一半就放棄。</p><p class="reels-note"><strong>結果：</strong>好不好用誠實講完，成品快速出來。</p></div>
+      <div class="reels-type-panel fade-in" data-type-panel="teach" hidden><p><strong>痛點：</strong>自己會做，但不知道怎麼講別人才學得會。</p><p class="reels-note"><strong>結果：</strong>你會的小技巧，變成別人看得懂的版本。</p></div>
+      <div class="reels-type-panel fade-in" data-type-panel="list" hidden><p><strong>痛點：</strong>愛用品一堆，想整理成一支又嫌麻煩。</p><p class="reels-note"><strong>結果：</strong>一支整理好幾樣，收藏率最高的那種。</p></div>
+      <div class="reels-type-panel fade-in" data-type-panel="daily" hidden><p><strong>痛點：</strong>每天都有拍，發片速度永遠跟不上生活。</p><p class="reels-note"><strong>結果：</strong>拍多少發多少，帳號活起來才有後續。</p></div>
+      <div class="reels-type-panel fade-in" data-type-panel="know" hidden><p><strong>痛點：</strong>客人常問的問題，回答到嘴痠也沒人記得你。</p><p class="reels-note"><strong>結果：</strong>一支回答一個問題，信任慢慢累積，客人自己找上門。</p></div>
+      <div class="reels-type-panel fade-in" data-type-panel="fun" hidden><p><strong>痛點：</strong>生活裡明明有笑點，剪出來就是平平的。</p><p class="reels-note"><strong>結果：</strong>笑點留住人，平凡日子也能好看。</p></div>
+    </div>
+  </section>
+
+  <a class="reels-books-btn reveal-up" href="https://books.heysibyl.com/" target="_blank" rel="noopener">不只剪輯，還有 50+ 本，看全部 →</a>
+
+  <section class="reels-card reveal-up">
+    <h2>這個工具書能給你什麼</h2>
+    <ul class="reels-list">
+      <li><strong>整理素材</strong>：五十支不用自己一支一支翻</li>
+      <li><strong>剪輯</strong>：成品快速出來，不用再耗兩三小時</li>
+      <li><strong>想腳本</strong>：不用自己寫到沒感覺</li>
+      <li><strong>Reels 文案</strong>：剪完不用再想半天</li>
+      <li><strong>Threads 文案</strong>：發文不用另外想</li>
+      <li><strong>對錄音</strong>：口播不用自己慢慢對</li>
+    </ul>
+    <p class="reels-note">最花時間的前段省下來，你只要有素材，成品就能快速出來，省下的時間陪小孩也好、休息也好、接客人也好。</p>
+  </section>
+
+  <section class="reels-card reveal-up">
+    <h2>適合這樣的你</h2>
+    <ul class="reels-list">
+      <li>手機裡塞滿素材，想發 Reels 但提不起勁來剪</li>
+      <li>拍很多、發很少，相簿越囤越不敢打開</li>
+      <li>剪一支要兩三小時，剪完只想直接躺平</li>
+      <li>買過剪輯課，但根本沒時間坐下來學，打開次數一隻手數得完</li>
+      <li>不是不會拍，是腳本寫出來沒感覺</li>
+      <li>想靠短影音招客人、賣產品，但每天忙到沒時間想題目</li>
+      <li>不想露臉，又想穩定發片</li>
+    </ul>
+  </section>
+
+  <section class="reels-card reveal-up">
+    <h2>先講清楚，這本不是什麼</h2>
+    <ul class="reels-list">
+      <li>不是 AI 生成人像，也不是生成假產品畫面，用的是你自己拍的真實素材</li>
+      <li>不是程式、不用安裝、不會讀你的個資、不會連你的帳號</li>
+      <li>我把技能打包成文字讓你的 Muse 學習，你只需要貼上，它就能幫你工作</li>
+      <li>不是買了就保證爆紅，工具書幫你省下最耗時間的前段，發得快、發得勤，剩下的交給你的素材和持續</li>
+      <li>自己摸索真的會很久，還不一定剪得好，這本就是讓你少走那段路</li>
+    </ul>
+  </section>
+
+  <section class="reels-card reels-price reveal-up" id="reels-buy-box">
+    <p class="reels-price-tag">試賣優惠價</p>
+    <p class="reels-price-num">NT$499 <span class="reels-price-old">原價 NT$1,799</span></p>
+    <p>內容會一直更新變豐富，之後會調漲，現在買就是這個價。<br>有更新會由系統發信提醒你，不用自己回來找。</p>
+    <!-- 換商品處：books 後台確認商品 id 後換 -->
+    <a class="reels-buy" href="https://books.heysibyl.com/#reels-editing" target="_blank" rel="noopener">直接購買 Reels 剪輯工具書</a>
+    <a class="reels-buy-ghost" href="https://books.heysibyl.com/#free" target="_blank" rel="noopener">先拿免費工具書 →</a>
+    <p class="reels-fine">付款填資料都在 books 站完成，安全結帳，books 站還有免費工具書先拿</p>
+    <p class="reels-note">也可以在 Threads／IG 留言「工具書」，我傳給你，先看清楚適不適合你再決定。</p>
+    <p class="reels-fine">※目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度</p>
+  </section>
+
+  <section class="reels-card reveal-up">
+    <h2>常見問題</h2>
+    <details><summary>我完全不會剪輯，可以嗎？</summary><p>可以。這本就是給不會剪輯、沒時間學剪輯的人。收到的是文字工具書，貼給你的 Muse，它學完就會幫你剪，自助使用，不用另外學剪輯軟體。</p></details>
+    <details><summary>我沒有素材怎麼辦？</summary><p>用你自己拍的就好，旅遊、親子、日常、產品生活畫面都可以，手機裡囤著的那些就是素材。真的沒拍過，從今天開始隨手拍生活畫面就夠了。</p></details>
+    <details><summary>需要露臉嗎？</summary><p>不用。不露臉也能做，重點是你的真實畫面和生活感。專業人士不想露臉的，也能用作品和工作畫面發片。</p></details>
+    <details><summary>手機就能做嗎？要電腦嗎？</summary><p>手機就能。工具書是文字，貼給你的 Muse 就能用，不用安裝程式、不用電腦剪輯軟體。</p></details>
+    <details><summary>會很耗額度嗎？</summary><p>※目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度。素材一次給太多也會比較慢。</p></details>
+    <details><summary>買了之後怎麼用？</summary><p>貼上就能用，常見問題都在書裡，自助使用，不提供一對一教學。</p></details>
+    <details><summary>之後有更新怎麼辦？</summary><p>有更新會由系統發信提醒你，不用自己回來找。內容越豐富價格會調漲，早買早用這個價。</p></details>
+    <details><summary>這是官方產品嗎？保證有流量嗎？可以退嗎？</summary><p>不是 Instagram 與 Muse 官方產品，也不保證流量、訂單與收入。數位產品照站上條款辦理，購買前先看清楚適不適合你，有問題留言「工具書」先問我。</p></details>
+  </section>
+
+  <a class="reels-books-btn reveal-up" href="https://books.heysibyl.com/" target="_blank" rel="noopener">其他工具書都在這裡，免費先拿也在裡面 →</a>
+  <p class="reels-fine reels-center">※目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度<br>一人一份，請勿轉傳轉賣。自助使用，不提供一對一教學，常見問題都在書裡。</p>
+  <p class="reels-brand">Sibyl x Muse 工具書，貼上就能用</p>
+</div>
+
+<!-- ===== 分頁 3：專業人士短影音 ===== -->
+<div id="panel-pro" class="reels-panel" hidden>
+  <section class="reels-hero">
+    <span class="reels-label reveal-up">Sibyl x Muse 工具書・專業人士專用</span>
+    <h1 class="reels-title reveal-up reveal-delay-1">一整天忙客人<br>哪有時間想題目拍片？</h1>
+    <p class="reels-sub reveal-up reveal-delay-2">你知道要拍短影音招客人。可是美業站一整天、房仲帶看跑一整天、業務小老闆顧店跑客戶一整天，回家只想躺平。想到要想題目、寫腳本、剪兩三小時，就先累了。然後同行天天發，你半年沒發，新客根本不知道你還在做。這一頁就是給你的：剪輯不用你煩，你這行要拍什麼，也都幫你想好了。</p>
+    <p class="reels-brand reveal-up">Sibyl x Muse 工具書，貼上就能用</p>
+  </section>
+
+  <section class="reels-card reveal-up">
+    <h2>先講清楚，Reels 本跟專業人士版差在哪</h2>
+    <ul class="reels-list">
+      <li><strong>Reels 剪輯工具書</strong>：通用剪輯，媽媽、旅遊、帶貨、日常都能拍，十種類型全包</li>
+      <li><strong>專業人士短影音</strong>：核心剪輯是同一套，另外把你這行的內容都想好，讓你不用每天煩惱「我這行到底要拍什麼」</li>
+      <li><strong>不要買重</strong>：已經買 Reels 本的，只要加購你那一行的行業包 NT$199 就好；還沒買的，直接買專業人士組合（核心 NT$499＋行業包 NT$199＝NT$698）一次到位。核心不用買兩次</li>
+    </ul>
+  </section>
+
+  <section class="reels-card reveal-up" id="pro-industry">
+    <h2>你是哪一行？點下去看你能拍什麼</h2>
+    <p class="reels-note">美業、房仲、業務小老闆，這三行需求最大。點你的行業，看你的痛點和能拍的面向。</p>
+    <div class="reels-pro-btns">
+      <button type="button" class="reels-pro is-active" data-ppro="beauty">美業</button>
+      <button type="button" class="reels-pro" data-ppro="realty">房仲</button>
+      <button type="button" class="reels-pro" data-ppro="sales">業務小老闆</button>
+    </div>
+    <div class="reels-pro-panel fade-in" data-ppro-panel="beauty">
+      <h3>美業（美甲／美睫／美容／美髮／寵美）</h3>
+      <ul class="reels-list">
+        <li>客人問價、問空檔、問能不能做，訊息回到半夜，隔天還要站一整天</li>
+        <li>作品拍了一堆在相簿裡，客人看不到你的手藝，只好一直比價</li>
+        <li>平日空檔沒人約，假日又塞爆，想發片招客人又沒時間剪</li>
+        <li>同行天天發作品，你半年沒發，新客根本不知道你還在做</li>
+      </ul>
+      <p><strong>能拍什麼：</strong>作品展示、客人常問、避坑提醒、空檔日常、客人故事</p>
+      <p class="reels-note">作品有人看、空檔有人問，不用半夜一直回同樣問題，客人先看過你的影片再來約。先拍你最近做完最滿意的那個作品，剪成第一支發出去。</p>
+    </div>
+    <div class="reels-pro-panel fade-in" data-ppro-panel="realty" hidden>
+      <h3>房仲</h3>
+      <ul class="reels-list">
+        <li>物件拍了一堆，剪不出來也發不出去，房子都賣掉了影片還在相簿</li>
+        <li>一整天帶看、回訊息，晚上回家只想躺平，哪有力氣剪片</li>
+        <li>客人只會比價、只問最低多少，因為他根本不認識你、不知道你專業在哪</li>
+        <li>同區同行天天發物件和生活圈，你沒發，客人就去找有在發的那個</li>
+      </ul>
+      <p><strong>能拍什麼：</strong>物件介紹、區域生活、買房避坑、帶看日常、成交故事</p>
+      <p class="reels-note">物件有人看、區域有人存，客人先認識你再來找你，不再只剩比價。挑你現在手上最想推的那間物件，先剪一支發出去。</p>
+    </div>
+    <div class="reels-pro-panel fade-in" data-ppro-panel="sales" hidden>
+      <h3>業務小老闆（業務／保險／小店老闆／團購主）</h3>
+      <ul class="reels-list">
+        <li>每天回同樣問題，回到嘴痠，講完客人還是沒記住你</li>
+        <li>產品明明很好，就是沒人知道，發文像廣告，沒人理、沒人問</li>
+        <li>開店顧店跑客戶一整天，回家只想休息，想拍片招客永遠排不到</li>
+        <li>同行都在發短影音，你還在等有空，客人慢慢被別人接走</li>
+      </ul>
+      <p><strong>能拍什麼：</strong>專業知識、客人故事、日常帶貨、避坑提醒、工作日常</p>
+      <p class="reels-note">不用每天重複回答、不用發廣告文，客人看完影片自己找上門。先想客人最常問你的那個問題，剪成第一支就好。</p>
+    </div>
+  </section>
+
+  <a class="reels-books-btn reveal-up" href="https://books.heysibyl.com/" target="_blank" rel="noopener">不只專業人士，還有 50+ 本，看全部 →</a>
+
+  <section class="reels-card reveal-up">
+    <h2>這個工具書能給你什麼</h2>
+    <ul class="reels-list">
+      <li><strong>整理素材</strong>：作品、物件、工作畫面不用自己一支一支翻</li>
+      <li><strong>剪輯</strong>：成品快速出來，忙完客人不用再耗兩三小時</li>
+      <li><strong>想題目</strong>：你這行要拍什麼都想好了，不用每天腦袋空</li>
+      <li><strong>想腳本</strong>：不用自己寫到像廣告</li>
+      <li><strong>Reels 文案</strong>：剪完不用再想半天</li>
+      <li><strong>Threads 文案</strong>：發文不用另外想</li>
+    </ul>
+    <p class="reels-note">最花時間的前段省下來，你只要有素材，成品就能快速出來，省下的時間接客人也好、休息也好。</p>
+  </section>
+
+  <section class="reels-card reveal-up">
+    <h2>適合這樣的你</h2>
+    <ul class="reels-list">
+      <li>一整天忙客人，知道要拍片招客但永遠沒時間想題目</li>
+      <li>作品、物件、工作畫面拍一堆，全躺在相簿裡沒發</li>
+      <li>客人一直問同樣問題，回到半夜、回到嘴痠</li>
+      <li>不想露臉，又想穩定發片讓客人認識你</li>
+      <li>發過幾支沒感覺，腳本像廣告客人滑過去就忘</li>
+      <li>同行天天發，你怕客人慢慢被別人接走</li>
+    </ul>
+    <h3>不適合這樣的你</h3>
+    <ul class="reels-list">
+      <li>期待買了就保證有客人、保證成交的</li>
+      <li>完全不想拍任何作品、工作畫面的</li>
+      <li>想用假畫面、假案例騙客人的，這本用的是你自己的真實素材</li>
+    </ul>
+  </section>
+
+  <!-- 互動式價格選擇器：防買重切換 -->
+  <section class="reels-card reels-price reveal-up" id="pro-buy-box">
+    <p class="reels-price-tag" id="proPriceTag">專業人士組合・試賣優惠</p>
+    <div class="reels-mode-switch">
+      <button type="button" class="reels-mode-btn is-active" data-pro-mode="combo">還沒買 Reels 核心本</button>
+      <button type="button" class="reels-mode-btn" data-pro-mode="addon">已買核心本（只加購）</button>
+    </div>
+    <p class="reels-price-num"><span id="proPriceDisplay">NT$698</span> <span class="reels-price-old" id="proOldPrice">核心原價 NT$1,799</span></p>
+    <p id="proPriceDesc">核心 NT$499＋行業包 NT$199，合計 NT$698<br>內容會一直更新變豐富，之後會調漲，現在買就是這個價</p>
+    <!-- 換商品處：books 後台確認商品 id 後換（JS 內同步調整） -->
+    <a class="reels-buy" id="proBtnBeauty" href="https://books.heysibyl.com/#pro-beauty" target="_blank" rel="noopener">直接購買美業組合</a>
+    <a class="reels-buy" id="proBtnRealty" href="https://books.heysibyl.com/#pro-realty" target="_blank" rel="noopener">直接購買房仲組合</a>
+    <a class="reels-buy" id="proBtnSales" href="https://books.heysibyl.com/#pro-sales" target="_blank" rel="noopener">直接購買業務小老闆組合</a>
+    <a class="reels-buy-ghost" href="https://books.heysibyl.com/#free" target="_blank" rel="noopener">先拿免費工具書 →</a>
+    <p class="reels-fine">付款填資料都在 books 站完成，安全結帳，books 站還有免費工具書先拿</p>
+    <p class="reels-fine">※目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度</p>
+  </section>
+
+  <section class="reels-card reveal-up">
+    <h2>常見問題</h2>
+    <details><summary>我已經買 Reels 本了，還要買這一頁的嗎？</summary><p>不用買重。核心剪輯是同一套，你只要加購你那一行的行業包 NT$199 就好。</p></details>
+    <details><summary>我完全不會剪輯，可以嗎？</summary><p>可以。這本就是給忙客人、沒時間學剪輯的人。收到的是文字工具書，貼給你的 Muse，它學完就會幫你剪，自助使用，不用另外學剪輯軟體。</p></details>
+    <details><summary>需要露臉嗎？</summary><p>不用。作品、物件、工作畫面就能發片，重點是讓客人看到你的手藝和認真。</p></details>
+    <details><summary>我沒時間拍素材怎麼辦？</summary><p>工作時順手拍就好，做完的作品、帶看的物件、開店的日常，手機裡囤著的那些就是素材。</p></details>
+    <details><summary>手機就能做嗎？要電腦嗎？</summary><p>手機就能。工具書是文字，貼給你的 Muse 就能用，不用安裝程式、不用電腦剪輯軟體。</p></details>
+    <details><summary>會很耗額度嗎？會碰我的客人資料嗎？</summary><p>※目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度。工具書不會讀個資、不會連你的帳號、不會碰你的客人資料。</p></details>
+    <details><summary>之後有更新怎麼辦？</summary><p>有更新會由系統發信提醒你，不用自己回來找。內容越豐富價格會調漲，早買早用這個價。</p></details>
+    <details><summary>這是官方產品嗎？保證有客人嗎？可以退嗎？</summary><p>不是 Instagram 與 Muse 官方產品，也不保證流量、客人與成交。數位產品照站上條款辦理，購買前先看清楚適不適合你，有問題留言「工具書」先問我。</p></details>
+  </section>
+
+  <a class="reels-books-btn reveal-up" href="https://books.heysibyl.com/" target="_blank" rel="noopener">其他工具書都在這裡，免費先拿也在裡面 →</a>
+  <p class="reels-fine reels-center">※目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度<br>一人一份，請勿轉傳轉賣。自助使用，不提供一對一教學，常見問題都在書裡。</p>
+  <p class="reels-brand">Sibyl x Muse 工具書，貼上就能用</p>
 </div>
 
 <footer>
-  <div class="brand">希貝兒設計所</div>
+  <div class="brand">Sibyl Design｜希貝兒設計所</div>
+  <div class="line"><a href="https://books.heysibyl.com/" target="_blank" rel="noopener">books.heysibyl.com（全部工具書）</a></div>
   <div class="line"><a href="https://heysibyl.com" target="_blank" rel="noopener">heysibyl.com</a></div>
   <div class="line">統一編號 61347275</div>
   <div class="line">數位商品合法開立電子發票</div>
   <div class="copy">© 2026 SIBYL.DESIGN All Rights Reserved</div>
 </footer>
 
-<a href="#buy" class="sticky-cta" id="stickyCta">
-  <span class="label">首發價</span>
-  <span class="price">NT$399</span>
-  <span class="arrow">→</span>
+<a href="https://books.heysibyl.com/#shopee-shorts" target="_blank" rel="noopener" class="sticky-cta" id="stickyCta">
+  <span class="label" id="stickyLabel">蝦皮短影音工具書</span>
+  <span class="price" id="stickyPrice">NT$399 →</span>
 </a>
 
 <script>
-  const GAS_API_URL = "https://script.google.com/macros/s/AKfycby44GCzrpN8ZpGSTNcVkI3IFMbyO7XhyE_Bf-cKMCTzDBbfYxDVaFD-pVcyc0vTykI-/exec";
-  const PRODUCT_SLUG = "shopee_shorts_kit";
+(function(){
+  var currentTab = 'shopee';
+  var tabs = document.querySelectorAll('[data-reels-tab]');
+  var sticky = document.getElementById('stickyCta');
+  var stickyLabel = document.getElementById('stickyLabel');
+  var stickyPrice = document.getElementById('stickyPrice');
 
-  const observer = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); observer.unobserve(e.target); }});
-  },{threshold:.12, rootMargin:'0px 0px -40px 0px'});
-  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
-
-  const sticky = document.getElementById('stickyCta');
-  const hero = document.querySelector('.hero');
-  const buySection = document.getElementById('buy');
-  window.addEventListener('scroll', ()=>{
-    const past = window.scrollY > hero.offsetHeight + 200;
-    const nearBuy = buySection.getBoundingClientRect().top < window.innerHeight;
-    sticky.classList.toggle('show', past && !nearBuy);
-  }, {passive:true});
-
-  const form = document.getElementById('buyForm');
-  const btn = document.getElementById('buyBtn');
-  const successBox = document.getElementById('successBox');
-  const emailEcho = document.getElementById('emailEcho');
-
-  function copyMuseCode(btn){
-    const code = 'LHRNE8';
-    const ic = btn.querySelector('.copy-ic');
-    const done = ()=>{
-      btn.classList.add('copied');
-      if (ic) ic.textContent = '已複製 ✓';
-      setTimeout(()=>{
-        btn.classList.remove('copied');
-        if (ic) ic.textContent = '點擊複製';
-      }, 1800);
-    };
-    const fallback = ()=>{
-      const t = document.createElement('textarea');
-      t.value = code; document.body.appendChild(t); t.select();
-      try { document.execCommand('copy'); } catch(e){}
-      document.body.removeChild(t); done();
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(code).then(done).catch(fallback);
-    } else { fallback(); }
+  function updateSticky(){
+    if (window.scrollY < 260) { sticky.classList.remove('show'); return; }
+    if (currentTab === 'shopee') {
+      sticky.href = 'https://books.heysibyl.com/#shopee-shorts';
+      stickyLabel.textContent = '蝦皮短影音工具書';
+      stickyPrice.textContent = 'NT$399 →';
+      sticky.setAttribute('target', '_blank');
+    } else if (currentTab === 'reels') {
+      sticky.href = 'https://books.heysibyl.com/#reels-editing';
+      stickyLabel.textContent = 'Reels 剪輯工具書';
+      stickyPrice.textContent = 'NT$499 →';
+      sticky.setAttribute('target', '_blank');
+    } else {
+      sticky.href = '#pro-buy-box';
+      sticky.removeAttribute('target');
+      stickyLabel.textContent = '專業人士短影音';
+      stickyPrice.textContent = '選行業組合 →';
+    }
+    sticky.classList.add('show');
   }
 
-  // 送出：系統先建立訂單編號，再帶著編號去 PayUni 付款（付款後自動對帳、自動寄書）
-  form.addEventListener('submit', async (e)=>{
-    e.preventDefault();
-    const buyerName = document.getElementById('buyerName').value.trim();
-    const email = document.getElementById('email').value.trim();
-    if(!buyerName){
-      alert('請填寫姓名（統一金流發票開立必填）');
-      return;
-    }
-    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-      alert('請填寫正確的信箱格式');
-      return;
-    }
-    btn.disabled = true;
-    btn.textContent = '處理中…';
+  function triggerRevealsInActivePanel(){
+    var active = document.getElementById('panel-' + currentTab);
+    if (!active) return;
+    active.querySelectorAll('.reveal-up').forEach(function(el){
+      var rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 60) el.classList.add('in');
+    });
+  }
 
-    try {
-      const resp = await fetch(GAS_API_URL, {
-        method:'POST',
-        headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body: JSON.stringify({ action:'createOrder', tool: PRODUCT_SLUG, buyer_name: buyerName, email, source:'landing_page' })
-      });
-      const j = await resp.json();
-      if (j.status !== 'SUCCESS' || !j.gateway) throw new Error(j.message || '建立訂單失敗');
-      form.style.display='none';
-      successBox.classList.add('show');
-      emailEcho.textContent = email;
-      const pf = document.createElement('form');
-      pf.method = 'POST'; pf.action = j.gateway.url; pf.style.display = 'none';
-      ['MerID','Version','EncryptInfo','HashInfo'].forEach(k => {
-        const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = j.gateway[k]; pf.appendChild(i);
-      });
-      document.body.appendChild(pf);
-      pf.submit();
-    } catch(err) {
-      console.error(err);
-      alert('訂單建立失敗：' + (err.message || '網路異常') + '。請稍後再試，或透過官方 LINE @480kqjoj 聯繫我們。');
-      btn.disabled = false;
-      btn.textContent = '前往付款 NT$399';
-    }
+  function show(name){
+    currentTab = name;
+    document.getElementById('panel-shopee').hidden = name !== 'shopee';
+    document.getElementById('panel-reels').hidden = name !== 'reels';
+    document.getElementById('panel-pro').hidden = name !== 'pro';
+    tabs.forEach(function(t){ t.classList.toggle('is-active', t.dataset.reelsTab === name); });
+    updateSticky();
+    setTimeout(triggerRevealsInActivePanel, 40);
+  }
+
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      show(t.dataset.reelsTab);
+      history.replaceState(null, '', '#' + t.dataset.reelsTab);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   });
+  show(location.hash === '#reels' ? 'reels' : (location.hash === '#pro' ? 'pro' : 'shopee'));
+  window.addEventListener('scroll', updateSticky, { passive: true });
+
+  // IntersectionObserver 滾動進場動畫
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -32px 0px' });
+  document.querySelectorAll('.reveal-up').forEach(function(el){ io.observe(el); });
+
+  // 互動省時試算器
+  var slider = document.getElementById('reelsWeeklySlider');
+  var weeklyLbl = document.getElementById('calcWeeklyLbl');
+  var weekHours = document.getElementById('calcWeekHours');
+  var monthHours = document.getElementById('calcMonthHours');
+  if (slider) {
+    slider.addEventListener('input', function(){
+      var n = Number(slider.value);
+      var wh = n * 2.5;
+      weeklyLbl.textContent = n + ' 支';
+      weekHours.textContent = (Number.isInteger(wh) ? wh : wh.toFixed(1)) + 'h';
+      monthHours.textContent = Math.round(wh * 4) + 'h';
+    });
+  }
+
+  // 兩層互動選擇題（五族群 + 十類型）
+  var audBtns = document.querySelectorAll('[data-aud]');
+  var audPanels = document.querySelectorAll('[data-aud-panel]');
+  var typeBtns = document.querySelectorAll('[data-type]');
+  var typePanels = document.querySelectorAll('[data-type-panel]');
+  var preset = { mom:'kid', travel:'trip', seller:'sell', pro:'know', vlog:'daily' };
+  function showType(name){
+    typeBtns.forEach(function(x){ x.classList.toggle('is-active', x.dataset.type === name); });
+    typePanels.forEach(function(p){ p.hidden = p.dataset.typePanel !== name; });
+  }
+  audBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      audBtns.forEach(function(x){ x.classList.toggle('is-active', x === b); });
+      audPanels.forEach(function(p){ p.hidden = p.dataset.audPanel !== b.dataset.aud; });
+      if (preset[b.dataset.aud]) showType(preset[b.dataset.aud]);
+    });
+  });
+  typeBtns.forEach(function(b){
+    b.addEventListener('click', function(){ showType(b.dataset.type); });
+  });
+
+  // 專業人士行業切換
+  var pproBtns = document.querySelectorAll('[data-ppro]');
+  var pproPanels = document.querySelectorAll('[data-ppro-panel]');
+  function showPpro(name){
+    pproBtns.forEach(function(x){ x.classList.toggle('is-active', x.dataset.ppro === name); });
+    pproPanels.forEach(function(p){ p.hidden = p.dataset.pproPanel !== name; });
+  }
+  pproBtns.forEach(function(b){
+    b.addEventListener('click', function(){ showPpro(b.dataset.ppro); });
+  });
+
+  // 專業人士：還沒買核心本 / 已買只加購 互動切換
+  var modeBtns = document.querySelectorAll('[data-pro-mode]');
+  var proPriceTag = document.getElementById('proPriceTag');
+  var proPriceDisplay = document.getElementById('proPriceDisplay');
+  var proOldPrice = document.getElementById('proOldPrice');
+  var proPriceDesc = document.getElementById('proPriceDesc');
+  var btnB = document.getElementById('proBtnBeauty');
+  var btnR = document.getElementById('proBtnRealty');
+  var btnS = document.getElementById('proBtnSales');
+
+  modeBtns.forEach(function(mb){
+    mb.addEventListener('click', function(){
+      modeBtns.forEach(function(x){ x.classList.toggle('is-active', x === mb); });
+      if (mb.dataset.proMode === 'addon') {
+        proPriceTag.textContent = '老買家加購・行業擴充包';
+        proPriceDisplay.textContent = 'NT$199';
+        proOldPrice.textContent = '核心不用買第二次';
+        proPriceDesc.innerHTML = '已經買過 Reels 核心本，只要加購你那一行的行業包即可';
+        btnB.textContent = '加購美業行業包 NT$199'; btnB.href = 'https://books.heysibyl.com/#reels-beauty-pack';
+        btnR.textContent = '加購房仲行業包 NT$199'; btnR.href = 'https://books.heysibyl.com/#reels-realty-pack';
+        btnS.textContent = '加購業務小老闆包 NT$199'; btnS.href = 'https://books.heysibyl.com/#reels-sales-pack';
+      } else {
+        proPriceTag.textContent = '專業人士組合・試賣優惠';
+        proPriceDisplay.textContent = 'NT$698';
+        proOldPrice.textContent = '核心原價 NT$1,799';
+        proPriceDesc.innerHTML = '核心 NT$499＋行業包 NT$199，合計 NT$698<br>內容會一直更新變豐富，之後會調漲，現在買就是這個價';
+        btnB.textContent = '直接購買美業組合'; btnB.href = 'https://books.heysibyl.com/#pro-beauty';
+        btnR.textContent = '直接購買房仲組合'; btnR.href = 'https://books.heysibyl.com/#pro-realty';
+        btnS.textContent = '直接購買業務小老闆組合'; btnS.href = 'https://books.heysibyl.com/#pro-sales';
+      }
+    });
+  });
+
+  // 蝦皮頁行業入口 & Reels 頁專業人士跳轉
+  document.querySelectorAll('[data-goto-pro]').forEach(function(b){
+    b.addEventListener('click', function(){
+      show('pro');
+      history.replaceState(null, '', '#pro');
+      showPpro(b.dataset.gotoPro);
+      var zone = document.getElementById('pro-industry');
+      if (zone) zone.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-goto-pro-page]').forEach(function(b){
+    b.addEventListener('click', function(){
+      show('pro');
+      history.replaceState(null, '', '#pro');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+})();
 </script>
 </body>
 </html>
